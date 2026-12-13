@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -456,14 +457,56 @@ function calcItemComputedStats(item) {
 
 /* ============================================================================
  * 1. DUAL-ART ENGINE:
- *    - High-Detail Painted 2D Character Bust Portraits (Units, Assembly, Cut-Ins)
+ *    - High-Detail Painted 2D Character Bust Portraits (Auto-loads ./assets/portraits/*.jpg|.png)
  *    - Multi-Pose Shaded Chibi Sprites (Tactical Battle Grid & Home Lounge)
  * ============================================================================ */
+const PORTRAIT_ASSET_KEYS = {
+  Husband: 'marcus',
+  Wife: 'elena',
+  Valkyrie: 'freya',
+  Shinobi: 'kage',
+  DragonSeraph: 'dragonseraph',
+  NetherDemon: 'netherdemon'
+};
+
 const SpriteBakery = {
   cache: {},
   portraitCache: {},
+  externalPortraits: {},
   externalImages: {},
   externalRegistry: null,
+
+  async loadPortraitsFromRepo() {
+    // Probes ./assets/portraits/<name>.jpg and .png (works on GitHub Pages, raw.githack.com, and local server)
+    const entries = Object.entries(PORTRAIT_ASSET_KEYS);
+    for (const [classId, slug] of entries) {
+      const candidates = [
+        `./assets/portraits/${slug}.jpg`,
+        `./assets/portraits/${slug}.png`,
+        `../../assets/portraits/${slug}.jpg`,
+        `../../assets/portraits/${slug}.png`
+      ];
+      for (const src of candidates) {
+        if (this.externalPortraits[classId]) break;
+        try {
+          await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              this.externalPortraits[classId] = img;
+              this.portraitCache = {};
+              if (typeof App !== 'undefined' && App.currentView !== 'battle') {
+                App.renderView();
+              }
+              resolve();
+            };
+            img.onerror = reject;
+            img.src = src;
+          });
+        } catch (_) { /* try next candidate extension/path */ }
+      }
+    }
+  },
 
   async loadRegistryAndPack(packId = 'builtin_hd_rig', enabled = true) {
     this.externalImages = {};
@@ -731,13 +774,25 @@ const SpriteBakery = {
 
   // High-Detail Painted 2D Character Bust Portrait (Units Sheet, Dark Assembly & [Ex] Cut-Ins)
   getIllustratedCutInPortrait(palette, classId) {
-    const key = `portrait_hd_${classId}_${palette?.primary}_${palette?.secondary}`;
+    const extImg = classId ? this.externalPortraits[classId] : null;
+    const key = `portrait_hd_${extImg ? 'ext_' : ''}${classId}_${palette?.primary}_${palette?.secondary}`;
     if (this.portraitCache[key]) return this.portraitCache[key];
 
     const c = document.createElement('canvas');
     c.width = 220;
     c.height = 220;
     const ctx = c.getContext('2d');
+
+    // If an uploaded painted portrait exists in ./assets/portraits/ (e.g. marcus.jpg, elena.jpg),
+    // center-crop it cleanly into a 1:1 square bust (trimming wide letterbox sidebars automatically)!
+    if (extImg && extImg.width > 0 && extImg.height > 0) {
+      const side = Math.min(extImg.width, extImg.height);
+      const sx = Math.floor((extImg.width - side) / 2);
+      const sy = Math.floor((extImg.height - side) / 2);
+      ctx.drawImage(extImg, sx, sy, side, side, 0, 0, 220, 220);
+      this.portraitCache[key] = c;
+      return c;
+    }
 
     const armorMain = palette?.primary || '#1d4ed8';
     const armorLight = this.shiftHex(armorMain, 54);
@@ -1004,6 +1059,7 @@ const App = {
     } catch (_) {
       this.state = createDefaultState();
     }
+    SpriteBakery.loadPortraitsFromRepo();
     SpriteBakery.loadRegistryAndPack(this.state.activePackPreset, this.state.spritePackEnabled);
     window.addEventListener('resize', () => this.handleResize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.handleResize(), 120));
@@ -3845,3 +3901,4 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 </script>
 </body>
 </html>
+```

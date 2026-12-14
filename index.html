@@ -666,7 +666,7 @@ const SpriteBakery = {
     const w = img.width || 112;
     const h = img.height || 112;
     // Detect horizontal 3-frame strip (e.g., 3 idle breathing poses side-by-side)
-    const frameCount = w >= h * 1.85 ? 3 : 1;
+    const frameCount = w >= h * 1.45 ? 3 : 1;
     const sliceW = Math.floor(w / frameCount);
     const frames = [];
 

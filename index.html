@@ -615,7 +615,7 @@ const SpriteBakery = {
       ctx.fillStyle = 'rgba(0,0,0,0.48)';
       ctx.beginPath(); ctx.ellipse(36, 65, 19, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save();
-      if (hueShift) ctx.filter = `hue-rotate(${hueShift}deg)`;
+      if (hueShift && hueShift !== 0) ctx.filter = `hue-rotate(${hueShift}deg)`;
       const bob = pose === 'walk1' ? -3 : (pose === 'bob' ? -2 : (pose === 'attack' ? 2 : 0));
       const lunge = pose === 'attack' ? 6 * facing : (pose === 'windup' ? -4 * facing : 0);
       ctx.translate(36 + lunge, 36 + bob);

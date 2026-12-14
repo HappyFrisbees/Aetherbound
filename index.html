@@ -4,13 +4,13 @@
 <!--
   =============================================================================
   Project Aetherbound — Tactical Grid RPG (Complete Production Build)
-  Build Version: MY.CURRENT.1 (Snapshot: 2026-12-13T1728Z)
+  Build Version: MY.CURRENT.2 (Snapshot: 2026-12-14T1522Z)
   License: MIT License
   =============================================================================
 -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Project Aetherbound [MY.CURRENT.1] — Tactical Grid RPG</title>
+<title>Project Aetherbound — Tactical Grid RPG</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,16 +157,15 @@
  * 0. CORE DATA, WHOLE-NUMBER RARITY LADDER, ELEMENTS, CLASSES & PACKS
  * ============================================================================ */
 const BUILD_INFO = {
-  version: 'MY.CURRENT.1',
-  snapshot: '2026-12-13T1728Z',
+  version: 'MY.CURRENT.2',
+  snapshot: '2026-12-14T1522Z',
   license: 'MIT'
 };
 
-// Canonical Shortest-Path Hierarchy (Prevents duplicate breadcrumb trails like Home > Items > Units > Items)
 const VIEW_HIERARCHY = {
   home:       { label: 'Home',           parent: null },
   quest:      { label: 'Quest',          parent: 'home' },
-  story_ch1:  { label: 'Story • Ch. 1',  parent: 'quest' },
+  story_ch1:  { label: 'Story',          parent: 'quest' },
   item_world: { label: 'Item World',     parent: 'quest' },
   nether:     { label: 'The Nether',     parent: 'quest' },
   units:      { label: 'Units',          parent: 'home' },
@@ -174,6 +173,7 @@ const VIEW_HIERARCHY = {
   items:      { label: 'Items',          parent: 'home' },
   summon:     { label: 'Summon',         parent: 'home' },
   forge:      { label: 'Forge',          parent: 'home' },
+  profile:    { label: 'Commander',      parent: 'home' },
   battle:     { label: 'Tactical Stage', parent: 'story_ch1' }
 };
 
@@ -198,11 +198,12 @@ const ELEMENTS = {
 };
 
 const WEAPON_ARCHETYPES = {
-  Fists:      { id: 'Fists',      label: 'Fists / Claws',        throwMult: 2.0, range: 1, baseStats: { hp: 35, atk: 18, def: 8,  spd: 14, crit: 12, throw: 2 } },
-  OneHanded:  { id: 'OneHanded',  label: 'One-Handed Blade',     throwMult: 1.0, range: 1, baseStats: { hp: 45, atk: 24, def: 12, spd: 10, crit: 10, throw: 1 } },
-  Staff:      { id: 'Staff',      label: 'Arcane Staff',         throwMult: 1.0, range: 2, baseStats: { hp: 30, atk: 26, def: 7,  spd: 9,  crit: 11, throw: 1 } },
-  CaptureRig: { id: 'CaptureRig', label: 'Bound Capture Rig',    throwMult: 1.0, range: 2, baseStats: { hp: 50, atk: 22, def: 14, spd: 15, crit: 14, throw: 2 } },
-  TwoHanded:  { id: 'TwoHanded',  label: 'Two-Handed Heavy',     throwMult: 0.5, range: 1, baseStats: { hp: 70, atk: 34, def: 15, spd: 5,  crit: 13, throw: 0 } }
+  Fists:      { id: 'Fists',      label: 'Fists / Claws',     slotType: 'weapon', icon: '🥊', throwMult: 2.0, range: 1, baseStats: { hp: 35, atk: 18, def: 8,  spd: 14, crit: 12, throw: 2 } },
+  OneHanded:  { id: 'OneHanded',  label: 'One-Handed Blade',  slotType: 'weapon', icon: '🗡️', throwMult: 1.0, range: 1, baseStats: { hp: 45, atk: 24, def: 12, spd: 10, crit: 10, throw: 1 } },
+  Staff:      { id: 'Staff',      label: 'Arcane Staff',      slotType: 'weapon', icon: '🪄', throwMult: 1.0, range: 2, baseStats: { hp: 30, atk: 26, def: 7,  spd: 9,  crit: 11, throw: 1 } },
+  CaptureRig: { id: 'CaptureRig', label: 'Bound Capture Rig', slotType: 'weapon', icon: '⛓️', throwMult: 1.0, range: 2, baseStats: { hp: 50, atk: 22, def: 14, spd: 15, crit: 14, throw: 2 } },
+  TwoHanded:  { id: 'TwoHanded',  label: 'Two-Handed Heavy',  slotType: 'weapon', icon: '⚔️', throwMult: 0.5, range: 1, baseStats: { hp: 70, atk: 34, def: 15, spd: 5,  crit: 13, throw: 0 } },
+  Accessory:  { id: 'Accessory',  label: 'Tactical Relic',    slotType: 'accessory', icon: '💍', throwMult: 1.0, range: 0, baseStats: { hp: 28, atk: 10, def: 10, spd: 8,  crit: 6,  throw: 0 } }
 };
 
 const RESIDENT_TYPES = {
@@ -213,26 +214,11 @@ const RESIDENT_TYPES = {
   Vitalist:    { id: 'Vitalist',    stat: 'hp',    baseBonus: 55, label: 'Vitalist (+HP)',      color: '#34d399' }
 };
 
-const FREE_SPRITE_PACK_PRESETS = [
-  {
-    id: 'builtin_hd_rig',
-    label: 'Built-In Dual-Art Rigs (Default)',
-    desc: 'Painted character busts in menus/cut-ins + multi-pose chibi sprites on battle tiles.',
-    basePath: ''
-  },
-  {
-    id: 'local_aether_pack',
-    label: 'Local Disk Pack (./assets/characters/)',
-    desc: 'Loads custom PNG sprite sheets saved in C:\\Users\\saiyi\\Desktop\\Game\\assets\\characters\\',
-    basePath: '../../assets/characters'
-  },
-  {
-    id: 'mugen_community_pack',
-    label: 'MUGEN / Community Pack Slot (./assets/alt_packs/mugen/)',
-    desc: 'Drop-in slot for custom community/artist PNG sprite strips & portraits.',
-    basePath: '../../assets/alt_packs/mugen'
-  }
-];
+const GENERIC_NAME_POOLS = {
+  Valkyrie: ['Astrid', 'Brynhild', 'Sigrid', 'Ingrid', 'Hilda', 'Eira', 'Runa', 'Thyra'],
+  Shinobi:  ['Hayate', 'Ren', 'Jin', 'Kasumi', 'Hanzo', 'Ayame', 'Shin', 'Kuro'],
+  Caster:   ['Lyra', 'Cedric', 'Vesper', 'Isolde', 'Aurelia', 'Orin', 'Soren', 'Elira']
+};
 
 const CLASS_TEMPLATES = {
   Husband: {
@@ -240,7 +226,7 @@ const CLASS_TEMPLATES = {
     damageStyle: 'disgaea_pop', baseAp: 2, move: 4,
     lv1:  { hp: 145, atk: 24, def: 18, spd: 13, crit: 12, throw: 4 },
     lv100:{ hp: 2450, atk: 430, def: 320, spd: 185, crit: 38, throw: 7 },
-    palette: { primary: '#1d4ed8', secondary: '#fbbf24', hair: '#1e293b', skin: '#fed7aa', weapon: 'OneHanded', crest: 'crown', cape: '#1e3a8a' },
+    palette: { primary: '#1d4ed8', secondary: '#fbbf24', hair: '#94a3b8', skin: '#fed7aa', weapon: 'OneHanded', crest: 'crown', cape: '#1e3a8a' },
     basicSkill: {
       id: 'basic_slash', name: 'Vanguard Slash', apCost: 1, range: 1, mult: 105,
       element: 'Radiant', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
@@ -292,9 +278,9 @@ const CLASS_TEMPLATES = {
     lv100:{ hp: 2200, atk: 390, def: 285, spd: 175, crit: 32, throw: 6 },
     palette: { primary: '#0284c7', secondary: '#fbbf24', hair: '#fde047', skin: '#fed7aa', weapon: 'OneHanded', crest: 'wings', cape: '#0369a1' },
     basicSkill: {
-      id: 'basic_lance', name: 'Lancer Thrust', apCost: 1, range: 2, mult: 105,
+      id: 'basic_lance', name: 'Holy Edge', apCost: 1, range: 1, mult: 108,
       element: 'Storm', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
-      desc: 'Range 2: Piercing storm lance strike.'
+      desc: 'Melee: Gleaming Excalibur broadsword slash.'
     },
     skills: [
       {
@@ -303,10 +289,10 @@ const CLASS_TEMPLATES = {
         desc: 'Range 3: Electrifies conductive Storm River tiles!'
       },
       {
-        id: 'ex_storm_lance', name: '[Ex] Storm Lance', apCost: 1, range: 3, mult: 155,
+        id: 'ex_storm_lance', name: '[Ex] Excalibur Wave', apCost: 1, range: 3, mult: 155,
         element: 'Storm', aoeShape: 'line', targetFilter: 'enemies', includeSelf: false,
-        cutInQuote: 'PIERCE THE STORM!',
-        desc: 'Line (3T): Cut-in + high-voltage storm thrust.'
+        cutInQuote: 'CLEAVE THE STORM!',
+        desc: 'Line (3T): Cut-in + 4-way directional storm wave.'
       }
     ]
   },
@@ -317,9 +303,9 @@ const CLASS_TEMPLATES = {
     lv100:{ hp: 1820, atk: 405, def: 195, spd: 245, crit: 48, throw: 8 },
     palette: { primary: '#0f172a', secondary: '#10b981', hair: '#38bdf8', skin: '#fed7aa', weapon: 'Fists', crest: 'scarf', cape: '#064e3b' },
     basicSkill: {
-      id: 'basic_fist', name: 'Twin Claw Strike', apCost: 1, range: 1, mult: 105,
+      id: 'basic_fist', name: 'Twin Claw Strike', apCost: 1, range: 1, mult: 105, hits: 2,
       element: 'Crimson', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
-      desc: 'Melee: Swift twin-claw strike (2.0× Throw bonus).'
+      desc: 'Melee (2-Hit): Swift twin-claw strike (2.0× Throw bonus).'
     },
     skills: [
       {
@@ -328,10 +314,10 @@ const CLASS_TEMPLATES = {
         desc: '⚠ Indiscriminate Cross (+): Hits foes & allies around target.'
       },
       {
-        id: 'ex_ash_palm', name: '[Ex] Ash Cremation Palm', apCost: 1, range: 1, mult: 165,
+        id: 'ex_ash_palm', name: '[Ex] Ash Cremation Palm', apCost: 1, range: 1, mult: 165, hits: 3,
         element: 'Crimson', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
         obliterateCorpse: true, cutInQuote: 'REDUCE TO ASHES!',
-        desc: 'Melee: Cut-in + obliterates standard corpses on lethal hit.'
+        desc: 'Melee (3-Hit): Cut-in + obliterates standard corpses on lethal hit.'
       }
     ]
   },
@@ -397,13 +383,6 @@ const CLASS_TEMPLATES = {
   }
 };
 
-const LOUNGE_BACKDROPS = [
-  { id: 'safehouse_rain', name: 'Rainy Safehouse Loft', cost: 0, skyTop: '#0b1324', skyBot: '#1e293b', floorTop: '#1b2234', floorBot: '#0a0e17', rain: true, accent: '#38bdf8' },
-  { id: 'dusk_overpass', name: 'Amber Dusk Overpass', cost: 200, skyTop: '#451a03', skyBot: '#9a3412', floorTop: '#292524', floorBot: '#141210', rain: false, accent: '#fbbf24' },
-  { id: 'nether_throne', name: 'The Nether Astral Hall', cost: 350, skyTop: '#2e1065', skyBot: '#701a75', floorTop: '#271238', floorBot: '#0b0712', rain: false, accent: '#f43f5e' }
-];
-
-// Bottom Dock Shortcuts — includes Dark Assembly (Reincarnation & Class Change Chamber)
 const ALL_SHORTCUT_DEFS = {
   quest:       { id: 'quest',       label: 'Quest',    icon: '⚔', view: 'quest',      accent: 'text-amber-300 border-amber-500/50' },
   units:       { id: 'units',       label: 'Units',    icon: '🛡', view: 'units',      accent: 'text-cyan-300 border-cyan-500/50' },
@@ -454,10 +433,24 @@ function calcItemComputedStats(item) {
   return { base, final, capPct: rCfg.capPct, gainPerPt: rCfg.gainPerPt, throwMult: wArch.throwMult, range: wArch.range };
 }
 
+function getUnitEquippedGearTotalStats(unit, inventory) {
+  const sum = { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 };
+  if (!unit) return sum;
+  const ids = [unit.equippedItemId, ...(unit.accessoryIds || [])].filter(Boolean);
+  ids.forEach(id => {
+    const itm = inventory.find(i => i.id === id);
+    if (!itm) return;
+    const comp = calcItemComputedStats(itm);
+    for (const s of Object.keys(sum)) sum[s] += (comp.final[s] || 0);
+  });
+  return sum;
+}
+
 /* ============================================================================
- * 1. DUAL-ART ENGINE:
- *    - High-Detail Painted 2D Character Bust Portraits (Auto-loads ./assets/portraits/*.jpg|.png)
- *    - Multi-Pose Shaded Chibi Sprites (Tactical Battle Grid & Home Lounge)
+ * 1. DUAL-ART ASSET LOADER & SPRITE BAKERY:
+ *    - Portraits: ./assets/portraits/<slug>.jpg|.jpeg|.png + custom localStorage
+ *    - Battle Sprites: ./assets/sprites/<slug>_idle.png|.jpg|.jpeg (auto-keys #FF00FF magenta)
+ *    - Backgrounds: ./assets/backgrounds/lobby_bg & stage1_bg
  * ============================================================================ */
 const PORTRAIT_ASSET_KEYS = {
   Husband: 'marcus',
@@ -473,13 +466,36 @@ const SpriteBakery = {
   cache: {},
   portraitCache: {},
   externalPortraits: {},
-  externalImages: {},
-  externalRegistry: null,
+  externalBattleSprites: {},
+  externalBackgrounds: {},
 
-  async loadPortraitsFromRepo() {
-    // Probes ./assets/portraits/<name>.jpg and .png (works on GitHub Pages, raw.githack.com, and local server)
-    const entries = Object.entries(PORTRAIT_ASSET_KEYS);
-    for (const [classId, slug] of entries) {
+  processChromaKeySprite(img) {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    try {
+      const idata = ctx.getImageData(0, 0, c.width, c.height);
+      const d = idata.data;
+      // Sample corner pixel in case generator used solid magenta or pure flat key color
+      const cr = d[0], cg = d[1], cb = d[2];
+      const isCornerMagenta = cr > 200 && cg < 60 && cb > 200;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        // Strip pure/near-pure magenta (#FF00FF) or corner key match
+        if ((r > 195 && g < 70 && b > 195) || (isCornerMagenta && Math.abs(r - cr) < 35 && Math.abs(g - cg) < 35 && Math.abs(b - cb) < 35)) {
+          d[i + 3] = 0;
+        }
+      }
+      ctx.putImageData(idata, 0, 0);
+    } catch (_) {}
+    return c;
+  },
+
+  async loadRepoAssets() {
+    // 1. Load Portraits (.jpg, .jpeg, .png)
+    for (const [classId, slug] of Object.entries(PORTRAIT_ASSET_KEYS)) {
       const candidates = [
         `./assets/portraits/${slug}.jpg`,
         `./assets/portraits/${slug}.jpeg`,
@@ -497,49 +513,63 @@ const SpriteBakery = {
             img.onload = () => {
               this.externalPortraits[classId] = img;
               this.portraitCache = {};
-              if (typeof App !== 'undefined' && App.currentView !== 'battle') {
-                App.renderView();
-              }
+              if (typeof App !== 'undefined' && App.currentView !== 'battle') App.renderView();
               resolve();
             };
             img.onerror = reject;
             img.src = src;
           });
-        } catch (_) { /* try next candidate extension/path */ }
+        } catch (_) {}
       }
     }
-  },
 
-  async loadRegistryAndPack(packId = 'builtin_hd_rig', enabled = true) {
-    this.externalImages = {};
-    this.cache = {};
-    if (!enabled || packId === 'builtin_hd_rig') return;
-
-    try {
-      const resp = await fetch('../../assets/auto_registry.json', { cache: 'no-store' });
-      if (resp.ok) this.externalRegistry = await resp.json();
-    } catch (_) {}
-
-    const preset = FREE_SPRITE_PACK_PRESETS.find(p => p.id === packId) || FREE_SPRITE_PACK_PRESETS[1];
-    Object.keys(CLASS_TEMPLATES).forEach(clsId => {
-      const customUrl = App.state?.customSprites?.[clsId];
-      const candidates = [
-        customUrl,
-        this.externalRegistry?.characters?.[clsId]?.idle?.path,
-        preset.basePath ? `${preset.basePath}/${clsId.toLowerCase()}_idle.png` : null,
-        preset.basePath ? `${preset.basePath}/${clsId}/idle.png` : null
-      ].filter(Boolean);
-
-      for (const src of candidates) {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          this.externalImages[clsId] = img;
-          this.cache = {};
-        };
-        img.src = src;
+    // 2. Load Full-Body Chibi Battle Sprites (e.g. freya_idle.png / .jpg / .jpeg)
+    for (const [classId, slug] of Object.entries(PORTRAIT_ASSET_KEYS)) {
+      const spriteCandidates = [
+        `./assets/sprites/${slug}_idle.png`,
+        `./assets/sprites/${slug}_idle.jpg`,
+        `./assets/sprites/${slug}_idle.jpeg`,
+        `./assets/sprites/${slug}.png`,
+        `./assets/sprites/${slug}.jpg`,
+        `./assets/sprites/${slug}.jpeg`
+      ];
+      for (const src of spriteCandidates) {
+        if (this.externalBattleSprites[classId]) break;
+        try {
+          await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              this.externalBattleSprites[classId] = this.processChromaKeySprite(img);
+              this.cache = {};
+              resolve();
+            };
+            img.onerror = reject;
+            img.src = src;
+          });
+        } catch (_) {}
       }
-    });
+    }
+
+    // 3. Load Backgrounds (lobby_bg & stage1_bg)
+    const bgKeys = ['lobby_bg', 'stage1_bg', 'stage1_street_tile'];
+    for (const bgName of bgKeys) {
+      for (const ext of ['jpg', 'jpeg', 'png']) {
+        if (this.externalBackgrounds[bgName]) break;
+        try {
+          await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              this.externalBackgrounds[bgName] = img;
+              resolve();
+            };
+            img.onerror = reject;
+            img.src = `./assets/backgrounds/${bgName}.${ext}`;
+          });
+        } catch (_) {}
+      }
+    }
   },
 
   shiftHex(hex, amt) {
@@ -551,10 +581,10 @@ const SpriteBakery = {
     return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
   },
 
-  // Multi-pose chibi battle & lounge sprite
-  getUnitSprite(palette, pose = 'idle', tintMode = 'normal', classId = null, facing = 1) {
-    const packActive = Boolean(App.state?.spritePackEnabled);
-    const key = `${packActive}_${classId || ''}_${pose}_${tintMode}_${facing}_${palette?.primary || ''}_${palette?.secondary || ''}`;
+  getUnitSprite(palette, pose = 'idle', tintMode = 'normal', classId = null, facing = 1, hueShift = 0) {
+    const customSpr = App.state?.customBattleSprites?.[classId];
+    const extSpr = classId ? this.externalBattleSprites[classId] : null;
+    const key = `${Boolean(customSpr)}_${Boolean(extSpr)}_${classId || ''}_${pose}_${tintMode}_${facing}_${hueShift}_${palette?.primary || ''}`;
     if (this.cache[key]) return this.cache[key];
 
     const c = document.createElement('canvas');
@@ -562,20 +592,17 @@ const SpriteBakery = {
     c.height = 72;
     const ctx = c.getContext('2d');
 
-    if (packActive && classId && this.externalImages[classId] && pose !== 'corpse') {
-      const ext = this.externalImages[classId];
-      const frameW = ext.width >= ext.height ? ext.height : ext.width;
-      const frameH = ext.height;
-      const totalFrames = Math.max(1, Math.floor(ext.width / Math.max(1, frameW)));
-      const frameIdx = (pose === 'walk2' || pose === 'attack') ? Math.min(totalFrames - 1, 1) : 0;
+    if ((customSpr || extSpr) && pose !== 'corpse') {
+      const srcCanvas = customSpr || extSpr;
       ctx.fillStyle = 'rgba(0,0,0,0.48)';
       ctx.beginPath(); ctx.ellipse(36, 65, 19, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save();
-      if (facing < 0) {
-        ctx.translate(72, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(ext, frameIdx * frameW, 0, frameW, frameH, 4, pose === 'bob' ? 2 : 4, 64, 64);
+      if (hueShift) ctx.filter = `hue-rotate(${hueShift}deg)`;
+      const bob = pose === 'walk1' ? -3 : (pose === 'bob' ? -2 : (pose === 'attack' ? 2 : 0));
+      const lunge = pose === 'attack' ? 6 * facing : (pose === 'windup' ? -4 * facing : 0);
+      ctx.translate(36 + lunge, 36 + bob);
+      if (facing < 0) ctx.scale(-1, 1);
+      ctx.drawImage(srcCanvas, -32, -32, 64, 64);
       ctx.restore();
       this.cache[key] = c;
       return c;
@@ -619,6 +646,7 @@ const SpriteBakery = {
     const stride = pose === 'walk1' ? 4 : (pose === 'walk2' ? -4 : (pose === 'attack' ? 6 : (pose === 'windup' ? -4 : 0)));
 
     ctx.save();
+    if (hueShift) ctx.filter = `hue-rotate(${hueShift}deg)`;
     ctx.translate(36 + stride * facing, 36 + bobY);
     if (facing < 0) ctx.scale(-1, 1);
 
@@ -629,7 +657,6 @@ const SpriteBakery = {
       ctx.beginPath();
       ctx.moveTo(-6, -4); ctx.quadraticCurveTo(-28, -20, -30, -4); ctx.quadraticCurveTo(-22, 4, -8, 5);
       ctx.fill(); ctx.stroke();
-
       ctx.beginPath();
       ctx.moveTo(6, -4); ctx.quadraticCurveTo(28, -20, 30, -4); ctx.quadraticCurveTo(22, 4, 8, 5);
       ctx.fill(); ctx.stroke();
@@ -640,7 +667,6 @@ const SpriteBakery = {
       ctx.beginPath();
       ctx.moveTo(-7, -3); ctx.lineTo(-29, -18); ctx.lineTo(-23, 2); ctx.lineTo(-8, 6);
       ctx.fill(); ctx.stroke();
-
       ctx.beginPath();
       ctx.moveTo(7, -3); ctx.lineTo(29, -18); ctx.lineTo(23, 2); ctx.lineTo(8, 6);
       ctx.fill(); ctx.stroke();
@@ -747,11 +773,12 @@ const SpriteBakery = {
       ctx.beginPath(); ctx.arc(0, -2, 6.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.6; ctx.stroke();
     } else {
-      ctx.fillStyle = '#f1f5f9';
+      // Holy Excalibur Broadsword
+      ctx.fillStyle = '#f8fafc';
       ctx.beginPath();
-      ctx.moveTo(-2.5, 5); ctx.lineTo(-2.5, -22); ctx.lineTo(0, -27); ctx.lineTo(2.5, -22); ctx.lineTo(2.5, 5);
+      ctx.moveTo(-3, 5); ctx.lineTo(-3.5, -23); ctx.lineTo(0, -29); ctx.lineTo(3.5, -23); ctx.lineTo(3, 5);
       ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#090d16'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = accent; ctx.fillRect(-6, 4, 12, 3);
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(-7, 4, 14, 3.5);
     }
 
     if (pose === 'attack') {
@@ -774,26 +801,27 @@ const SpriteBakery = {
     return c;
   },
 
-  // High-Detail Painted 2D Character Bust Portrait (Units Sheet, Dark Assembly & [Ex] Cut-Ins)
-  getIllustratedCutInPortrait(palette, classId) {
+  getIllustratedCutInPortrait(palette, classId, hueShift = 0) {
+    const customUrl = classId ? App.state?.customPortraits?.[classId] : null;
+    if (customUrl) return customUrl;
+
     const extImg = classId ? this.externalPortraits[classId] : null;
-    const key = `portrait_hd_${extImg ? 'ext_' : ''}${classId}_${palette?.primary}_${palette?.secondary}`;
-    if (this.portraitCache[key]) return this.portraitCache[key];
+    const key = `portrait_hd_${extImg ? 'ext_' : ''}${classId}_${hueShift}_${palette?.primary}_${palette?.secondary}`;
+    if (this.portraitCache[key]) return this.portraitCache[key].toDataURL();
 
     const c = document.createElement('canvas');
     c.width = 220;
     c.height = 220;
     const ctx = c.getContext('2d');
+    if (hueShift) ctx.filter = `hue-rotate(${hueShift}deg)`;
 
-    // If an uploaded painted portrait exists in ./assets/portraits/ (e.g. marcus.jpg, elena.jpg),
-    // center-crop it cleanly into a 1:1 square bust (trimming wide letterbox sidebars automatically)!
     if (extImg && extImg.width > 0 && extImg.height > 0) {
       const side = Math.min(extImg.width, extImg.height);
       const sx = Math.floor((extImg.width - side) / 2);
       const sy = Math.floor((extImg.height - side) / 2);
       ctx.drawImage(extImg, sx, sy, side, side, 0, 0, 220, 220);
       this.portraitCache[key] = c;
-      return c;
+      return c.toDataURL();
     }
 
     const armorMain = palette?.primary || '#1d4ed8';
@@ -801,12 +829,8 @@ const SpriteBakery = {
     const armorDark = this.shiftHex(armorMain, -48);
     const accent = palette?.secondary || '#fbbf24';
     const hairCol = palette?.hair || '#1e293b';
-    const hairLight = this.shiftHex(hairCol, 36);
     const skinCol = palette?.skin || '#fed7aa';
-    const skinShade = this.shiftHex(skinCol, -26);
-    const crest = palette?.crest || 'crown';
 
-    // Atmospheric Painted Backdrop
     const bg = ctx.createRadialGradient(110, 95, 16, 110, 110, 115);
     bg.addColorStop(0, this.shiftHex(accent, -15));
     bg.addColorStop(0.55, armorDark);
@@ -814,171 +838,42 @@ const SpriteBakery = {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 220, 220);
 
-    // Subtle Rim-Light Rays
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 18; i++) {
-      const ang = (i / 18) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(110 + Math.cos(ang) * 34, 105 + Math.sin(ang) * 34);
-      ctx.lineTo(110 + Math.cos(ang) * 115, 105 + Math.sin(ang) * 115);
-      ctx.stroke();
-    }
-
-    // Back Wings (Dragon Clan or Demon)
-    if (crest === 'halo_wings' || crest === 'wings') {
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(74, 130); ctx.quadraticCurveTo(14, 72, 12, 135); ctx.quadraticCurveTo(32, 162, 72, 165);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(146, 130); ctx.quadraticCurveTo(206, 72, 208, 135); ctx.quadraticCurveTo(188, 162, 148, 165);
-      ctx.fill(); ctx.stroke();
-    } else if (crest === 'demon_wings') {
-      ctx.fillStyle = '#3b0764';
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(74, 132); ctx.lineTo(10, 76); ctx.lineTo(28, 152); ctx.lineTo(72, 168);
-      ctx.fill(); ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(146, 132); ctx.lineTo(210, 76); ctx.lineTo(192, 152); ctx.lineTo(148, 168);
-      ctx.fill(); ctx.stroke();
-    }
-
-    // Back Hair Volume
     ctx.fillStyle = hairCol;
-    ctx.beginPath();
-    ctx.ellipse(110, 114, 54, 62, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(110, 114, 54, 62, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Detailed Layered Armor Bust & Engraved Pauldrons
     const chestGrad = ctx.createLinearGradient(50, 148, 170, 220);
-    chestGrad.addColorStop(0, armorLight);
-    chestGrad.addColorStop(0.5, armorMain);
-    chestGrad.addColorStop(1, armorDark);
+    chestGrad.addColorStop(0, armorLight); chestGrad.addColorStop(0.5, armorMain); chestGrad.addColorStop(1, armorDark);
     ctx.fillStyle = chestGrad;
-    ctx.beginPath();
-    ctx.ellipse(110, 208, 78, 54, 0, Math.PI, 0);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(110, 208, 78, 54, 0, Math.PI, 0); ctx.fill();
     ctx.strokeStyle = '#090d16'; ctx.lineWidth = 3; ctx.stroke();
 
-    // Gold/Accent Gorget & Chest Filigree
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.arc(110, 162, 34, 0.25, Math.PI - 0.25);
-    ctx.stroke();
-
-    ctx.fillStyle = armorLight;
-    ctx.beginPath();
-    ctx.arc(52, 182, 26, 0, Math.PI * 2);
-    ctx.arc(168, 182, 26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = accent; ctx.lineWidth = 2.5; ctx.stroke();
-
-    // Neck & Chiseled Anime Jawline
-    ctx.fillStyle = skinShade;
-    ctx.fillRect(97, 132, 26, 30);
     ctx.fillStyle = skinCol;
     ctx.beginPath();
-    ctx.moveTo(74, 92);
-    ctx.quadraticCurveTo(74, 134, 110, 142);
-    ctx.quadraticCurveTo(146, 134, 146, 92);
-    ctx.arc(110, 92, 36, 0, Math.PI, true);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.moveTo(74, 92); ctx.quadraticCurveTo(74, 134, 110, 142); ctx.quadraticCurveTo(146, 134, 146, 92);
+    ctx.arc(110, 92, 36, 0, Math.PI, true); ctx.closePath();
+    ctx.fill(); ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2.5; ctx.stroke();
 
-    // Layered Hair Bangs & Highlight Sheen
     ctx.fillStyle = hairCol;
     ctx.beginPath();
     ctx.arc(110, 86, 42, Math.PI * 0.88, Math.PI * 2.12);
-    ctx.lineTo(152, 124);
-    ctx.lineTo(136, 98);
-    ctx.lineTo(122, 114);
-    ctx.lineTo(110, 96);
-    ctx.lineTo(98, 114);
-    ctx.lineTo(84, 98);
-    ctx.lineTo(68, 124);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.lineTo(152, 124); ctx.lineTo(136, 98); ctx.lineTo(122, 114); ctx.lineTo(110, 96);
+    ctx.lineTo(98, 114); ctx.lineTo(84, 98); ctx.lineTo(68, 124);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    ctx.strokeStyle = hairLight;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(110, 78, 30, Math.PI * 1.15, Math.PI * 1.85);
-    ctx.stroke();
-
-    // Expressive Painted Eyes with Iris Gradient & Catchlights
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.ellipse(93, 103, 9, 6, -0.06, 0, Math.PI * 2);
-    ctx.ellipse(127, 103, 9, 6, 0.06, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.ellipse(93, 103, 9, 6, 0, 0, Math.PI * 2); ctx.ellipse(127, 103, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.arc(93, 103, 5, 0, Math.PI * 2);
-    ctx.arc(127, 103, 5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#090d16';
-    ctx.beginPath();
-    ctx.arc(93, 103, 2.5, 0, Math.PI * 2);
-    ctx.arc(127, 103, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(91, 101, 2, 0, Math.PI * 2);
-    ctx.arc(125, 101, 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Eyebrows & Confident Expression
-    ctx.strokeStyle = hairCol;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(83, 94); ctx.lineTo(101, 96);
-    ctx.moveTo(137, 94); ctx.lineTo(119, 96);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#9a3412';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(103, 124);
-    ctx.quadraticCurveTo(111, 128, 119, 123);
-    ctx.stroke();
-
-    // Crown / Halo / Horns
-    if (crest === 'halo_wings') {
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4.5;
-      ctx.beginPath(); ctx.ellipse(110, 32, 36, 9, 0, 0, Math.PI * 2); ctx.stroke();
-    } else if (crest === 'crown') {
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.moveTo(84, 54); ctx.lineTo(90, 34); ctx.lineTo(110, 48); ctx.lineTo(130, 34); ctx.lineTo(136, 54);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (crest === 'horns' || crest === 'demon_wings') {
-      ctx.fillStyle = '#f43f5e';
-      ctx.beginPath();
-      ctx.moveTo(76, 66); ctx.lineTo(52, 26); ctx.lineTo(88, 58);
-      ctx.moveTo(144, 66); ctx.lineTo(168, 26); ctx.lineTo(132, 58);
-      ctx.fill(); ctx.stroke();
-    }
+    ctx.beginPath(); ctx.arc(93, 103, 4.8, 0, Math.PI * 2); ctx.arc(127, 103, 4.8, 0, Math.PI * 2); ctx.fill();
 
     this.portraitCache[key] = c;
-    return c;
+    return c.toDataURL();
   }
 };
 
 /* ============================================================================
- * 2. SAVE STATE, SHORTEST-PATH NAVIGATION, DARK ASSEMBLY & SCREEN CONTROLLERS
+ * 2. SAVE STATE, JUICE BAR EXP, PROFILE/STATS/ASSETS, DARK ASSEMBLY & MENUS
  * ============================================================================ */
-const SAVE_KEY = 'aetherbound_complete_1728Z_v1';
+const SAVE_KEY = 'aetherbound_complete_2026_12_14T1522Z';
 
 function createDefaultState() {
   const now = Date.now();
@@ -988,58 +883,84 @@ function createDefaultState() {
     nrg: 100,
     maxNrg: 100,
     reincarnationGems: 3,
+    juiceBarExp: 0, // Shared pool: Clear EXP x Deployed Units
     stage1Cleared: false,
-    postGameUnlocked: false,
-    activeBackdrop: 'safehouse_rain',
-    spritePackEnabled: false,
-    activePackPreset: 'builtin_hd_rig',
-    customSprites: {},
-    profile: { name: 'Commander', title: 'Aether Vanguard', avatarClass: 'Husband', borderStyle: 'gold' },
+    profile: { name: 'Commander', title: 'Aether Vanguard', avatarClass: 'Valkyrie', tab: 'profile' },
+    customPortraits: {},
+    customBattleSprites: {},
+    stats: {
+      highestSingleHit: 0,
+      highestRoundDmg: 0,
+      highestBattleDmg: 0,
+      highestHealing: 0,
+      spacesMoved: 0,
+      damageTaken: 0,
+      timesDefeated: 0,
+      reincarnations: 0,
+      partnerCounts: {}
+    },
     shortcuts: {
       left: ['quest', 'units', 'chamber'],
       right: ['bases_items', 'summon', 'forge'],
       drawerOpen: false
     },
     roster: [
-      { id: 'u_husband', name: 'Marcus', classId: 'Husband',  level: 12, exp: 0, aptitudePct: 100, reincarnations: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: true,  equippedItemId: 'itm_sunblade' },
-      { id: 'u_wife',    name: 'Elena',  classId: 'Wife',     level: 12, exp: 0, aptitudePct: 100, reincarnations: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: true,  equippedItemId: 'itm_censer' },
-      { id: 'u_valk',    name: 'Freya',  classId: 'Valkyrie', level: 11, exp: 0, aptitudePct: 100, reincarnations: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: true,  equippedItemId: 'itm_stormpike' },
-      { id: 'u_shinobi', name: 'Kage',   classId: 'Shinobi',  level: 11, exp: 0, aptitudePct: 100, reincarnations: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: false, equippedItemId: 'itm_claws' }
+      { id: 'u_valk',    name: 'Freya',  classId: 'Valkyrie', level: 12, exp: 0, aptitudePct: 100, reincarnations: 0, hueShift: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: true,  equippedItemId: 'itm_excalibur', accessoryIds: ['acc_wingcrest', null, null] },
+      { id: 'u_husband', name: 'Marcus', classId: 'Husband',  level: 12, exp: 0, aptitudePct: 100, reincarnations: 0, hueShift: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: true,  equippedItemId: 'itm_sunblade',  accessoryIds: ['acc_dogtags', null, null] },
+      { id: 'u_wife',    name: 'Elena',  classId: 'Wife',     level: 12, exp: 0, aptitudePct: 100, reincarnations: 0, hueShift: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: true,  equippedItemId: 'itm_censer',    accessoryIds: ['acc_netherorb', null, null] },
+      { id: 'u_shinobi', name: 'Kage',   classId: 'Shinobi',  level: 11, exp: 0, aptitudePct: 100, reincarnations: 0, hueShift: 0, bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 }, deployed: false, equippedItemId: 'itm_claws',     accessoryIds: [null, null, null] }
     ],
     inventory: [
       {
+        id: 'itm_excalibur', name: 'Excalibur Edge', rarity: 'Blue', weaponType: 'OneHanded',
+        element: 'Storm', plusLevel: 1, evoTier: 0,
+        pointBoostPct: { hp: 10, atk: 20, def: 5, spd: 10, crit: 5, throw: 0 },
+        residents: []
+      },
+      {
         id: 'itm_sunblade', name: 'Aegis Sunblade', rarity: 'Gold', weaponType: 'OneHanded',
-        element: 'Radiant', plusLevel: 2, evoTier: 1, evoBranch: 'Power',
+        element: 'Radiant', plusLevel: 2, evoTier: 1,
         pointBoostPct: { hp: 20, atk: 30, def: 10, spd: 10, crit: 10, throw: 0 },
         residents: [{ id: 'r1', type: 'Gladiator', value: 14, subdued: true }]
       },
       {
         id: 'itm_censer', name: 'Nether Censer', rarity: 'Purple', weaponType: 'Staff',
-        element: 'Umbral', plusLevel: 2, evoTier: 0, evoBranch: 'Standard',
+        element: 'Umbral', plusLevel: 2, evoTier: 0,
         pointBoostPct: { hp: 14, atk: 28, def: 0, spd: 14, crit: 7, throw: 0 },
         residents: [{ id: 'r2', type: 'Sprinter', value: 9, subdued: true }]
       },
       {
-        id: 'itm_stormpike', name: 'Stormpike', rarity: 'Blue', weaponType: 'OneHanded',
-        element: 'Storm', plusLevel: 1, evoTier: 0, evoBranch: 'Standard',
-        pointBoostPct: { hp: 10, atk: 20, def: 5, spd: 10, crit: 5, throw: 0 },
+        id: 'itm_claws', name: 'Cinder Claws', rarity: 'Green', weaponType: 'Fists',
+        element: 'Crimson', plusLevel: 1, evoTier: 0,
+        pointBoostPct: { hp: 6, atk: 15, def: 0, spd: 9, crit: 6, throw: 0 },
         residents: []
       },
       {
-        id: 'itm_claws', name: 'Cinder Claws', rarity: 'Green', weaponType: 'Fists',
-        element: 'Crimson', plusLevel: 1, evoTier: 0, evoBranch: 'Standard',
-        pointBoostPct: { hp: 6, atk: 15, def: 0, spd: 9, crit: 6, throw: 0 },
+        id: 'acc_wingcrest', name: 'Valkyrie Wing Crest', rarity: 'Blue', weaponType: 'Accessory',
+        element: 'Storm', plusLevel: 1, evoTier: 0,
+        pointBoostPct: { hp: 5, atk: 10, def: 5, spd: 15, crit: 5, throw: 0 },
+        residents: []
+      },
+      {
+        id: 'acc_dogtags', name: 'Vanguard Dog Tags', rarity: 'Green', weaponType: 'Accessory',
+        element: 'Radiant', plusLevel: 1, evoTier: 0,
+        pointBoostPct: { hp: 9, atk: 6, def: 9, spd: 0, crit: 3, throw: 0 },
+        residents: []
+      },
+      {
+        id: 'acc_netherorb', name: 'Abyssal Focus Orb', rarity: 'Purple', weaponType: 'Accessory',
+        element: 'Umbral', plusLevel: 1, evoTier: 0,
+        pointBoostPct: { hp: 7, atk: 14, def: 0, spd: 7, crit: 7, throw: 0 },
         residents: []
       }
     ],
     itemWorld: {
       currentFloor: 12,
-      itemPointsPool: 0, // Earned strictly from Item World climbs — never pre-stocked free at start
+      itemPointsPool: 0,
       targetItemId: 'itm_sunblade',
-      talliedFloors: 0,
-      talliedLootHl: 0,
       lastUpdatedAt: now
-    }
+    },
+    capturedMobileBases: 0
   };
 }
 
@@ -1052,17 +973,28 @@ const App = {
   chamberUnitId: null,
   chamberAlloc: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0 },
   chamberBurstActive: false,
+  storyExpandedChapters: { ch1: true, ch2: false },
+  netherExpandedChapters: { nch1: true, nch2: false },
 
   init() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       const def = createDefaultState();
-      this.state = raw ? { ...def, ...JSON.parse(raw) } : def;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.state = {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          stats: { ...def.stats, ...(parsed.stats || {}) }
+        };
+      } else {
+        this.state = def;
+      }
     } catch (_) {
       this.state = createDefaultState();
     }
-    SpriteBakery.loadPortraitsFromRepo();
-    SpriteBakery.loadRegistryAndPack(this.state.activePackPreset, this.state.spritePackEnabled);
+    SpriteBakery.loadRepoAssets();
     window.addEventListener('resize', () => this.handleResize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.handleResize(), 120));
     this.renderView();
@@ -1072,7 +1004,10 @@ const App = {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.state)); } catch (_) {}
   },
 
-  // Computes canonical shortest path from Home (e.g. Home > Items, never Home > Items > Units > Items)
+  getMaxDeploySlots() {
+    return Math.min(6, 3 + (this.state.capturedMobileBases || 0));
+  },
+
   getShortestBreadcrumbPath(viewName) {
     const chain = [];
     const visited = new Set();
@@ -1109,14 +1044,13 @@ const App = {
   goBack() {
     const path = this.getShortestBreadcrumbPath(this.currentView);
     if (path.length <= 1) return;
-    const parentView = path[path.length - 2];
-    this.navigate(parentView);
+    this.navigate(path[path.length - 2]);
   },
 
   resetSavePrompt() {
     this.showModal(
       'Reset Save State?',
-      '<p>Reset currencies, gear upgrades, squad, and quest progress back to clean defaults?</p>',
+      '<p>Reset currencies, gear, recruits, and quest progress back to defaults?</p>',
       [
         { label: 'Cancel', onClick: () => this.closeModal() },
         { label: 'Reset', danger: true, onClick: () => {
@@ -1201,6 +1135,9 @@ const App = {
       container.className = 'flex-1 min-h-0 w-full relative overflow-hidden flex flex-col';
       container.innerHTML = this.renderHomeView();
       this.initLoungeCanvas();
+    } else if (cur === 'profile') {
+      container.className = 'flex-1 min-h-0 w-full max-w-6xl mx-auto px-3 sm:px-5 py-3 overflow-y-auto flex flex-col';
+      container.innerHTML = this.renderCommanderProfileView();
     } else if (cur === 'quest') {
       container.className = 'flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-5 py-3 overflow-y-auto flex flex-col justify-center';
       container.innerHTML = this.renderQuestCategoriesView();
@@ -1235,31 +1172,32 @@ const App = {
     }
   },
 
+  /* ==========================================================================
+   * HOME LOUNGE (Clean Top-Left Nameplate: Name, Level & Current Class Only)
+   * ========================================================================== */
   renderHomeView() {
-    const prof = this.state.profile;
-    const avatarTpl = CLASS_TEMPLATES[prof.avatarClass] || CLASS_TEMPLATES.Husband;
-    const avatarUrl = SpriteBakery.getIllustratedCutInPortrait(avatarTpl.palette, prof.avatarClass).toDataURL();
+    const mc = this.state.roster[0] || { name: 'Freya', classId: 'Valkyrie', level: 12 };
+    const mcTpl = CLASS_TEMPLATES[mc.classId] || CLASS_TEMPLATES.Valkyrie;
+    const avatarUrl = SpriteBakery.getIllustratedCutInPortrait(mcTpl.palette, mc.classId, mc.hueShift || 0);
     const leftIds = (this.state.shortcuts?.left || ['quest', 'units', 'chamber']).slice(0, 3);
     const rightIds = (this.state.shortcuts?.right || ['bases_items', 'summon', 'forge']).slice(0, 3);
     const drawerOpen = Boolean(this.state.shortcuts?.drawerOpen);
-    const packOn = Boolean(this.state.spritePackEnabled);
 
     return `
     <div class="relative w-full h-full overflow-hidden view-enter">
       <canvas id="loungeCanvas" class="absolute inset-0 w-full h-full block"></canvas>
 
-      <!-- Top-Left Avatar Nameplate (Opens Profile, Options & Sprite Pack Toggle) -->
-      <button onclick="App.openProfileOptionsModal()" class="btn-tactical absolute top-2.5 left-3 z-20 flex items-center gap-2 text-left group" title="Commander Profile, Options & Sprite Pack Toggle">
+      <!-- Clean Gamer-Focused Top-Left Nameplate (Name, Level & Current Class) -->
+      <button onclick="App.state.profile.tab='profile'; App.navigate('profile');" class="btn-tactical absolute top-2.5 left-3 z-20 flex items-center gap-2.5 text-left group" title="Open Commander Profile, Career Records & Assets">
         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-900/95 border-2 border-amber-400 ring-2 ring-amber-500/40 shadow-xl flex items-center justify-center overflow-hidden shrink-0">
-          <img src="${avatarUrl}" alt="Avatar" class="w-full h-full object-cover" />
+          <img src="${avatarUrl}" alt="${mc.name}" class="w-full h-full object-cover" />
         </div>
-        <div class="glass-panel rounded-xl px-3 py-1.5 border border-slate-700/85 shadow-xl min-w-[140px] sm:min-w-[175px] group-hover:border-amber-400/70 transition">
+        <div class="glass-panel rounded-xl px-3 py-1.5 border border-slate-700/85 shadow-xl min-w-[136px] sm:min-w-[165px] group-hover:border-amber-400/70 transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-display font-bold text-xs sm:text-sm text-white truncate">${prof.name}</span>
-            <span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono-num font-bold text-amber-300">Lv.12</span>
+            <span class="font-display font-bold text-xs sm:text-sm text-white truncate">${mc.name}</span>
+            <span class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-400/50 text-[10px] font-mono-num font-bold text-amber-300">Lv.${mc.level}</span>
           </div>
-          <div class="text-[10px] text-cyan-300 font-semibold truncate">${prof.title} • ${BUILD_INFO.version}</div>
-          <div class="text-[9px] text-slate-400">⚙ Profile, Options & Sprite Pack (${packOn ? 'ON' : 'OFF'})</div>
+          <div class="text-[11px] text-cyan-300 font-semibold truncate">${mcTpl.name}</div>
         </div>
       </button>
 
@@ -1277,11 +1215,8 @@ const App = {
         </div>
       </div>
 
-      <!-- Top-Right Currency Strip & Quick Sprite Pack Toggle -->
+      <!-- Top-Right Currency Strip -->
       <div class="absolute top-2.5 right-3 z-20 flex items-center gap-1.5 sm:gap-2 font-mono-num text-[11px] sm:text-xs">
-        <button onclick="App.toggleSpritePack()" class="btn-tactical px-2.5 py-1 rounded-full border font-sans font-bold shadow-lg ${packOn ? 'bg-emerald-600/90 border-emerald-300 text-white' : 'glass-panel border-slate-600 text-slate-300'}" title="Toggle Custom Sprite Pack for Testing">
-          🎨 Pack: ${packOn ? 'ON' : 'OFF'}
-        </button>
         <div class="glass-panel px-2.5 py-1 rounded-full border border-amber-500/50 shadow-lg flex items-center gap-1">
           <span class="text-amber-400 font-extrabold">HL</span>
           <span class="text-white font-bold">${this.state.money.toLocaleString()}</span>
@@ -1310,7 +1245,7 @@ const App = {
         </div>
       </div>
 
-      <!-- Bottom-Center Floating Dock (Includes Dark Assembly Chamber + Direct Screen Routing) -->
+      <!-- Bottom-Center Floating Dock -->
       <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 max-w-full">
         <div class="glass-panel rounded-2xl p-1 border border-slate-700/85 shadow-2xl flex items-center gap-1 sm:gap-1.5">
           ${leftIds.map(id => {
@@ -1342,6 +1277,191 @@ const App = {
     </div>`;
   },
 
+  /* ==========================================================================
+   * COMMANDER PROFILE, CAREER RECORDS, SETTINGS & CUSTOM PHONE ASSET DROPPER
+   * ========================================================================== */
+  renderCommanderProfileView() {
+    const tab = this.state.profile.tab || 'profile';
+    const mc = this.state.roster[0] || { name: 'Freya', classId: 'Valkyrie', level: 12 };
+    const mcTpl = CLASS_TEMPLATES[mc.classId] || CLASS_TEMPLATES.Valkyrie;
+    const portraitUrl = SpriteBakery.getIllustratedCutInPortrait(mcTpl.palette, mc.classId, mc.hueShift || 0);
+    const chibiUrl = SpriteBakery.getUnitSprite(mcTpl.palette, 'idle', 'normal', mc.classId, 1, mc.hueShift || 0).toDataURL();
+    const st = this.state.stats || {};
+    const partnerEntries = Object.entries(st.partnerCounts || {}).sort((a, b) => b[1] - a[1]);
+    const topPartner = partnerEntries.length > 0 ? `${partnerEntries[0][0]} (${partnerEntries[0][1]} sorties)` : 'Marcus (Squad Default)';
+
+    return `
+    <div class="flex-1 min-h-0 flex flex-col gap-3 view-enter overflow-y-auto">
+      <!-- Sub-Navigation Tabs: Profile | Settings | Assets -->
+      <div class="glass-panel rounded-2xl p-2.5 border border-amber-400/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button onclick="App.state.profile.tab='profile'; App.renderView();" class="btn-tactical px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${tab === 'profile' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700'}">
+            👤 Profile &amp; Records
+          </button>
+          <button onclick="App.state.profile.tab='settings'; App.renderView();" class="btn-tactical px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${tab === 'settings' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700'}">
+            ⚙ Settings
+          </button>
+          <button onclick="App.state.profile.tab='assets'; App.renderView();" class="btn-tactical px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${tab === 'assets' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700'}">
+            🖼 Custom Assets
+          </button>
+        </div>
+        <span class="text-[11px] font-mono-num text-slate-400 px-2">Mobile Bases: ${this.state.capturedMobileBases || 0} (Deploy Cap: ${this.getMaxDeploySlots()})</span>
+      </div>
+
+      ${tab === 'profile' ? `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-0">
+          <!-- Left: Main Character Showcase -->
+          <div class="md:col-span-5 glass-panel rounded-2xl p-4 border border-amber-500/40 flex flex-col items-center justify-center text-center space-y-3">
+            <div class="relative w-36 h-36 rounded-2xl border-2 border-amber-400 bg-slate-950 overflow-hidden shadow-2xl">
+              <img src="${portraitUrl}" alt="${mc.name}" class="w-full h-full object-cover" />
+              <img src="${chibiUrl}" alt="Field Sprite" class="w-14 h-14 object-contain absolute bottom-1 right-1 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]" />
+            </div>
+            <div>
+              <div class="flex items-center justify-center gap-2">
+                <h2 class="font-display text-2xl font-extrabold text-white">${mc.name}</h2>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 font-mono-num text-xs font-bold text-amber-300">Lv.${mc.level}</span>
+              </div>
+              <div class="text-xs text-cyan-300 font-semibold mt-0.5">${mcTpl.name} • Aptitude ${mc.aptitudePct || 100}%</div>
+            </div>
+            <div class="w-full grid grid-cols-2 gap-2 text-xs font-mono-num pt-1">
+              <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="text-[10px] text-slate-400">JUICE BAR EXP</div>
+                <div class="font-bold text-emerald-300">${(this.state.juiceBarExp || 0).toLocaleString()}</div>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="text-[10px] text-slate-400">REINCARNATIONS</div>
+                <div class="font-bold text-purple-300">${st.reincarnations || 0}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Career Combat & Tactical Records -->
+          <div class="md:col-span-7 glass-panel rounded-2xl p-4 border border-cyan-500/40 space-y-3">
+            <div class="border-b border-slate-800 pb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Battle Records</span>
+              <h3 class="font-display text-lg font-bold text-white">Commander Career Statistics</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono-num">
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Highest Single-Hit Dmg</span>
+                <strong class="text-amber-300">${(st.highestSingleHit || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Highest Round Damage</span>
+                <strong class="text-amber-300">${(st.highestRoundDmg || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Highest Battle Damage</span>
+                <strong class="text-amber-300">${(st.highestBattleDmg || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Highest Healing</span>
+                <strong class="text-emerald-300">${(st.highestHealing || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Total Spaces Moved</span>
+                <strong class="text-sky-300">${(st.spacesMoved || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Total Damage Taken</span>
+                <strong class="text-rose-300">${(st.damageTaken || 0).toLocaleString()}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Times Defeated</span>
+                <strong class="text-rose-400">${st.timesDefeated || 0}</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Total Reincarnations</span>
+                <strong class="text-purple-300">${st.reincarnations || 0}</strong>
+              </div>
+              <div class="sm:col-span-2 p-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex justify-between">
+                <span class="text-slate-400">Partied Most With</span>
+                <strong class="text-cyan-300 font-sans">${topPartner}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      ` : tab === 'settings' ? `
+        <div class="glass-panel rounded-2xl p-4 border border-cyan-500/40 space-y-3 text-xs">
+          <h3 class="font-display text-lg font-bold text-white">Game Settings</h3>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-white">Default Tactical Auto-Battle Mode</div>
+              <div class="text-slate-400">Start stages with AI squad automation toggled on or off</div>
+            </div>
+            <button onclick="BattleEngine.autoBattleEnabled = !BattleEngine.autoBattleEnabled; App.renderView();" class="btn-tactical px-3.5 py-1.5 rounded-xl font-extrabold ${BattleEngine.autoBattleEnabled ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 border border-slate-600'}">
+              ${BattleEngine.autoBattleEnabled ? 'ON' : 'OFF'}
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-white">Reset Local Save Data</div>
+              <div class="text-slate-400">Clear progress and restore clean starter save</div>
+            </div>
+            <button onclick="App.resetSavePrompt()" class="btn-tactical px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">
+              Reset Save
+            </button>
+          </div>
+        </div>
+      ` : `
+        <div class="glass-panel rounded-2xl p-4 border border-emerald-500/40 space-y-3 text-xs">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Mobile-Friendly Drop-In Modding</span>
+            <h3 class="font-display text-lg font-bold text-white">Custom Portraits &amp; Sprites</h3>
+            <p class="text-slate-300 mt-0.5">Playing on your phone? Pick any <code>.jpg</code> or <code>.png</code> right from your gallery to slot it in for your MC or squad immediately.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${['Valkyrie', 'Husband', 'Wife', 'Shinobi'].map(cid => {
+              const tpl = CLASS_TEMPLATES[cid];
+              const pUrl = SpriteBakery.getIllustratedCutInPortrait(tpl.palette, cid);
+              const hasCustom = Boolean(this.state.customPortraits?.[cid]);
+              return `
+              <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-700 flex items-center gap-3">
+                <img src="${pUrl}" class="w-16 h-16 rounded-xl object-cover border border-amber-400/60 shrink-0" />
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <div class="font-bold text-white">${tpl.name} ${cid === 'Valkyrie' ? '(MC Freya)' : ''}</div>
+                  <label class="btn-tactical inline-block cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold text-[11px]">
+                    📁 Pick Image from Device
+                    <input type="file" accept="image/*" class="hidden" onchange="App.handleCustomPortraitUpload(event, '${cid}')" />
+                  </label>
+                  ${hasCustom ? `<button onclick="delete App.state.customPortraits['${cid}']; App.saveState(); App.renderView();" class="btn-tactical ml-1 px-2 py-1 rounded bg-slate-800 text-rose-300 text-[10px] font-bold">Reset</button>` : ''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `}
+    </div>`;
+  },
+
+  handleCustomPortraitUpload(evt, classId) {
+    const file = evt.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Resize cleanly to 256x256 so localStorage never overflows on high-res phone photos
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        const sx = Math.floor((img.width - side) / 2);
+        const sy = Math.floor((img.height - side) / 2);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, 256, 256);
+        if (!this.state.customPortraits) this.state.customPortraits = {};
+        this.state.customPortraits[classId] = c.toDataURL('image/jpeg', 0.86);
+        this.saveState();
+        this.renderView();
+        this.toast(`Custom portrait slotted in for ${CLASS_TEMPLATES[classId]?.name || classId}!`, 'success');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  },
+
   handleDockSlot(slotId) {
     const map = {
       quest: 'quest',
@@ -1355,85 +1475,6 @@ const App = {
     this.navigate(map[slotId] || 'quest');
   },
 
-  toggleSpritePack() {
-    this.state.spritePackEnabled = !this.state.spritePackEnabled;
-    this.saveState();
-    SpriteBakery.loadRegistryAndPack(this.state.activePackPreset, this.state.spritePackEnabled);
-    this.renderView();
-    this.toast(`Sprite Pack Override: ${this.state.spritePackEnabled ? 'ENABLED (Testing Pack)' : 'OFF (Built-In Dual-Art Rigs)'}`, 'info');
-  },
-
-  openProfileOptionsModal() {
-    const prof = this.state.profile || { name: 'Commander', title: 'Aether Vanguard', avatarClass: 'Husband' };
-    const packOn = Boolean(this.state.spritePackEnabled);
-    const curPack = this.state.activePackPreset || 'builtin_hd_rig';
-    const curBd = LOUNGE_BACKDROPS.find(b => b.id === this.state.activeBackdrop) || LOUNGE_BACKDROPS[0];
-
-    this.showModal(
-      'Commander Profile, Options & Sprite Pack Toggle',
-      `<div class="space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-700 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-white">${prof.name} • <span class="text-cyan-300">${prof.title}</span></div>
-            <div class="text-[11px] text-slate-400">Build ${BUILD_INFO.version} (${BUILD_INFO.snapshot})</div>
-          </div>
-          <button onclick="App.cycleLoungeBackdrop(); App.closeModal(); App.openProfileOptionsModal();" class="btn-tactical px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 font-bold">
-            Wallpaper: ${curBd.name}
-          </button>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-900/95 border border-emerald-500/40 space-y-2">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="font-bold text-emerald-300">Sprite Pack Testing Toggle</div>
-              <div class="text-[11px] text-slate-400">Switch between Built-In Dual-Art Rigs and your local/custom PNG sprite sheets</div>
-            </div>
-            <button onclick="App.toggleSpritePack(); App.closeModal(); App.openProfileOptionsModal();" class="btn-tactical px-3 py-1.5 rounded-lg font-extrabold ${packOn ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-600'}">
-              ${packOn ? 'ON (Active)' : 'OFF (Default)'}
-            </button>
-          </div>
-          <div class="space-y-1.5 pt-1">
-            ${FREE_SPRITE_PACK_PRESETS.map(pk => `
-              <div class="p-2 rounded-lg bg-slate-950/80 border ${curPack === pk.id ? 'border-amber-400' : 'border-slate-800'} flex items-center justify-between gap-2">
-                <div>
-                  <div class="font-bold text-white">${pk.label}</div>
-                  <div class="text-[10px] text-slate-400">${pk.desc}</div>
-                </div>
-                <button onclick="App.state.activePackPreset='${pk.id}'; App.saveState(); SpriteBakery.loadRegistryAndPack('${pk.id}', App.state.spritePackEnabled); App.closeModal(); App.openProfileOptionsModal();" class="btn-tactical shrink-0 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold">
-                  ${curPack === pk.id ? 'Selected' : 'Select'}
-                </button>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold text-slate-300 mb-1.5">Commander Avatar Portrait:</div>
-          <div class="grid grid-cols-4 gap-2">
-            ${['Husband', 'Wife', 'DragonSeraph', 'NetherDemon'].map(cid => {
-              const tpl = CLASS_TEMPLATES[cid];
-              const url = SpriteBakery.getIllustratedCutInPortrait(tpl.palette, cid).toDataURL();
-              const active = prof.avatarClass === cid;
-              return `<button onclick="App.state.profile.avatarClass='${cid}'; App.saveState(); App.renderView(); App.closeModal(); App.openProfileOptionsModal();" class="btn-tactical p-2 rounded-xl border text-center ${active ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900 border-slate-700'}">
-                <img src="${url}" class="w-11 h-11 mx-auto rounded-lg object-cover" />
-                <div class="text-[10px] font-bold text-slate-200 mt-1 truncate">${tpl.name.split(' ')[0]}</div>
-              </button>`;
-            }).join('')}
-          </div>
-        </div>
-      </div>`,
-      [{ label: 'Close', primary: true, onClick: () => this.closeModal() }]
-    );
-  },
-
-  cycleLoungeBackdrop() {
-    const idx = LOUNGE_BACKDROPS.findIndex(b => b.id === this.state.activeBackdrop);
-    const next = LOUNGE_BACKDROPS[(idx + 1) % LOUNGE_BACKDROPS.length];
-    this.state.activeBackdrop = next.id;
-    this.saveState();
-    this.renderView();
-  },
-
   toggleRightDrawer() {
     this.state.shortcuts.drawerOpen = !this.state.shortcuts.drawerOpen;
     this.saveState();
@@ -1444,6 +1485,9 @@ const App = {
     }
   },
 
+  /* ==========================================================================
+   * HOME LOUNGE CANVAS (Uses uploaded ./assets/backgrounds/lobby_bg when present)
+   * ========================================================================== */
   initLoungeCanvas() {
     const canvas = document.getElementById('loungeCanvas');
     if (!canvas) return;
@@ -1453,7 +1497,7 @@ const App = {
     const ctx = canvas.getContext('2d');
 
     const deployed = this.state.roster.filter(u => u.deployed);
-    const floorTop = canvas.height * 0.36;
+    const floorTop = canvas.height * 0.42;
     const floorBot = canvas.height * 0.86;
     const floorSpan = Math.max(60, floorBot - floorTop);
 
@@ -1463,6 +1507,7 @@ const App = {
       return {
         name: u.name,
         classId: u.classId,
+        hueShift: u.hueShift || 0,
         palette: tpl.palette,
         x: 90 + ((idx + 0.5) / Math.max(1, deployed.length)) * (canvas.width - 180),
         y: floorTop + ((idx % 3) * 0.32 + 0.14) * floorSpan,
@@ -1472,7 +1517,7 @@ const App = {
       };
     });
 
-    const raindrops = Array.from({ length: 60 }, () => ({
+    const raindrops = Array.from({ length: 55 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       speed: 4.0 + Math.random() * 3.0
@@ -1481,71 +1526,58 @@ const App = {
     let animTick = 0;
     const loop = () => {
       animTick++;
-      const bd = LOUNGE_BACKDROPS.find(b => b.id === this.state.activeBackdrop) || LOUNGE_BACKDROPS[0];
       const w = canvas.width;
       const h = canvas.height;
-      const horizonY = Math.floor(h * 0.35);
+      const horizonY = Math.floor(h * 0.38);
       const walkMinY = horizonY + 18;
       const walkMaxY = Math.max(walkMinY + 50, h - 76);
+      const lobbyImg = SpriteBakery.externalBackgrounds['lobby_bg'];
 
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0, bd.skyTop);
-      skyGrad.addColorStop(1, bd.skyBot);
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, w, horizonY);
+      if (lobbyImg && lobbyImg.width > 0) {
+        // Cover-fit uploaded castle hallway background cleanly
+        const scale = Math.max(w / lobbyImg.width, h / lobbyImg.height);
+        const dw = lobbyImg.width * scale;
+        const dh = lobbyImg.height * scale;
+        ctx.drawImage(lobbyImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, '#0b1324');
+        skyGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, horizonY);
 
-      const bayCount = Math.max(3, Math.floor(w / 185));
-      const bayW = w / bayCount;
-      for (let i = 0; i < bayCount; i++) {
-        const bx = i * bayW;
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(bx, 0, 18, horizonY);
+        const bayCount = Math.max(3, Math.floor(w / 185));
+        const bayW = w / bayCount;
+        for (let i = 0; i < bayCount; i++) {
+          const bx = i * bayW;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(bx, 0, 18, horizonY);
+          const winX = bx + 26;
+          const winW = Math.max(32, bayW - 44);
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(winX, horizonY - 8);
+          ctx.lineTo(winX, 30);
+          ctx.quadraticCurveTo(winX + winW / 2, 6, winX + winW, 30);
+          ctx.lineTo(winX + winW, horizonY - 8);
+          ctx.closePath(); ctx.stroke();
+        }
 
-        const flicker = 0.85 + Math.sin(animTick * 0.22 + i) * 0.15;
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath(); ctx.arc(bx + 9, horizonY * 0.52, 3.8 * flicker, 0, Math.PI * 2); ctx.fill();
-
-        const winX = bx + 26;
-        const winW = Math.max(32, bayW - 44);
-        const winY = 12;
-        const winH = horizonY - 20;
-        ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(winX, winY + winH);
-        ctx.lineTo(winX, winY + 18);
-        ctx.quadraticCurveTo(winX + winW / 2, winY - 6, winX + winW, winY + 18);
-        ctx.lineTo(winX + winW, winY + winH);
-        ctx.closePath(); ctx.stroke();
-
-        const beamGrad = ctx.createLinearGradient(winX + winW * 0.5, horizonY, winX + winW * 0.8, h * 0.88);
-        beamGrad.addColorStop(0, 'rgba(253, 230, 138, 0.09)');
-        beamGrad.addColorStop(1, 'rgba(253, 230, 138, 0.0)');
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(winX + 6, horizonY); ctx.lineTo(winX + winW - 6, horizonY);
-        ctx.lineTo(winX + winW + 38, h * 0.88); ctx.lineTo(winX - 18, h * 0.88);
-        ctx.closePath(); ctx.fill();
-      }
-
-      if (bd.rain) {
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.38)';
         ctx.lineWidth = 1.2;
         raindrops.forEach(r => {
           ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - 3, r.y + 12); ctx.stroke();
           r.y += r.speed; r.x -= 0.7;
           if (r.y > horizonY) { r.y = 0; r.x = Math.random() * w; }
         });
+
+        const floorGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+        floorGrad.addColorStop(0, '#1b2234');
+        floorGrad.addColorStop(1, '#0a0e17');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, horizonY, w, h - horizonY);
       }
-
-      const floorGrad = ctx.createLinearGradient(0, horizonY, 0, h);
-      floorGrad.addColorStop(0, bd.floorTop);
-      floorGrad.addColorStop(1, bd.floorBot);
-      ctx.fillStyle = floorGrad;
-      ctx.fillRect(0, horizonY, w, h - horizonY);
-
-      ctx.fillStyle = bd.accent;
-      ctx.fillRect(0, horizonY - 2, w, 3);
 
       this.loungeSprites.forEach(sp => {
         sp.tick++;
@@ -1561,7 +1593,7 @@ const App = {
         const drawSize = Math.round(64 * (0.88 + depthT * 0.32));
         const pose = Math.floor(sp.tick / 14) % 2 === 0 ? 'walk1' : 'walk2';
         const facing = sp.vx >= 0 ? 1 : -1;
-        const sprCanvas = SpriteBakery.getUnitSprite(sp.palette, pose, 'normal', sp.classId, facing);
+        const sprCanvas = SpriteBakery.getUnitSprite(sp.palette, pose, 'normal', sp.classId, facing, sp.hueShift || 0);
         ctx.drawImage(sprCanvas, sp.x - drawSize / 2, sp.y - drawSize + 8, drawSize, drawSize);
 
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
@@ -1578,7 +1610,7 @@ const App = {
   },
 
   /* ==========================================================================
-   * QUEST CATEGORIES (CLEAN DRILL-DOWN: QUEST -> CATEGORY -> STAGES)
+   * QUEST CATEGORIES + COLLAPSIBLE CHAPTER ACCORDIONS (STORY & THE NETHER)
    * ========================================================================== */
   renderQuestCategoriesView() {
     const iw = this.state.itemWorld;
@@ -1597,7 +1629,7 @@ const App = {
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider">Campaign</span>
             <h3 class="font-display text-2xl font-bold text-white mt-2">Story</h3>
-            <p class="text-xs text-slate-400 mt-1">Main chapters & stages</p>
+            <p class="text-xs text-slate-400 mt-1">Chapters &amp; stages (Ch. 1 expanded)</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-sky-300 pt-2 border-t border-slate-800">
             <span>Open Chapters</span>
@@ -1607,9 +1639,9 @@ const App = {
 
         <button onclick="App.navigate('item_world')" class="btn-tactical text-left glass-panel rounded-2xl p-5 border-2 border-purple-400/60 hover:border-purple-300 hover:bg-slate-900/95 transition flex flex-col justify-between gap-6 shadow-xl">
           <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-extrabold uppercase tracking-wider">0 NRG Infinite</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-extrabold uppercase tracking-wider">0 NRG Endless</span>
             <h3 class="font-display text-2xl font-bold text-white mt-2">Item World</h3>
-            <p class="text-xs text-slate-400 mt-1">Floor ${iw.currentFloor} • Earn Item Points</p>
+            <p class="text-xs text-slate-400 mt-1">Floor ${iw.currentFloor} • Auto-advances floors</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-purple-300 pt-2 border-t border-slate-800">
             <span>Open Tower</span>
@@ -1621,7 +1653,7 @@ const App = {
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-extrabold uppercase tracking-wider">0 NRG Rift</span>
             <h3 class="font-display text-2xl font-bold text-white mt-2">The Nether</h3>
-            <p class="text-xs text-slate-400 mt-1">Demons & Dragon Clan</p>
+            <p class="text-xs text-slate-400 mt-1">Demons &amp; Dragon Clan chapters</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-rose-300 pt-2 border-t border-slate-800">
             <span>Open Realm</span>
@@ -1634,74 +1666,125 @@ const App = {
 
   renderStoryCategoryView() {
     const stg1Done = Boolean(this.state.stage1Cleared);
+    const ch1Open = this.storyExpandedChapters.ch1 !== false;
+    const ch2Open = Boolean(this.storyExpandedChapters.ch2);
+
     return `
-    <div class="space-y-4 view-enter">
-      <div class="glass-panel rounded-2xl p-4 border border-sky-400/50 flex items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-sky-300">Story • Chapter 1</span>
-          <h2 class="font-display text-xl font-extrabold text-white">Storm Over Suburbia</h2>
-        </div>
-        <span class="px-3 py-1 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-xs font-mono-num text-emerald-300 font-bold">
-          3-Unit Party (AI Husband & Wife)
-        </span>
+    <div class="space-y-3 view-enter">
+      <!-- Chapter 1 Accordion (Expanded by Default) -->
+      <div class="glass-panel rounded-2xl border border-sky-400/50 overflow-hidden">
+        <button onclick="App.storyExpandedChapters.ch1 = !App.storyExpandedChapters.ch1; App.renderView();" class="w-full p-4 flex items-center justify-between text-left bg-slate-900/80 hover:bg-slate-900">
+          <div>
+            <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-sky-300">Chapter 1</span>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">Storm Over Suburbia</h2>
+          </div>
+          <span class="text-sky-300 font-bold text-sm">${ch1Open ? '▼' : '▶'}</span>
+        </button>
+
+        ${ch1Open ? `
+          <div class="p-3 sm:p-4 space-y-2.5 border-t border-slate-800">
+            <div class="p-3.5 rounded-xl bg-slate-950/85 border border-sky-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs font-bold">STAGE 1</span>
+                  <h3 class="font-bold text-white">Stormy Suburban Avenue (10×60)</h3>
+                  ${stg1Done ? '<span class="text-xs text-emerald-400 font-bold">✓ Cleared</span>' : ''}
+                </div>
+                <p class="text-xs text-slate-300">2×1 Sedans, Hydrants, Conductive Storm River, and an escaping Cargo Van with Ablative 1-HP armor!</p>
+              </div>
+              <button onclick="BattleEngine.startStage('story_suburb')" class="btn-tactical shrink-0 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs shadow-lg">
+                Deploy Stage 1 ▶
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-950/85 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">STAGE 5</span>
+                  <h3 class="font-bold text-white">Dusk Military Bridge Ambush</h3>
+                </div>
+                <p class="text-xs text-slate-300">Multi-tile APC &amp; Truck barricades with open flanking lanes against Commander Vane.</p>
+              </div>
+              <button onclick="BattleEngine.startStage('story_bridge')" class="btn-tactical shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg">
+                Deploy Stage 5 ▶
+              </button>
+            </div>
+          </div>
+        ` : ''}
       </div>
 
-      <div class="space-y-2.5">
-        <div class="glass-panel rounded-2xl p-4 border border-sky-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs font-bold">STAGE 1</span>
-              <h3 class="font-bold text-white">Stormy Suburban Avenue (10×60)</h3>
-              ${stg1Done ? '<span class="text-xs text-emerald-400 font-bold">✓ Cleared</span>' : ''}
-            </div>
-            <p class="text-xs text-slate-300">3 units max (You + AI-controlled Marcus & Elena). Conductive Storm River, Sedans, Hydrants & Z-Virus.</p>
+      <!-- Chapter 2 Accordion (Collapsed by Default) -->
+      <div class="glass-panel rounded-2xl border border-slate-700/80 overflow-hidden">
+        <button onclick="App.storyExpandedChapters.ch2 = !App.storyExpandedChapters.ch2; App.renderView();" class="w-full p-4 flex items-center justify-between text-left bg-slate-900/60 hover:bg-slate-900/90">
+          <div>
+            <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-slate-400">Chapter 2</span>
+            <h2 class="font-display text-lg font-bold text-slate-200">Ashen Metro Quarantine</h2>
           </div>
-          <button onclick="BattleEngine.startStage('story_suburb')" class="btn-tactical shrink-0 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs shadow-lg">
-            Deploy Stage 1 ▶
-          </button>
-        </div>
-
-        <div class="glass-panel rounded-2xl p-4 border border-amber-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">STAGE 5</span>
-              <h3 class="font-bold text-white">Dusk Military Bridge Ambush</h3>
-            </div>
-            <p class="text-xs text-slate-300">Armored bridge vehicles at dusk against Commander Vane's vanguard.</p>
+          <span class="text-slate-400 font-bold text-sm">${ch2Open ? '▼' : '▶'}</span>
+        </button>
+        ${ch2Open ? `
+          <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+            Clear Chapter 1 Stage 5 to unlock the Ashen Metro expedition stages!
           </div>
-          <button onclick="BattleEngine.startStage('story_bridge')" class="btn-tactical shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg">
-            Deploy Stage 5 ▶
-          </button>
-        </div>
+        ` : ''}
       </div>
     </div>`;
   },
 
   renderNetherCategoryView() {
+    const ch1Open = this.netherExpandedChapters.nch1 !== false;
+    const ch2Open = Boolean(this.netherExpandedChapters.nch2);
+
     return `
-    <div class="space-y-4 view-enter">
-      <div class="glass-panel rounded-2xl p-4 border border-rose-400/50">
-        <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-rose-300">0 NRG • Distortion Realm</span>
-        <h2 class="font-display text-xl font-extrabold text-white">The Nether — Demons & Dragon Clan</h2>
+    <div class="space-y-3 view-enter">
+      <!-- Nether Chapter 1 Accordion (Expanded by Default) -->
+      <div class="glass-panel rounded-2xl border border-rose-400/50 overflow-hidden">
+        <button onclick="App.netherExpandedChapters.nch1 = !App.netherExpandedChapters.nch1; App.renderView();" class="w-full p-4 flex items-center justify-between text-left bg-slate-900/80 hover:bg-slate-900">
+          <div>
+            <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-rose-300">Nether Chapter 1 • 0 NRG</span>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">Draconic Overlords vs. Demons</h2>
+          </div>
+          <span class="text-rose-300 font-bold text-sm">${ch1Open ? '▼' : '▶'}</span>
+        </button>
+
+        ${ch1Open ? `
+          <div class="p-3 sm:p-4 border-t border-slate-800">
+            <div class="p-3.5 rounded-xl bg-slate-950/85 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">RIFT STAGE 1</span>
+                <h3 class="font-bold text-white">Sanctum of Reflected Light</h3>
+                <p class="text-xs text-slate-300">Golden Dragon Panels reflect &gt;1 Range attacks! Close in for melee or [Ex] skills.</p>
+              </div>
+              <button onclick="BattleEngine.startStage('nether_clash')" class="btn-tactical shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg">
+                Enter Rift ▶
+              </button>
+            </div>
+          </div>
+        ` : ''}
       </div>
 
-      <div class="glass-panel rounded-2xl p-4 border border-amber-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">RIFT CLASH</span>
-          <h3 class="font-bold text-white">Draconic Overlords vs. Nether Demons</h3>
-          <p class="text-xs text-slate-300">Golden Dragon Panels reflect &gt;1 Range attacks! Close in for melee or [Ex] skills.</p>
-        </div>
-        <button onclick="BattleEngine.startStage('nether_clash')" class="btn-tactical shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg">
-          Enter Rift ▶
+      <!-- Nether Chapter 2 Accordion (Collapsed by Default) -->
+      <div class="glass-panel rounded-2xl border border-slate-700/80 overflow-hidden">
+        <button onclick="App.netherExpandedChapters.nch2 = !App.netherExpandedChapters.nch2; App.renderView();" class="w-full p-4 flex items-center justify-between text-left bg-slate-900/60 hover:bg-slate-900/90">
+          <div>
+            <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-slate-400">Nether Chapter 2</span>
+            <h2 class="font-display text-lg font-bold text-slate-200">Abyssal Throne Uprising</h2>
+          </div>
+          <span class="text-slate-400 font-bold text-sm">${ch2Open ? '▼' : '▶'}</span>
         </button>
+        ${ch2Open ? `
+          <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+            Conquer Sanctum of Reflected Light to breach the Abyssal Throne!
+          </div>
+        ` : ''}
       </div>
     </div>`;
   },
 
   /* ==========================================================================
-   * UNITS VIEW (SUMMONERS WAR SPLIT: LEFT ROSTER / RIGHT HIGH-DETAIL PORTRAIT + GEAR)
-   * Note: Free Level-Up and Instant Class Dropdown removed; EXP earned in battle
-   * and Class Change / Reincarnation handled in Dark Assembly Chamber!
+   * UNITS VIEW:
+   * - 4-Across x 5-Down Compact Icon Roster Grid (Left Half)
+   * - High-Detail Portrait + Disgaea 4-Slot Vertical Gear Stack + Optimize Gear (Right Half)
    * ========================================================================== */
   renderUnitsRosterView() {
     const roster = this.state.roster || [];
@@ -1711,70 +1794,102 @@ const App = {
     const sel = roster.find(u => u.id === this.selectedUnitInspectId) || roster[0];
     const tpl = CLASS_TEMPLATES[sel.classId] || CLASS_TEMPLATES.Valkyrie;
     const baseStats = calcLinearUnitStats(sel);
-    const eqItem = this.state.inventory.find(i => i.id === sel.equippedItemId) || null;
-    const eqComp = eqItem ? calcItemComputedStats(eqItem) : null;
-    const portraitUrl = SpriteBakery.getIllustratedCutInPortrait(tpl.palette, sel.classId).toDataURL();
-    const chibiUrl = SpriteBakery.getUnitSprite(tpl.palette, 'idle', 'normal', sel.classId, 1).toDataURL();
+    const gearBonusStats = getUnitEquippedGearTotalStats(sel, this.state.inventory);
+    const portraitUrl = SpriteBakery.getIllustratedCutInPortrait(tpl.palette, sel.classId, sel.hueShift || 0);
+    const chibiUrl = SpriteBakery.getUnitSprite(tpl.palette, 'idle', 'normal', sel.classId, 1, sel.hueShift || 0).toDataURL();
     const skillList = [tpl.basicSkill, ...(tpl.skills || [])].filter(Boolean);
     const expNeeded = sel.level * 100;
+    const maxDeploy = this.getMaxDeploySlots();
+
+    const weaponItem = this.state.inventory.find(i => i.id === sel.equippedItemId) || null;
+    const accIds = sel.accessoryIds || [null, null, null];
+    const renderGearSlotRow = (slotLabel, item, onCycleCode) => {
+      if (!item) {
+        return `
+        <button onclick="${onCycleCode}" class="btn-tactical w-full p-2 rounded-xl bg-slate-950/80 border border-dashed border-slate-700 hover:border-amber-400/60 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-sm text-slate-500 shrink-0">+</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] font-bold uppercase text-slate-500">${slotLabel}</div>
+            <div class="text-xs text-slate-400 truncate">Empty Slot — Tap to Equip</div>
+          </div>
+        </button>`;
+      }
+      const wArch = WEAPON_ARCHETYPES[item.weaponType] || WEAPON_ARCHETYPES.OneHanded;
+      const comp = calcItemComputedStats(item);
+      const topStats = ['atk', 'hp', 'def', 'spd'].filter(k => comp.final[k] > 0).map(k => `${k.toUpperCase()} +${comp.final[k]}`).join(' • ');
+      return `
+      <button onclick="${onCycleCode}" class="btn-tactical w-full p-2 rounded-xl border rarity-${item.rarity} flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-lg bg-slate-950/80 border border-slate-700 flex items-center justify-center text-base shrink-0">${wArch.icon}</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-white truncate">${item.name} +${item.plusLevel}</span>
+            <span class="text-[9px] font-mono-num uppercase px-1.5 rounded bg-slate-950/80">${slotLabel}</span>
+          </div>
+          <div class="text-[10px] font-mono-num text-slate-300 truncate">${topStats}</div>
+        </div>
+      </button>`;
+    };
+
+    // Build 20-slot (4x5) compact roster grid
+    const slots20 = Array.from({ length: 20 }, (_, idx) => roster[idx] || null);
 
     return `
     <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3 view-enter overflow-hidden">
-      <!-- LEFT PANE: Summoners War-Style Unit Roster Grid -->
-      <div class="md:col-span-5 glass-panel rounded-2xl p-3 border border-cyan-500/40 flex flex-col min-h-0">
+      <!-- LEFT HALF: 4 Across x 5 Down Compact Icon Grid (20 Units Visible Without Scrolling) -->
+      <div class="md:col-span-5 glass-panel rounded-2xl p-3 border border-cyan-500/40 flex flex-col justify-between min-h-0">
         <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 shrink-0">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Roster</span>
-            <h2 class="font-display text-base font-bold text-white">Units (${roster.length})</h2>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Roster (4×5 Grid)</span>
+            <h2 class="font-display text-base font-bold text-white">Units (${roster.length}/20)</h2>
           </div>
           <span class="px-2 py-0.5 rounded bg-slate-900 border border-cyan-500/40 font-mono-num text-[11px] text-cyan-300">
-            Deployed: ${roster.filter(u => u.deployed).length}/3
+            Deployed: ${roster.filter(u => u.deployed).length}/${maxDeploy}
           </span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-2 overflow-y-auto pr-1">
-          ${roster.map(u => {
+        <div class="grid grid-cols-4 gap-1.5 flex-1 content-start">
+          ${slots20.map(u => {
+            if (!u) {
+              return `<div class="aspect-square rounded-xl bg-slate-950/50 border border-slate-800/70 flex items-center justify-center text-[10px] text-slate-700 font-mono-num">—</div>`;
+            }
             const uTpl = CLASS_TEMPLATES[u.classId] || CLASS_TEMPLATES.Valkyrie;
-            const uPort = SpriteBakery.getIllustratedCutInPortrait(uTpl.palette, u.classId).toDataURL();
+            const uPort = SpriteBakery.getIllustratedCutInPortrait(uTpl.palette, u.classId, u.hueShift || 0);
             const isSelected = u.id === sel.id;
             return `
-            <button onclick="App.selectInspectUnit('${u.id}')" class="btn-tactical p-2.5 rounded-xl border text-left transition flex flex-col items-center gap-1.5 ${isSelected ? 'bg-slate-800/95 border-amber-400 ring-2 ring-amber-400/40' : 'bg-slate-900/80 border-slate-700/80 hover:border-slate-500'}">
-              <div class="w-full flex items-center justify-between text-[10px] font-mono-num">
-                <span class="text-amber-300 font-bold">Lv.${u.level}</span>
-                ${u.deployed ? '<span class="px-1.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">IN</span>' : '<span class="text-slate-500">OUT</span>'}
-              </div>
-              <img src="${uPort}" alt="${u.name}" class="w-14 h-14 rounded-xl border border-slate-700 object-cover shadow" />
-              <div class="font-bold text-xs text-white truncate w-full text-center">${u.name}</div>
-              <div class="text-[10px] text-slate-400 truncate w-full text-center">${uTpl.name}</div>
+            <button onclick="App.selectInspectUnit('${u.id}')" class="btn-tactical relative aspect-square rounded-xl border overflow-hidden transition ${isSelected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700/90 hover:border-slate-500'}" title="${u.name} (Lv.${u.level} ${uTpl.name})">
+              <img src="${uPort}" alt="${u.name}" class="w-full h-full object-cover" />
+              <span class="absolute top-0.5 left-0.5 px-1 rounded bg-slate-950/90 text-[9px] font-mono-num font-bold text-amber-300">L${u.level}</span>
+              ${u.deployed ? '<span class="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950"></span>' : ''}
+              <div class="absolute inset-x-0 bottom-0 bg-slate-950/85 text-[9px] font-bold text-white truncate px-1 text-center">${u.name}</div>
             </button>`;
           }).join('')}
         </div>
       </div>
 
-      <!-- RIGHT PANE: High-Detail 2D Painted Bust + Chibi Field Preview, Stats, Skills & Gear -->
-      <div class="md:col-span-7 glass-panel rounded-2xl p-4 border border-amber-500/40 flex flex-col justify-between overflow-y-auto space-y-3">
-        <div class="space-y-3">
-          <div class="flex flex-col sm:flex-row items-center gap-4 p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-indigo-950/60 border border-slate-700/80">
-            <div class="relative w-28 h-28 rounded-2xl bg-slate-950/90 border-2 border-amber-400/70 overflow-hidden shrink-0 shadow-xl">
+      <!-- RIGHT HALF: Unit Showcase, 4-Slot Vertical Gear Stack, Optimize Gear & Skills -->
+      <div class="md:col-span-7 glass-panel rounded-2xl p-3.5 border border-amber-500/40 flex flex-col justify-between overflow-y-auto space-y-2.5">
+        <div class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row items-center gap-3 p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-indigo-950/60 border border-slate-700/80">
+            <div class="relative w-24 h-24 rounded-2xl bg-slate-950/90 border-2 border-amber-400/70 overflow-hidden shrink-0 shadow-xl">
               <img src="${portraitUrl}" alt="${sel.name}" class="w-full h-full object-cover" />
-              <img src="${chibiUrl}" alt="Field Sprite" class="w-11 h-11 object-contain absolute bottom-0.5 right-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" title="In-Battle Chibi Sprite" />
+              <img src="${chibiUrl}" alt="Field Sprite" class="w-10 h-10 object-contain absolute bottom-0.5 right-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" />
             </div>
-            <div class="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
-              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h3 class="font-display text-xl font-extrabold text-white">${sel.name}</h3>
+            <div class="flex-1 min-w-0 text-center sm:text-left space-y-1">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                <h3 class="font-display text-lg font-extrabold text-white">${sel.name}</h3>
                 <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 font-mono-num text-xs font-bold text-amber-300">Lv.${sel.level}</span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 font-mono-num text-[10px] text-emerald-300">Apt ${sel.aptitudePct || 100}%</span>
               </div>
-              <div class="text-xs text-cyan-300 font-semibold">${tpl.name} • Move ${tpl.move} • Base AP ${tpl.baseAp}</div>
-              <div class="text-[11px] font-mono-num text-slate-400">
-                Battle EXP: <span class="text-amber-200 font-bold">${sel.exp || 0} / ${expNeeded}</span> (Earned via Battle Victories)
-              </div>
+              <div class="text-xs text-cyan-300 font-semibold">${tpl.name} • EXP ${sel.exp || 0}/${expNeeded}</div>
               <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1">
-                <button onclick="App.toggleDeployUnit('${sel.id}')" class="btn-tactical px-3 py-1 rounded-lg text-xs font-extrabold ${sel.deployed ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 border border-slate-600'}">
-                  ${sel.deployed ? '✓ Deployed in Squad' : '+ Deploy to Squad'}
+                <button onclick="App.toggleDeployUnit('${sel.id}')" class="btn-tactical px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${sel.deployed ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 border border-slate-600'}">
+                  ${sel.deployed ? '✓ Deployed' : '+ Deploy'}
                 </button>
-                <button onclick="App.openChamberForUnit('${sel.id}')" class="btn-tactical px-3 py-1 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold">
-                  ⚗ Dark Assembly (Class / Reincarnate)
+                <button onclick="App.optimizeUnitGear('${sel.id}')" class="btn-tactical px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold">
+                  ⚡ Optimize Gear
+                </button>
+                <button onclick="App.openChamberForUnit('${sel.id}')" class="btn-tactical px-2.5 py-1 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-emerald-200 text-[11px] font-extrabold">
+                  ⚗ Assembly
                 </button>
               </div>
             </div>
@@ -1783,49 +1898,97 @@ const App = {
           <!-- Unit Stats Block -->
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center font-mono-num text-xs">
             ${['hp', 'atk', 'def', 'spd', 'crit', 'throw'].map(st => {
-              const gearBonus = eqComp ? (eqComp.final[st] || 0) : 0;
-              return `<div class="p-2 rounded-xl bg-slate-900/95 border border-slate-800">
-                <div class="text-[10px] uppercase text-slate-400">${st}</div>
-                <div class="font-bold text-white">${baseStats[st] + gearBonus}</div>
-                ${gearBonus > 0 ? `<div class="text-[9px] text-emerald-400">+${gearBonus}</div>` : ''}
+              const gb = gearBonusStats[st] || 0;
+              return `<div class="p-1.5 rounded-xl bg-slate-900/95 border border-slate-800">
+                <div class="text-[9px] uppercase text-slate-400">${st}</div>
+                <div class="font-bold text-white">${baseStats[st] + gb}</div>
+                ${gb > 0 ? `<div class="text-[9px] text-emerald-400">+${gb}</div>` : ''}
               </div>`;
             }).join('')}
           </div>
 
-          <!-- Equipped Gear & Weapon Switcher -->
-          <div class="p-3 rounded-xl bg-slate-900/95 border border-slate-700/80 space-y-2">
+          <!-- Disgaea-Style 4-Slot Vertical Equipment Stack (1 Weapon Top + 3 Accessories Below) -->
+          <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Equipped Weapon / Gear</span>
-              ${eqItem ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold border rarity-${eqItem.rarity}">${eqItem.rarity} • ${eqItem.element}</span>` : ''}
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Equipment (1 Weapon + 3 Accessories)</span>
+              <span class="text-[10px] text-slate-400">Tap slot to cycle gear</span>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${this.state.inventory.map(itm => {
-                const isEq = sel.equippedItemId === itm.id;
-                return `<button onclick="App.equipItemToUnit('${sel.id}', '${itm.id}')" class="btn-tactical px-2.5 py-1.5 rounded-lg text-xs font-bold border rarity-${itm.rarity} ${isEq ? 'ring-2 ring-amber-400' : 'opacity-75 hover:opacity-100'}">
-                  ${isEq ? '★ ' : ''}${itm.name} (+${itm.plusLevel})
-                </button>`;
+            <div class="space-y-1.5">
+              ${renderGearSlotRow('Weapon', weaponItem, `App.cycleUnitWeapon('${sel.id}')`)}
+              ${[0, 1, 2].map(accIdx => {
+                const accItem = this.state.inventory.find(i => i.id === accIds[accIdx]) || null;
+                return renderGearSlotRow(`Accessory ${accIdx + 1}`, accItem, `App.cycleUnitAccessory('${sel.id}', ${accIdx})`);
               }).join('')}
             </div>
           </div>
 
-          <!-- Unit Skills Overview with Range Diagrams -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-purple-300">Combat Skills</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${skillList.map(sk => `
-                <div class="p-2.5 rounded-xl bg-slate-900/90 border border-purple-500/30 text-xs flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-bold text-white truncate">${sk.name}</div>
-                    <div class="text-[10px] text-slate-400">AP ${sk.apCost} • Rng ${sk.range} • ${sk.aoeShape || 'single'}</div>
-                  </div>
-                  ${BattleEngine.renderSkillRangeMiniGrid(sk)}
+          <!-- Unit Skills Overview -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${skillList.map(sk => `
+              <div class="p-2 rounded-xl bg-slate-900/90 border border-purple-500/30 text-xs flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">${sk.name}</div>
+                  <div class="text-[10px] text-slate-400">AP ${sk.apCost} • Rng ${sk.range} • ${sk.aoeShape || 'single'}</div>
                 </div>
-              `).join('')}
-            </div>
+                ${BattleEngine.renderSkillRangeMiniGrid(sk)}
+              </div>
+            `).join('')}
           </div>
         </div>
       </div>
     </div>`;
+  },
+
+  cycleUnitWeapon(unitId) {
+    const u = this.state.roster.find(x => x.id === unitId);
+    if (!u) return;
+    const weapons = this.state.inventory.filter(i => (WEAPON_ARCHETYPES[i.weaponType]?.slotType || 'weapon') === 'weapon');
+    if (weapons.length === 0) return;
+    const idx = weapons.findIndex(w => w.id === u.equippedItemId);
+    u.equippedItemId = weapons[(idx + 1) % weapons.length].id;
+    this.saveState();
+    this.renderView();
+  },
+
+  cycleUnitAccessory(unitId, slotIdx) {
+    const u = this.state.roster.find(x => x.id === unitId);
+    if (!u) return;
+    if (!u.accessoryIds) u.accessoryIds = [null, null, null];
+    const accs = this.state.inventory.filter(i => WEAPON_ARCHETYPES[i.weaponType]?.slotType === 'accessory');
+    if (accs.length === 0) {
+      this.toast('No accessories in inventory yet—win battles or summon!', 'info');
+      return;
+    }
+    const curId = u.accessoryIds[slotIdx];
+    const idx = accs.findIndex(a => a.id === curId);
+    u.accessoryIds[slotIdx] = idx === accs.length - 1 ? null : accs[idx + 1].id;
+    this.saveState();
+    this.renderView();
+  },
+
+  optimizeUnitGear(unitId) {
+    const u = this.state.roster.find(x => x.id === unitId);
+    if (!u) return;
+    const scoreItem = (itm) => {
+      const c = calcItemComputedStats(itm).final;
+      return (c.atk || 0) * 2 + (c.hp || 0) * 0.25 + (c.def || 0) + (c.spd || 0);
+    };
+    const weapons = this.state.inventory
+      .filter(i => (WEAPON_ARCHETYPES[i.weaponType]?.slotType || 'weapon') === 'weapon')
+      .sort((a, b) => scoreItem(b) - scoreItem(a));
+    if (weapons[0]) u.equippedItemId = weapons[0].id;
+
+    const accs = this.state.inventory
+      .filter(i => WEAPON_ARCHETYPES[i.weaponType]?.slotType === 'accessory')
+      .sort((a, b) => scoreItem(b) - scoreItem(a));
+    u.accessoryIds = [accs[0]?.id || null, accs[1]?.id || null, accs[2]?.id || null];
+    this.saveState();
+    this.renderView();
+    this.toast(`⚡ Optimized weapon & accessories for ${u.name}!`, 'success');
+  },
+
+  optimizeAllSquadGear() {
+    (this.state.roster || []).filter(u => u.deployed).forEach(u => this.optimizeUnitGear(u.id));
   },
 
   openChamberForUnit(unitId) {
@@ -1835,7 +1998,7 @@ const App = {
   },
 
   /* ==========================================================================
-   * DARK ASSEMBLY: REINCARNATION & CLASS CHANGE CHAMBER (DISGAEA RPG STYLE)
+   * DARK ASSEMBLY: COMPACT MOBILE-FRIENDLY POD + JUICE BAR EXP POUR
    * ========================================================================== */
   renderDarkAssemblyChamberView() {
     const roster = this.state.roster || [];
@@ -1844,8 +2007,8 @@ const App = {
     }
     const sel = roster.find(u => u.id === this.chamberUnitId) || roster[0];
     const tpl = CLASS_TEMPLATES[sel.classId] || CLASS_TEMPLATES.Valkyrie;
-    const portraitUrl = SpriteBakery.getIllustratedCutInPortrait(tpl.palette, sel.classId).toDataURL();
-    const chibiUrl = SpriteBakery.getUnitSprite(tpl.palette, 'idle', 'normal', sel.classId, 1).toDataURL();
+    const portraitUrl = SpriteBakery.getIllustratedCutInPortrait(tpl.palette, sel.classId, sel.hueShift || 0);
+    const chibiUrl = SpriteBakery.getUnitSprite(tpl.palette, 'idle', 'normal', sel.classId, 1, sel.hueShift || 0).toDataURL();
 
     const maxBonusPts = 15 + Math.max(0, (sel.level - 1) * 2) + (sel.reincarnations || 0) * 5;
     const spentPts = Object.values(this.chamberAlloc).reduce((a, b) => a + b, 0);
@@ -1853,121 +2016,127 @@ const App = {
     const reincCostHl = 2500;
     const classCostHl = 1800;
     const genericClasses = Object.values(CLASS_TEMPLATES).filter(c => !c.isUnique);
+    const juicePool = this.state.juiceBarExp || 0;
 
     return `
-    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 view-enter overflow-y-auto pr-0.5">
-      <!-- LEFT PANEL: Unit Selector -->
-      <div class="lg:col-span-4 glass-panel rounded-2xl p-3 border border-emerald-500/40 flex flex-col gap-2">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Dark Assembly NPC</span>
-            <h2 class="font-display text-base font-bold text-white">Select Subject</h2>
+    <div class="flex-1 min-h-0 flex flex-col gap-2.5 view-enter overflow-y-auto pr-0.5">
+      <!-- Compact Top Strip: Horizontal Unit Selector + Juice Bar EXP Bank (Zero Endless Mobile Scrolling) -->
+      <div class="glass-panel rounded-2xl p-2.5 border border-emerald-500/40 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-num text-[10px] font-bold">DARK ASSEMBLY</span>
+            <span class="text-xs font-bold text-white">Gems: ${this.state.reincarnationGems || 0}</span>
           </div>
-          <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 font-mono-num text-[11px] text-emerald-300">
-            Gems: ${this.state.reincarnationGems || 0}
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-950/90 border border-amber-500/50 font-mono-num text-[11px] text-amber-200 font-bold">
+              🍹 Juice Bar EXP: ${juicePool.toLocaleString()}
+            </span>
+            <button onclick="App.pourJuiceBarExp('${sel.id}')" ${juicePool <= 0 ? 'disabled' : ''} class="btn-tactical px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">
+              Pour EXP → ${sel.name}
+            </button>
+          </div>
         </div>
 
-        <div class="space-y-1.5 overflow-y-auto">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           ${roster.map(u => {
             const uTpl = CLASS_TEMPLATES[u.classId] || CLASS_TEMPLATES.Valkyrie;
-            const uPort = SpriteBakery.getIllustratedCutInPortrait(uTpl.palette, u.classId).toDataURL();
+            const uPort = SpriteBakery.getIllustratedCutInPortrait(uTpl.palette, u.classId, u.hueShift || 0);
             const active = u.id === sel.id;
             return `
-            <button onclick="App.selectChamberUnit('${u.id}')" class="btn-tactical w-full p-2 rounded-xl border text-left flex items-center gap-2.5 ${active ? 'bg-slate-800/95 border-emerald-400 ring-1 ring-emerald-400/50' : 'bg-slate-900/80 border-slate-700/80 hover:border-slate-500'}">
-              <img src="${uPort}" class="w-11 h-11 rounded-lg border border-slate-700 object-cover shrink-0" />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-white truncate">${u.name}</span>
-                  <span class="font-mono-num text-[10px] text-amber-300 font-bold">Lv.${u.level}</span>
-                </div>
-                <div class="text-[10px] text-slate-400 truncate">${uTpl.name} • Apt ${u.aptitudePct || 100}%</div>
+            <button onclick="App.selectChamberUnit('${u.id}')" class="btn-tactical shrink-0 px-2.5 py-1.5 rounded-xl border flex items-center gap-2 ${active ? 'bg-slate-800 border-emerald-400 ring-1 ring-emerald-400/50' : 'bg-slate-900/80 border-slate-700/80'}">
+              <img src="${uPort}" class="w-8 h-8 rounded-lg object-cover" />
+              <div class="text-left leading-tight">
+                <div class="font-bold text-[11px] text-white">${u.name}</div>
+                <div class="font-mono-num text-[10px] text-amber-300">Lv.${u.level}</div>
               </div>
             </button>`;
           }).join('')}
         </div>
       </div>
 
-      <!-- CENTER PANEL: Green-Glow Stasis Chamber -->
-      <div class="lg:col-span-4 glass-panel rounded-2xl p-4 border border-emerald-400/50 bg-gradient-to-b from-slate-950 via-emerald-950/30 to-slate-950 flex flex-col items-center justify-between text-center space-y-3">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-mono-num font-bold uppercase text-emerald-300">
-            REINCARNATION & CLASS CHAMBER
-          </span>
-          <h3 class="font-display text-lg font-extrabold text-white mt-1">Level 1 Conversion Pod</h3>
-        </div>
-
-        <div class="relative w-44 h-56 rounded-3xl border-2 border-emerald-400/80 bg-gradient-to-b from-emerald-900/40 via-emerald-500/20 to-emerald-950/70 chamber-stasis-tube flex flex-col items-center justify-center p-3 overflow-hidden ${this.chamberBurstActive ? 'chamber-transform-burst' : ''}">
-          <div class="absolute inset-x-0 top-0 h-3 bg-gradient-to-r from-slate-800 via-emerald-400/50 to-slate-800"></div>
-          <img src="${portraitUrl}" alt="${sel.name}" class="w-28 h-28 rounded-2xl border border-emerald-300/60 object-cover shadow-[0_0_24px_rgba(52,211,153,0.65)]" />
-          <img src="${chibiUrl}" alt="Chibi" class="w-12 h-12 object-contain mt-1 drop-shadow-[0_0_12px_rgba(110,231,183,0.9)]" />
-          <div class="text-[10px] font-mono-num font-bold text-emerald-200 mt-1">
-            ${sel.name} • Reincarnations: ${sel.reincarnations || 0}
+      <!-- Bottom Split: Left Green Stasis Pod + Class Change | Right Reincarnation Stat Steppers -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 flex-1 min-h-0">
+        <div class="glass-panel rounded-2xl p-3.5 border border-emerald-400/50 bg-gradient-to-b from-slate-950 via-emerald-950/30 to-slate-950 flex flex-col items-center justify-between text-center space-y-2.5">
+          <div class="relative w-36 h-44 rounded-3xl border-2 border-emerald-400/80 bg-gradient-to-b from-emerald-900/40 via-emerald-500/20 to-emerald-950/70 chamber-stasis-tube flex flex-col items-center justify-center p-2 overflow-hidden ${this.chamberBurstActive ? 'chamber-transform-burst' : ''}">
+            <img src="${portraitUrl}" alt="${sel.name}" class="w-22 h-22 rounded-2xl border border-emerald-300/60 object-cover shadow-[0_0_24px_rgba(52,211,153,0.65)]" />
+            <img src="${chibiUrl}" alt="Chibi" class="w-10 h-10 object-contain mt-1" />
+            <div class="text-[10px] font-mono-num font-bold text-emerald-200 mt-0.5">${sel.name} • Lv.${sel.level}</div>
           </div>
-          <div class="absolute inset-x-0 bottom-0 h-3 bg-gradient-to-r from-slate-800 via-emerald-400/50 to-slate-800"></div>
-        </div>
 
-        <!-- Generic Class Change Section -->
-        <div class="w-full p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-1.5 text-left">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-cyan-300">Class Change (Generic Jobs)</span>
-            <span class="font-mono-num text-amber-300">${classCostHl.toLocaleString()} HL</span>
-          </div>
-          ${tpl.isUnique
-            ? `<div class="text-[10px] text-slate-400">Unique story units keep their signature class, but can still Reincarnate for Aptitude & Bonus Stats!</div>`
-            : `<div class="grid grid-cols-3 gap-1">
-                ${genericClasses.map(gc => {
-                  const isCur = sel.classId === gc.id;
-                  return `<button onclick="App.performChamberClassChange('${sel.id}', '${gc.id}')" ${isCur ? 'disabled' : ''} class="btn-tactical py-1 px-1.5 rounded-lg text-[10px] font-bold border ${isCur ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200'}">
-                    ${gc.name}
-                  </button>`;
-                }).join('')}
-              </div>`
-          }
-        </div>
-      </div>
-
-      <!-- RIGHT PANEL: Reincarnation & Bonus Stat Allocation -->
-      <div class="lg:col-span-4 glass-panel rounded-2xl p-4 border border-amber-500/40 flex flex-col justify-between space-y-3">
-        <div class="space-y-2.5">
-          <div class="border-b border-slate-800 pb-2">
-            <h3 class="font-display text-base font-bold text-amber-300">Reincarnation</h3>
-            <div class="text-xs text-slate-300 mt-0.5">
-              Resets to <strong class="text-white">Lv. 1</strong>, boosts Aptitude <strong class="text-emerald-300">${sel.aptitudePct || 100}% → ${(sel.aptitudePct || 100) + 10}%</strong>, and locks in allotted bonus points.
+          <div class="w-full p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-1.5 text-left">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-cyan-300">Class Change (Generic Jobs)</span>
+              <span class="font-mono-num text-amber-300">${classCostHl.toLocaleString()} HL</span>
             </div>
-            <div class="flex items-center justify-between text-[11px] font-mono-num text-slate-400 mt-1.5">
-              <span>Cost: <strong class="text-amber-300">${reincCostHl.toLocaleString()} HL</strong> + 1 Gem</span>
-              <span class="text-emerald-300 font-bold">Points Left: ${remPts}/${maxBonusPts}</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5 font-mono-num text-xs">
-            ${[
-              { key: 'hp',   label: 'HP (+10/pt)',  step: 10 },
-              { key: 'atk',  label: 'ATK (+2/pt)',  step: 2 },
-              { key: 'def',  label: 'DEF (+2/pt)',  step: 2 },
-              { key: 'spd',  label: 'SPD (+2/pt)',  step: 2 },
-              { key: 'crit', label: 'CRIT (+1/pt)', step: 1 }
-            ].map(row => {
-              const pts = this.chamberAlloc[row.key] || 0;
-              return `
-              <div class="p-2 rounded-xl bg-slate-900/95 border border-slate-800 flex items-center justify-between">
-                <span class="font-bold text-slate-200">${row.label}</span>
-                <div class="flex items-center gap-2">
-                  <button onclick="App.adjustChamberStat('${row.key}', -1)" ${pts <= 0 ? 'disabled' : ''} class="btn-tactical w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-extrabold text-white">−</button>
-                  <span class="w-10 text-center font-bold text-emerald-300">+${pts * row.step}</span>
-                  <button onclick="App.adjustChamberStat('${row.key}', 1)" ${remPts <= 0 ? 'disabled' : ''} class="btn-tactical w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold">+</button>
-                </div>
-              </div>`;
-            }).join('')}
+            ${tpl.isUnique
+              ? `<div class="text-[10px] text-slate-400">Unique story heroes keep their signature class, and can Reincarnate for Aptitude &amp; Bonus Stats!</div>`
+              : `<div class="grid grid-cols-3 gap-1">
+                  ${genericClasses.map(gc => {
+                    const isCur = sel.classId === gc.id;
+                    return `<button onclick="App.performChamberClassChange('${sel.id}', '${gc.id}')" ${isCur ? 'disabled' : ''} class="btn-tactical py-1 px-1.5 rounded-lg text-[10px] font-bold border ${isCur ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200'}">
+                      ${gc.name}
+                    </button>`;
+                  }).join('')}
+                </div>`
+            }
           </div>
         </div>
 
-        <button onclick="App.confirmChamberReincarnation('${sel.id}')" class="btn-tactical w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs shadow-lg">
-          ⚗ CONFIRM REINCARNATION (Reset to Lv.1)
-        </button>
+        <div class="glass-panel rounded-2xl p-3.5 border border-amber-500/40 flex flex-col justify-between space-y-2">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+              <div>
+                <h3 class="font-display text-base font-bold text-amber-300">Reincarnation (Lv.1 Reset)</h3>
+                <div class="text-[11px] text-slate-300">Aptitude <strong class="text-emerald-300">${sel.aptitudePct || 100}% → ${(sel.aptitudePct || 100) + 10}%</strong></div>
+              </div>
+              <span class="font-mono-num text-xs text-emerald-300 font-bold">Pts: ${remPts}/${maxBonusPts}</span>
+            </div>
+
+            <div class="space-y-1 font-mono-num text-xs">
+              ${[
+                { key: 'hp',   label: 'HP (+10/pt)',  step: 10 },
+                { key: 'atk',  label: 'ATK (+2/pt)',  step: 2 },
+                { key: 'def',  label: 'DEF (+2/pt)',  step: 2 },
+                { key: 'spd',  label: 'SPD (+2/pt)',  step: 2 },
+                { key: 'crit', label: 'CRIT (+1/pt)', step: 1 }
+              ].map(row => {
+                const pts = this.chamberAlloc[row.key] || 0;
+                return `
+                <div class="p-1.5 px-2.5 rounded-xl bg-slate-900/95 border border-slate-800 flex items-center justify-between">
+                  <span class="font-bold text-slate-200">${row.label}</span>
+                  <div class="flex items-center gap-2">
+                    <button onclick="App.adjustChamberStat('${row.key}', -1)" ${pts <= 0 ? 'disabled' : ''} class="btn-tactical w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-extrabold text-white">−</button>
+                    <span class="w-10 text-center font-bold text-emerald-300">+${pts * row.step}</span>
+                    <button onclick="App.adjustChamberStat('${row.key}', 1)" ${remPts <= 0 ? 'disabled' : ''} class="btn-tactical w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold">+</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <button onclick="App.confirmChamberReincarnation('${sel.id}')" class="btn-tactical w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs shadow-lg">
+            ⚗ CONFIRM REINCARNATION (${reincCostHl.toLocaleString()} HL + 1 Gem)
+          </button>
+        </div>
       </div>
     </div>`;
+  },
+
+  pourJuiceBarExp(unitId) {
+    const u = this.state.roster.find(x => x.id === unitId);
+    const pool = this.state.juiceBarExp || 0;
+    if (!u || pool <= 0) return;
+    u.exp = (u.exp || 0) + pool;
+    this.state.juiceBarExp = 0;
+    let gainedLevels = 0;
+    while (u.exp >= u.level * 100 && u.level < 100) {
+      u.exp -= u.level * 100;
+      u.level += 1;
+      gainedLevels++;
+    }
+    this.saveState();
+    this.renderView();
+    this.toast(`Poured ${pool.toLocaleString()} Juice Bar EXP into ${u.name}${gainedLevels > 0 ? ` (+${gainedLevels} Lv!)` : '!'}`, 'success');
   },
 
   selectChamberUnit(unitId) {
@@ -2000,20 +2169,14 @@ const App = {
     this.saveState();
     this.renderView();
     setTimeout(() => { this.chamberBurstActive = false; }, 900);
-    this.toast(`Green stasis glow complete! ${u.name} emerged as ${CLASS_TEMPLATES[newClassId].name}!`, 'success');
+    this.toast(`${u.name} converted to ${CLASS_TEMPLATES[newClassId].name}!`, 'success');
   },
 
   confirmChamberReincarnation(unitId) {
     const u = this.state.roster.find(x => x.id === unitId);
     if (!u) return;
-    if (this.state.money < 2500) {
-      this.toast('Need 2,500 HL to perform Reincarnation!', 'warn');
-      return;
-    }
-    if ((this.state.reincarnationGems || 0) < 1) {
-      this.toast('Need 1 Reincarnation Gem (obtainable in Summon / Item World)!', 'warn');
-      return;
-    }
+    if (this.state.money < 2500) { this.toast('Need 2,500 HL!', 'warn'); return; }
+    if ((this.state.reincarnationGems || 0) < 1) { this.toast('Need 1 Reincarnation Gem!', 'warn'); return; }
     this.state.money -= 2500;
     this.state.reincarnationGems -= 1;
 
@@ -2028,12 +2191,13 @@ const App = {
     u.exp = 0;
     u.aptitudePct = (u.aptitudePct || 100) + 10;
     u.reincarnations = (u.reincarnations || 0) + 1;
+    this.state.stats.reincarnations = (this.state.stats.reincarnations || 0) + 1;
     this.chamberAlloc = { hp: 0, atk: 0, def: 0, spd: 0, crit: 0 };
     this.chamberBurstActive = true;
     this.saveState();
     this.renderView();
     setTimeout(() => { this.chamberBurstActive = false; }, 900);
-    this.toast(`${u.name} reincarnated at Lv.1 with ${u.aptitudePct}% Aptitude and permanent bonus stats!`, 'success');
+    this.toast(`${u.name} reincarnated at Lv.1 (${u.aptitudePct}% Aptitude)!`, 'success');
   },
 
   selectInspectUnit(unitId) {
@@ -2044,8 +2208,9 @@ const App = {
   toggleDeployUnit(unitId) {
     const u = this.state.roster.find(x => x.id === unitId);
     if (!u) return;
-    if (!u.deployed && this.state.roster.filter(x => x.deployed).length >= 3) {
-      this.toast('Max 3 deployed squad units.', 'warn');
+    const maxSlots = this.getMaxDeploySlots();
+    if (!u.deployed && this.state.roster.filter(x => x.deployed).length >= maxSlots) {
+      this.toast(`Max ${maxSlots} deployed squad units (capture Cargo Vans for +1 slot!).`, 'warn');
       return;
     }
     if (u.deployed && this.state.roster.filter(x => x.deployed).length <= 1) {
@@ -2057,22 +2222,16 @@ const App = {
     this.renderView();
   },
 
-  equipItemToUnit(unitId, itemId) {
-    const u = this.state.roster.find(x => x.id === unitId);
-    if (!u) return;
-    u.equippedItemId = itemId;
-    this.saveState();
-    this.renderView();
-    this.toast('Equipment updated!', 'success');
-  },
-
+  /* ==========================================================================
+   * DISGAEA-STYLE ITEMS ARMORY (Generic Type Icon Left + Stats/Residents Right)
+   * ========================================================================== */
   renderItemsArmoryView() {
     return `
     <div class="space-y-3 view-enter">
       <div class="glass-panel rounded-2xl p-4 border border-emerald-500/40 flex items-center justify-between">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Items & Armory</span>
-          <h2 class="font-display text-xl font-bold text-white">Weapons, Relics & Subdued Residents</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Armory &amp; Relics</span>
+          <h2 class="font-display text-xl font-bold text-white">Weapons &amp; Accessories (${this.state.inventory.length})</h2>
         </div>
         <button onclick="App.navigate('forge')" class="btn-tactical px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
           Go to Forge ⚒
@@ -2081,23 +2240,34 @@ const App = {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
         ${this.state.inventory.map(itm => {
           const comp = calcItemComputedStats(itm);
-          const holder = this.state.roster.find(u => u.equippedItemId === itm.id);
-          return `<div class="glass-panel rounded-2xl p-4 border rarity-${itm.rarity} space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-sm text-white">${itm.name} <span class="text-amber-300">+${itm.plusLevel}</span></div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold border rarity-${itm.rarity}">${itm.rarity} • ${itm.element}</span>
+          const wArch = WEAPON_ARCHETYPES[itm.weaponType] || WEAPON_ARCHETYPES.OneHanded;
+          const holder = this.state.roster.find(u => u.equippedItemId === itm.id || (u.accessoryIds || []).includes(itm.id));
+          return `
+          <div class="glass-panel rounded-2xl p-3.5 border rarity-${itm.rarity} flex items-center gap-3">
+            <!-- Left Generic Item-Type Icon -->
+            <div class="w-16 h-16 rounded-2xl bg-slate-950/90 border border-slate-700 flex flex-col items-center justify-center shrink-0">
+              <span class="text-2xl leading-none">${wArch.icon}</span>
+              <span class="text-[9px] font-mono-num uppercase text-slate-400 mt-1">${wArch.slotType}</span>
             </div>
-            <div class="grid grid-cols-3 gap-1.5 font-mono-num text-[11px] bg-slate-950/70 p-2 rounded-xl">
-              <div>HP: <strong class="text-emerald-300">+${comp.final.hp}</strong></div>
-              <div>ATK: <strong class="text-amber-300">+${comp.final.atk}</strong></div>
-              <div>DEF: <strong class="text-sky-300">+${comp.final.def}</strong></div>
-              <div>SPD: <strong class="text-purple-300">+${comp.final.spd}</strong></div>
-              <div>CRIT: <strong class="text-rose-300">+${comp.final.crit}%</strong></div>
-              <div>THROW: <strong class="text-cyan-300">${comp.throwMult}×</strong></div>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
-              <span>${holder ? `Equipped by ${holder.name}` : 'Unassigned'}</span>
-              <span>Residents: ${(itm.residents || []).length}</span>
+
+            <!-- Right Item Stats & Residents -->
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-sm text-white truncate">${itm.name} <span class="text-amber-300">+${itm.plusLevel}</span></div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold border rarity-${itm.rarity} shrink-0">${itm.rarity} • ${itm.element}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 font-mono-num text-[11px] bg-slate-950/75 p-2 rounded-xl">
+                <div>HP <strong class="text-emerald-300">+${comp.final.hp}</strong></div>
+                <div>ATK <strong class="text-amber-300">+${comp.final.atk}</strong></div>
+                <div>DEF <strong class="text-sky-300">+${comp.final.def}</strong></div>
+                <div>SPD <strong class="text-purple-300">+${comp.final.spd}</strong></div>
+                <div>CRIT <strong class="text-rose-300">+${comp.final.crit}%</strong></div>
+                <div>THW <strong class="text-cyan-300">${comp.throwMult}×</strong></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>${holder ? `Equipped: ${holder.name}` : 'Unassigned'}</span>
+                <span>Residents: ${(itm.residents || []).map(r => r.type).join(', ') || 'None'}</span>
+              </div>
             </div>
           </div>`;
         }).join('')}
@@ -2105,14 +2275,17 @@ const App = {
     </div>`;
   },
 
+  /* ==========================================================================
+   * SUMMON PORTAL (Color-Shifted Generics, Class Names, Gear & Duplicate Shards)
+   * ========================================================================== */
   renderSummonView() {
     return `
     <div class="space-y-3 view-enter">
       <div class="glass-panel rounded-2xl p-5 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Summon Portal</span>
-          <h2 class="font-display text-xl font-bold text-white">Standard HL Recruitment & Chamber Gems</h2>
-          <p class="text-xs text-slate-300 mt-1">Summon using standard <strong>HL</strong> to acquire Reincarnation Gems and Relic Shards.</p>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">0-Pay-To-Win HL Recruitment</span>
+          <h2 class="font-display text-xl font-bold text-white">Summon Generics, Accessories &amp; Chamber Gems</h2>
+          <p class="text-xs text-slate-300 mt-1">Recruits palette-shifted <strong>Valkyries, Shinobis &amp; Arcane Mages</strong> with class-themed names (duplicates grant Aptitude + Shards), plus Accessories &amp; Reincarnation Gems.</p>
         </div>
         <button onclick="App.doHlSummon()" class="btn-tactical shrink-0 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg">
           ✦ Summon ×1 (500 HL)
@@ -2124,10 +2297,73 @@ const App = {
   doHlSummon() {
     if (this.state.money < 500) { this.toast('Need 500 HL!', 'warn'); return; }
     this.state.money -= 500;
-    this.state.reincarnationGems = (this.state.reincarnationGems || 0) + 1;
-    this.saveState();
-    this.renderView();
-    this.toast('Recruited +1 Reincarnation Gem for Dark Assembly!', 'success');
+    const roll = Math.random();
+
+    if (roll < 0.45) {
+      // Recruit Generic Unit with class-themed random name & subtle hue variation
+      const genericClasses = ['Valkyrie', 'Shinobi', 'Caster'];
+      const clsId = genericClasses[Math.floor(Math.random() * genericClasses.length)];
+      const pool = GENERIC_NAME_POOLS[clsId] || ['Vanguard'];
+      const pickedName = pool[Math.floor(Math.random() * pool.length)];
+      const existing = this.state.roster.find(u => u.name === pickedName && u.classId === clsId);
+
+      if (existing || this.state.roster.length >= 20) {
+        const target = existing || this.state.roster[0];
+        target.aptitudePct = (target.aptitudePct || 100) + 2;
+        this.state.reincarnationGems = (this.state.reincarnationGems || 0) + 1;
+        this.saveState();
+        this.renderView();
+        this.toast(`Duplicate ${pickedName} converted to +2% Aptitude for ${target.name} & +1 Chamber Gem!`, 'success');
+        return;
+      }
+
+      // Subtle non-regal hue tint so each generic looks distinct while reserving white/gold & crimson/violet
+      const subtleShifts = [-28, -14, 16, 32, 48];
+      const hueShift = subtleShifts[Math.floor(Math.random() * subtleShifts.length)];
+      this.state.roster.push({
+        id: 'u_gen_' + Date.now(),
+        name: pickedName,
+        classId: clsId,
+        level: 1,
+        exp: 0,
+        aptitudePct: 100,
+        reincarnations: 0,
+        hueShift,
+        bonusStats: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 },
+        deployed: false,
+        equippedItemId: null,
+        accessoryIds: [null, null, null]
+      });
+      this.saveState();
+      this.renderView();
+      this.toast(`Recruited ${pickedName} (${CLASS_TEMPLATES[clsId].name}) to your 4×5 roster!`, 'success');
+    } else if (roll < 0.78) {
+      // Pull a random Accessory Relic
+      const accNames = ['Stormwalker Boots', 'Valkyrie Feather Pin', 'Shinobi Smoke Charm', 'Aether Focus Ring'];
+      const elems = ['Storm', 'Radiant', 'Crimson', 'Umbral'];
+      const rarities = ['White', 'Green', 'Blue'];
+      const rPicked = rarities[Math.floor(Math.random() * rarities.length)];
+      const newAcc = {
+        id: 'acc_' + Date.now(),
+        name: accNames[Math.floor(Math.random() * accNames.length)],
+        rarity: rPicked,
+        weaponType: 'Accessory',
+        element: elems[Math.floor(Math.random() * elems.length)],
+        plusLevel: 0,
+        evoTier: 0,
+        pointBoostPct: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 },
+        residents: []
+      };
+      this.state.inventory.push(newAcc);
+      this.saveState();
+      this.renderView();
+      this.toast(`Summoned Accessory: ${newAcc.name} (${rPicked})!`, 'success');
+    } else {
+      this.state.reincarnationGems = (this.state.reincarnationGems || 0) + 1;
+      this.saveState();
+      this.renderView();
+      this.toast('Summoned +1 Reincarnation Gem for Dark Assembly!', 'success');
+    }
   },
 
   renderForgeView() {
@@ -2135,7 +2371,7 @@ const App = {
     <div class="space-y-3 view-enter">
       <div class="glass-panel rounded-2xl p-4 border border-orange-500/40">
         <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Forge</span>
-        <h2 class="font-display text-xl font-bold text-white">Weapon + Refinement</h2>
+        <h2 class="font-display text-xl font-bold text-white">Weapon &amp; Accessory + Refinement</h2>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         ${this.state.inventory.map(itm => {
@@ -2177,7 +2413,7 @@ const App = {
       <div class="glass-panel rounded-2xl p-4 border border-purple-500/50 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">0 NRG • Infinite Free Farm • Earned Item Points</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">0 NRG • Auto-Advances Floor +1 on Clear</span>
             <h2 class="font-display text-xl font-bold text-white">Item World — Floor ${iw.currentFloor}</h2>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-cyan-950 border border-cyan-500/40 font-mono-num text-xs text-cyan-300">Earned Item Pts: ${iw.itemPointsPool}</span>
@@ -2243,18 +2479,29 @@ const App = {
     this.state.money += steps * 250;
     this.saveState();
     this.renderView();
-    this.toast(`Simulated +${steps}h offline climb: Reached Floor ${iw.currentFloor} (+${steps} Item Pts)!`, 'success');
+    this.toast(`Simulated +${steps}h offline climb: Floor ${iw.currentFloor} (+${steps} Item Pts)!`, 'success');
   },
 
-  awardBattleExpToSquad(expGain) {
-    (this.state.roster || []).forEach(u => {
-      if (!u.deployed) return;
-      u.exp = (u.exp || 0) + expGain;
+  awardBattleExpAndJuiceBar(expPerUnit, deployedUnitIds) {
+    const count = Math.max(1, deployedUnitIds.length);
+    const juiceEarned = expPerUnit * count;
+    this.state.juiceBarExp = (this.state.juiceBarExp || 0) + juiceEarned;
+
+    deployedUnitIds.forEach(uid => {
+      const u = (this.state.roster || []).find(r => r.id === uid);
+      if (!u) return;
+      u.exp = (u.exp || 0) + expPerUnit;
       while (u.exp >= u.level * 100 && u.level < 100) {
         u.exp -= u.level * 100;
         u.level += 1;
       }
+      // Track "Partied Most With" for MC
+      if (uid !== 'u_valk') {
+        if (!this.state.stats.partnerCounts) this.state.stats.partnerCounts = {};
+        this.state.stats.partnerCounts[u.name] = (this.state.stats.partnerCounts[u.name] || 0) + 1;
+      }
     });
+    return juiceEarned;
   },
 
   showModal(title, bodyHtml, actions = []) {
@@ -2299,12 +2546,12 @@ const App = {
 };
 
 /* ============================================================================
- * 3. FULL CHOREOGRAPHED TACTICAL COMBAT ENGINE
- *    - 10×60 Suburban Avenue on Stage 1 (3-unit party: Player + AI Husband/Wife)
- *    - Conditional Move Finalization (Move is final only when a valid action follows)
- *    - Immediate Cast-Range & AoE Reticle + Nameplate Highlighting
- *    - 4-Way Directional Line Skill Aiming + Rotate Button
- *    - Approach Movement -> Weapon Windup -> Attack Swing -> Effect Burst -> KO Fall
+ * 3. TACTICAL COMBAT ENGINE:
+ *    - Multi-tile Sedans (2x1), APCs (3x1) & Escaping Cargo Vans (1-HP Ablative Armor!)
+ *    - Tiered Enemy Loot Chests + Victory Loot Reveal + Juice Bar EXP (Clear EXP x Units)
+ *    - Weakest Link Defeat Diagnosis + One-Tap Optimize Gear
+ *    - Auto-Battle Toggle + Undo Queued Actions + 4-Way Line Skill Aiming
+ *    - Item World Auto-Advance to Next Floor on Clear
  * ============================================================================ */
 const BattleEngine = {
   active: false,
@@ -2324,10 +2571,12 @@ const BattleEngine = {
 
   turnNumber: 1,
   phase: 'PLAYER',
+  autoBattleEnabled: false,
   units: [],
   props: [],
   corpses: [],
   geoPanels: [],
+  droppedChests: [],
   floatingTexts: [],
   effectAnims: [],
   squadQueue: [],
@@ -2335,6 +2584,9 @@ const BattleEngine = {
   hasCommittedMoveThisTurn: false,
   hitStopFrames: 0,
   screenShakeFrames: 0,
+  battleDamageTotal: 0,
+  roundDamageTotal: 0,
+  deployedUnitIdsThisBattle: [],
 
   selectedUnitId: null,
   reachableTiles: [],
@@ -2344,6 +2596,28 @@ const BattleEngine = {
   aoeManualDir: null,
   actionMode: 'move',
   selectedSkill: null,
+
+  // Multi-tile prop footprint helpers
+  propOccupiesTile(p, gx, gy) {
+    const w = p.w || 1;
+    const h = p.h || 1;
+    return gx >= p.x && gx < p.x + w && gy >= p.y && gy < p.y + h;
+  },
+
+  isTileBlockedByProp(gx, gy) {
+    return this.props.some(p => this.propOccupiesTile(p, gx, gy));
+  },
+
+  isUnitAdjacentToProp(unit, p) {
+    const w = p.w || 1;
+    const h = p.h || 1;
+    for (let dx = 0; dx < w; dx++) {
+      for (let dy = 0; dy < h; dy++) {
+        if (Math.abs((p.x + dx) - unit.x) + Math.abs((p.y + dy) - unit.y) === 1) return true;
+      }
+    }
+    return false;
+  },
 
   startStage(stageId) {
     this.stop();
@@ -2355,6 +2629,7 @@ const BattleEngine = {
     this.props = [];
     this.corpses = [];
     this.geoPanels = [];
+    this.droppedChests = [];
     this.floatingTexts = [];
     this.effectAnims = [];
     this.squadQueue = [];
@@ -2370,6 +2645,11 @@ const BattleEngine = {
     this.selectedSkill = null;
     this.hitStopFrames = 0;
     this.screenShakeFrames = 0;
+    this.battleDamageTotal = 0;
+    this.roundDamageTotal = 0;
+    this.deployedUnitIdsThisBattle = [];
+
+    const deployedRoster = (App.state?.roster || []).filter(u => u.deployed);
 
     if (stageId === 'story_suburb') {
       this.cols = 60;
@@ -2377,16 +2657,19 @@ const BattleEngine = {
       this.stageConfig = {
         title: 'Stage 1: Stormy Suburban Avenue (10×60)',
         theme: 'storm',
-        subtitle: '3-Unit Squad (You + AI Husband & Wife) • Conductive Storm River, Sedans, Hydrants & Z-Virus.'
+        isBossStage: true,
+        chapterNum: 1,
+        subtitle: '2×1 Sedans • Conductive Storm River • Destroy the Escaping Cargo Van (1-HP Ablative Armor)!'
       };
       for (let y = 0; y < this.rows; y++) {
         this.geoPanels.push({ x: 8, y, color: '#38bdf8', name: 'Storm River', effect: 'Storm Chain AoE', statMod: 'stormConduct', isWater: true });
         this.geoPanels.push({ x: 9, y, color: '#38bdf8', name: 'Storm River', effect: 'Storm Chain AoE', statMod: 'stormConduct', isWater: true });
       }
-      [4, 13, 22, 32, 44].forEach((px, i) => {
+      // 2x1 Sedans + 1x1 Hydrants with clear lanes
+      [4, 14, 24, 34, 46].forEach((px, i) => {
         this.props.push(
-          { id: `p_sedan_${i}`, name: 'Sedan', x: px, y: 3, dmg: 65, color: '#3b82f6' },
-          { id: `p_hydrant_${i}`, name: 'Hydrant', x: px + 2, y: 6, dmg: 45, color: '#ef4444' }
+          { id: `p_sedan_${i}`, name: 'Sedan', x: px, y: 2, w: 2, h: 1, dmg: 75, color: '#3b82f6' },
+          { id: `p_hydrant_${i}`, name: 'Hydrant', x: px + 1, y: 7, w: 1, h: 1, dmg: 45, color: '#ef4444' }
         );
       });
       this.corpses.push({
@@ -2395,38 +2678,42 @@ const BattleEngine = {
         palette: CLASS_TEMPLATES.Shinobi.palette
       });
 
-      this.spawnUnitFromTemplate('u_valk', 'Freya (You)', 'PLAYER', 'Valkyrie', 2, 4, false, null, 1, false);
-      this.spawnUnitFromTemplate('u_husband', 'Marcus (AI)', 'PLAYER', 'Husband', 2, 2, false, null, 1, true);
-      this.spawnUnitFromTemplate('u_wife', 'Elena (AI)', 'PLAYER', 'Wife', 2, 6, false, null, 1, true);
+      this.spawnUnitFromTemplate('u_valk', 'Freya', 'PLAYER', 'Valkyrie', 2, 4, false, null, 1, false);
+      this.spawnUnitFromTemplate('u_husband', 'Marcus', 'PLAYER', 'Husband', 2, 1, false, null, 1, true);
+      this.spawnUnitFromTemplate('u_wife', 'Elena', 'PLAYER', 'Wife', 2, 6, false, null, 1, true);
 
       [
-        { id: 'e_1', name: 'River Trooper A', classId: 'Shinobi', x: 8, y: 2, hp: 140 },
-        { id: 'e_2', name: 'River Trooper B', classId: 'Valkyrie', x: 9, y: 5, hp: 145 },
-        { id: 'e_3', name: 'Avenue Trooper',   classId: 'Shinobi', x: 11, y: 4, hp: 155 },
-        { id: 'e_4', name: 'Street Captain',   classId: 'DragonSeraph', x: 14, y: 4, hp: 230, isBoss: true }
-      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false));
+        { id: 'e_1', name: 'River Trooper A', classId: 'Shinobi', x: 8, y: 2, hp: 135, tier: 'fodder' },
+        { id: 'e_2', name: 'River Trooper B', classId: 'Valkyrie', x: 9, y: 5, hp: 140, tier: 'fodder' },
+        { id: 'e_3', name: 'Avenue Trooper',   classId: 'Shinobi', x: 11, y: 4, hp: 145, tier: 'fodder' },
+        { id: 'e_4', name: 'Street Captain',   classId: 'DragonSeraph', x: 14, y: 4, hp: 220, isBoss: true, tier: 'early_boss' }
+      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false, f.tier));
+
+      // Timed Escaping Armored Cargo Van (Ablative 1-HP per hit armor — gang up or multi-hit!)
+      this.spawnCargoVan('van_1', 'Supply Cargo Van', 12, 8, 5, 4);
     } else if (stageId === 'story_bridge') {
       this.cols = 18;
       this.rows = 8;
       this.stageConfig = {
         title: 'Stage 5: Dusk Military Bridge Ambush',
         theme: 'dusk',
-        subtitle: 'Bridge vehicles & heavy vanguard ambush at dusk.'
+        isBossStage: true,
+        chapterNum: 1,
+        subtitle: 'Multi-tile APC & Truck cover with open flanking lanes on rows 0, 3, 4 & 7!'
       };
+      // Spaced multi-tile vehicles leaving multiple open lanes so exits are never blocked
       this.props.push(
-        { id: 'p_apc_1', name: 'APC', x: 5, y: 2, dmg: 75, color: '#475569' },
-        { id: 'p_truck_1', name: 'Truck', x: 6, y: 5, dmg: 65, color: '#b45309' }
+        { id: 'p_apc_1', name: 'APC (3×1)', x: 5, y: 1, w: 3, h: 1, dmg: 85, color: '#475569' },
+        { id: 'p_truck_1', name: 'Truck (2×1)', x: 7, y: 5, w: 2, h: 1, dmg: 70, color: '#b45309' }
       );
-      [
-        { id: 'u_husband', name: 'Marcus', classId: 'Husband', x: 1, y: 2 },
-        { id: 'u_wife',    name: 'Elena',  classId: 'Wife',    x: 1, y: 5 },
-        { id: 'u_valk',    name: 'Freya',  classId: 'Valkyrie',x: 2, y: 3 }
-      ].forEach(a => this.spawnUnitFromTemplate(a.id, a.name, 'PLAYER', a.classId, a.x, a.y, false, null, 1, false));
+      deployedRoster.slice(0, this.getMaxDeploySlots()).forEach((u, idx) => {
+        this.spawnUnitFromTemplate(u.id, u.name, 'PLAYER', u.classId, 1 + (idx % 2), 1 + idx * 2, false, null, 1, false);
+      });
 
       [
-        { id: 'b_1', name: 'Bridge Guard', classId: 'Valkyrie', x: 9, y: 3, hp: 165 },
-        { id: 'b_2', name: 'Commander Vane', classId: 'NetherDemon', x: 13, y: 4, hp: 260, isBoss: true }
-      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false));
+        { id: 'b_1', name: 'Bridge Guard', classId: 'Valkyrie', x: 10, y: 3, hp: 165, tier: 'fodder' },
+        { id: 'b_2', name: 'Commander Vane', classId: 'NetherDemon', x: 14, y: 4, hp: 260, isBoss: true, tier: 'early_boss' }
+      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false, f.tier));
     } else if (stageId === 'item_world_floor') {
       const fl = App.state.itemWorld.currentFloor;
       this.cols = 16;
@@ -2434,27 +2721,29 @@ const BattleEngine = {
       this.stageConfig = {
         title: `Item World Floor ${fl}: Storm River & Geo`,
         theme: 'storm',
-        subtitle: '0-NRG Item World — Storm attacks chain across conductive water!'
+        isBossStage: fl % 10 === 0,
+        chapterNum: Math.max(1, Math.floor(fl / 10)),
+        subtitle: `Clearing Floor ${fl} immediately advances to Floor ${fl + 1}!`
       };
       for (let y = 0; y < this.rows; y++) {
         this.geoPanels.push({ x: 7, y, color: '#38bdf8', name: 'Storm River', effect: 'Storm Chain AoE', statMod: 'stormConduct', isWater: true });
       }
-      [
-        { id: 'u_husband', name: 'Marcus', classId: 'Husband', x: 1, y: 2 },
-        { id: 'u_wife',    name: 'Elena',  classId: 'Wife',    x: 1, y: 5 },
-        { id: 'u_valk',    name: 'Freya',  classId: 'Valkyrie',x: 2, y: 3 }
-      ].forEach(a => this.spawnUnitFromTemplate(a.id, a.name, 'PLAYER', a.classId, a.x, a.y, false, null, 1, false));
+      deployedRoster.slice(0, this.getMaxDeploySlots()).forEach((u, idx) => {
+        this.spawnUnitFromTemplate(u.id, u.name, 'PLAYER', u.classId, 1 + (idx % 2), 1 + idx * 2, false, null, 1, false);
+      });
 
       [
-        { id: 'iw_1', name: 'Guardian A', classId: 'Shinobi', x: 7, y: 3, hp: 140 + fl * 8 },
-        { id: 'iw_2', name: 'Gatekeeper', classId: 'DragonSeraph', x: 12, y: 4, hp: 210 + fl * 12, isBoss: true }
-      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false));
+        { id: 'iw_1', name: 'Guardian A', classId: 'Shinobi', x: 7, y: 3, hp: 130 + fl * 8, tier: 'fodder' },
+        { id: 'iw_2', name: 'Gatekeeper', classId: 'DragonSeraph', x: 12, y: 4, hp: 195 + fl * 11, isBoss: true, tier: fl >= 20 ? 'deep_boss' : 'early_boss' }
+      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false, f.tier));
     } else {
       this.cols = 16;
       this.rows = 8;
       this.stageConfig = {
-        title: 'The Nether: Draconic Overlords vs. Demons',
+        title: 'The Nether: Sanctum of Reflected Light',
         theme: 'nether',
+        isBossStage: true,
+        chapterNum: 3,
         subtitle: 'Golden Dragon Panels REFLECT >1 Rng attacks! Melee & [Ex] skills shine.'
       };
       for (let x = 9; x <= 13; x++) {
@@ -2462,36 +2751,80 @@ const BattleEngine = {
           this.geoPanels.push({ x, y, color: '#fde047', name: 'Dragon Aegis', effect: 'Reflect >1 Rng', statMod: 'reflectRanged', isWater: false });
         }
       }
-      [
-        { id: 'u_husband', name: 'Marcus', classId: 'Husband', x: 1, y: 2 },
-        { id: 'u_wife',    name: 'Elena',  classId: 'Wife',    x: 1, y: 5 },
-        { id: 'u_valk',    name: 'Freya',  classId: 'Valkyrie',x: 2, y: 3 }
-      ].forEach(a => this.spawnUnitFromTemplate(a.id, a.name, 'PLAYER', a.classId, a.x, a.y, false, null, 1, false));
+      deployedRoster.slice(0, this.getMaxDeploySlots()).forEach((u, idx) => {
+        this.spawnUnitFromTemplate(u.id, u.name, 'PLAYER', u.classId, 1 + (idx % 2), 1 + idx * 2, false, null, 1, false);
+      });
 
       [
-        { id: 'd_1', name: 'Demon Guard', classId: 'NetherDemon', x: 8, y: 4, hp: 170 },
-        { id: 'd_2', name: 'Dragon Overlord', classId: 'DragonSeraph', x: 12, y: 3, hp: 260, isBoss: true }
-      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false));
+        { id: 'd_1', name: 'Demon Guard', classId: 'NetherDemon', x: 8, y: 4, hp: 170, tier: 'fodder' },
+        { id: 'd_2', name: 'Dragon Overlord', classId: 'DragonSeraph', x: 12, y: 3, hp: 260, isBoss: true, tier: 'deep_boss' }
+      ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false, f.tier));
     }
 
     App.navigate('battle');
   },
 
-  spawnUnitFromTemplate(id, name, faction, classId, x, y, isBoss = false, overrideHp = null, facing = 1, isAiAlly = false) {
+  spawnCargoVan(id, name, x, y, hp = 5, escapeTurns = 4) {
+    this.units.push({
+      id,
+      name,
+      faction: 'ENEMY',
+      isCargoVan: true,
+      armorType: 'ablative_1hp', // Takes exactly 1 HP per hit — gang up or use multi-hit skills!
+      escapeTurns,
+      x,
+      y,
+      visX: x,
+      visY: y,
+      origX: x,
+      origY: y,
+      facing: 1,
+      hp,
+      maxHp: hp,
+      atk: 0,
+      def: 999,
+      spd: 12,
+      throw: 0,
+      range: 0,
+      ap: 0,
+      maxAp: 0,
+      move: 2,
+      element: 'None',
+      palette: { primary: '#d97706', secondary: '#fde047' },
+      basicSkill: null,
+      skills: [],
+      hasMoved: false,
+      hasActedThisTurn: false,
+      turnCompleted: false,
+      isDefending: false,
+      zVirusTurns: 0,
+      activePose: null,
+      koAlpha: 1
+    });
+  },
+
+  spawnUnitFromTemplate(id, name, faction, classId, x, y, isBoss = false, overrideHp = null, facing = 1, isAiAlly = false, enemyTier = 'fodder') {
     const savedMember = (App.state?.roster || []).find(r => r.id === id);
     const actualClassId = savedMember ? savedMember.classId : classId;
     const tpl = CLASS_TEMPLATES[actualClassId] || CLASS_TEMPLATES.Valkyrie;
     const baseStats = savedMember ? calcLinearUnitStats(savedMember) : calcLinearUnitStats(actualClassId, 10);
+    const gearBonus = savedMember ? getUnitEquippedGearTotalStats(savedMember, App.state.inventory) : { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 };
     const wArch = WEAPON_ARCHETYPES[tpl.palette?.weapon] || WEAPON_ARCHETYPES.OneHanded;
-    const maxHp = overrideHp || baseStats.hp;
+    const maxHp = overrideHp || (baseStats.hp + gearBonus.hp);
+
+    if (faction === 'PLAYER' && savedMember) {
+      this.deployedUnitIdsThisBattle.push(savedMember.id);
+    }
 
     this.units.push({
       id,
-      name,
+      name: savedMember ? savedMember.name : name,
       faction,
       isAiAlly,
       isGuestZombie: false,
       isBoss,
+      enemyTier,
+      hueShift: savedMember?.hueShift || 0,
       damageStyle: tpl.damageStyle || 'classic',
       classId: actualClassId,
       x,
@@ -2503,10 +2836,10 @@ const BattleEngine = {
       facing,
       hp: maxHp,
       maxHp,
-      atk: baseStats.atk,
-      def: baseStats.def,
-      spd: baseStats.spd,
-      throw: baseStats.throw,
+      atk: baseStats.atk + gearBonus.atk,
+      def: baseStats.def + gearBonus.def,
+      spd: baseStats.spd + gearBonus.spd,
+      throw: baseStats.throw + gearBonus.throw,
       range: wArch.range,
       ap: tpl.baseAp,
       maxAp: tpl.baseAp,
@@ -2545,6 +2878,9 @@ const BattleEngine = {
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnAutoBattle" onclick="BattleEngine.toggleAutoBattle()" class="btn-tactical px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${this.autoBattleEnabled ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-slate-300 border-slate-600'}">
+            🤖 Auto: ${this.autoBattleEnabled ? 'ON' : 'OFF'}
+          </button>
           <button id="btnExecQueue" onclick="BattleEngine.executeSquadQueue()" class="btn-tactical px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-extrabold shadow">
             ▶ Execute (0)
           </button>
@@ -2567,6 +2903,63 @@ const BattleEngine = {
         <div id="unitCommandDeck" class="shrink-0 landscape:w-64 lg:landscape:w-72 glass-panel rounded-xl p-2 sm:p-2.5 border border-slate-700/80 flex flex-col justify-between overflow-y-auto max-h-[38dvh] landscape:max-h-full"></div>
       </div>
     </div>`;
+  },
+
+  toggleAutoBattle() {
+    this.autoBattleEnabled = !this.autoBattleEnabled;
+    this.refreshHud();
+    if (this.autoBattleEnabled && this.phase === 'PLAYER' && !this.isAnimatingSequence) {
+      this.runAutoPlayerTurn();
+    }
+  },
+
+  runAutoPlayerTurn() {
+    if (!this.active || !this.autoBattleEnabled || this.phase !== 'PLAYER' || this.isAnimatingSequence) return;
+    const autoSteps = [];
+    this.units.filter(u => u.faction === 'PLAYER' && !u.isAiAlly && !u.isGuestZombie && u.hp > 0 && !u.turnCompleted).forEach(u => {
+      const foe = this.units.find(e => e.faction === 'ENEMY' && e.hp > 0);
+      if (!foe) return;
+      const dx = Math.sign(foe.x - u.x);
+      const dy = Math.sign(foe.y - u.y);
+      for (let s = 0; s < u.move; s++) {
+        if (Math.abs(foe.x - u.x) + Math.abs(foe.y - u.y) <= u.range) break;
+        const nx = u.x + (Math.abs(foe.x - u.x) >= Math.abs(foe.y - u.y) ? dx : 0);
+        const ny = u.y + (Math.abs(foe.x - u.x) < Math.abs(foe.y - u.y) ? dy : 0);
+        if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.isTileBlockedByProp(nx, ny)) {
+          u.x = nx; u.y = ny;
+          App.state.stats.spacesMoved = (App.state.stats.spacesMoved || 0) + 1;
+        }
+      }
+      if (Math.abs(foe.x - u.x) + Math.abs(foe.y - u.y) <= u.range && u.ap > 0) {
+        u.ap -= 1;
+        autoSteps.push({ type: 'attack', actorId: u.id, skill: u.basicSkill, targetX: foe.x, targetY: foe.y });
+      }
+    });
+
+    if (autoSteps.length > 0) {
+      this.runSteps(autoSteps, () => {
+        if (!this.checkWinLoss()) this.endPlayerPhase();
+      });
+    } else {
+      this.endPlayerPhase();
+    }
+  },
+
+  undoLastQueuedAction() {
+    if (this.squadQueue.length === 0 || this.isAnimatingSequence) return;
+    const popped = this.squadQueue.pop();
+    const actor = this.units.find(u => u.id === popped.actorId);
+    if (actor) {
+      const cost = popped.type === 'throwProp' ? 1 : (popped.skill?.apCost || 1);
+      actor.ap = Math.min(actor.maxAp, actor.ap + cost);
+      actor.hasActedThisTurn = this.squadQueue.some(q => q.actorId === actor.id);
+      actor.turnCompleted = false;
+    }
+    if (popped.type === 'throwProp' && popped.prop) {
+      this.props.push(popped.prop);
+    }
+    this.refreshHud();
+    App.toast(`Undid queued action: ${popped.label}`, 'info');
   },
 
   resizeCanvas(center = false) {
@@ -2746,6 +3139,8 @@ const BattleEngine = {
     if (!unit || !this.movePreviewTile || unit.hasMoved) return;
     unit.origX = unit.x;
     unit.origY = unit.y;
+    const stepsMoved = Math.abs(this.movePreviewTile.x - unit.x) + Math.abs(this.movePreviewTile.y - unit.y);
+    App.state.stats.spacesMoved = (App.state.stats.spacesMoved || 0) + stepsMoved;
     if (this.movePreviewTile.x !== unit.x) {
       unit.facing = this.movePreviewTile.x >= unit.x ? 1 : -1;
     }
@@ -2845,7 +3240,7 @@ const BattleEngine = {
     }
 
     return `
-      <div class="flex flex-col items-center gap-0.5 p-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80" title="Cyan = Unit, Red = Cast Reach (${rng}), Gold = Skill AoE (${shape})">
+      <div class="flex flex-col items-center gap-0.5 p-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80">
         <div class="grid grid-cols-7 gap-[2px]">${cells.join('')}</div>
         <span class="text-[8px] font-mono-num text-slate-400 uppercase tracking-tight">Rng ${rng} • ${shape}</span>
       </div>`;
@@ -2924,7 +3319,7 @@ const BattleEngine = {
       for (let y = 0; y < this.rows; y++) {
         const d = Math.abs(x - unit.x) + Math.abs(y - unit.y);
         if (d > 0 && d <= unit.move) {
-          const occ = this.units.some(o => o.hp > 0 && o.x === x && o.y === y) || this.props.some(p => p.x === x && p.y === y);
+          const occ = this.units.some(o => o.hp > 0 && o.x === x && o.y === y) || this.isTileBlockedByProp(x, y);
           if (!occ) out.push({ x, y });
         }
       }
@@ -2993,10 +3388,10 @@ const BattleEngine = {
 
   queueThrow(actor, tx, ty) {
     if (actor.ap < 1) { App.toast('No AP left!', 'warn'); return; }
-    const propIdx = this.props.findIndex(p => Math.abs(p.x - actor.x) + Math.abs(p.y - actor.y) === 1);
+    this.finalizePreviewMoveIfAny(actor);
+    const propIdx = this.props.findIndex(p => this.isUnitAdjacentToProp(actor, p));
     if (propIdx === -1) { App.toast('Stand adjacent to a Sedan/Hydrant/APC to throw!', 'warn'); return; }
     const prop = this.props.splice(propIdx, 1)[0];
-    this.finalizePreviewMoveIfAny(actor);
     actor.ap -= 1;
     actor.hasActedThisTurn = true;
     this.squadQueue.push({ type: 'throwProp', actorId: actor.id, prop, targetX: tx, targetY: ty, label: `Throw ${prop.name}` });
@@ -3066,7 +3461,7 @@ const BattleEngine = {
       return true;
     });
 
-    const props = this.props.filter(p => aoeTiles.some(t => t.x === p.x && p.y === p.y));
+    const props = this.props.filter(p => aoeTiles.some(t => this.propOccupiesTile(p, t.x, t.y)));
     const corpses = filter === 'corpse'
       ? this.corpses.filter(c => aoeTiles.some(t => t.x === c.x && t.y === c.y))
       : [];
@@ -3135,7 +3530,7 @@ const BattleEngine = {
       if (isMelee && dist > 1) {
         const candX = item.targetX - Math.sign(item.targetX - actor.x);
         const candY = item.targetY;
-        const blocked = this.units.some(o => o.hp > 0 && o.id !== actor.id && o.x === candX && o.y === candY) || this.props.some(p => p.x === candX && p.y === candY);
+        const blocked = this.units.some(o => o.hp > 0 && o.id !== actor.id && o.x === candX && o.y === candY) || this.isTileBlockedByProp(candX, candY);
         if (!blocked && candX >= 0 && candX < this.cols) {
           stepX = candX;
           stepY = candY;
@@ -3182,7 +3577,7 @@ const BattleEngine = {
   triggerCutIn(unit, title, quote) {
     const overlay = document.getElementById('globalCutInOverlay');
     if (!overlay || !unit) return;
-    const portrait = SpriteBakery.getIllustratedCutInPortrait(unit.palette, unit.classId).toDataURL();
+    const portrait = SpriteBakery.getIllustratedCutInPortrait(unit.palette, unit.classId, unit.hueShift || 0);
 
     overlay.classList.add('hidden');
     overlay.innerHTML = '';
@@ -3229,13 +3624,14 @@ const BattleEngine = {
 
   resolveStep(actor, item, comboMult, comboNum) {
     if (item.type === 'throwProp') {
+      const w = item.prop.w || 1;
       const dmg = Math.round((item.prop.dmg + actor.atk * 0.7) * comboMult);
       this.screenShakeFrames = 9;
       this.spawnEffectBurst(item.targetX, item.targetY, 'Crimson', 'blast');
       this.spawnFloatingText(item.targetX, item.targetY, `SMASH! ${item.prop.name}`, '#f59e0b', 'disgaea_pop');
       this.units.forEach(u => {
-        if (u.hp > 0 && u.faction === 'ENEMY' && Math.abs(u.x - item.targetX) + Math.abs(u.y - item.targetY) <= 1) {
-          this.damageUnit(actor, u, dmg, false);
+        if (u.hp > 0 && u.faction === 'ENEMY' && Math.abs(u.x - item.targetX) + Math.abs(u.y - item.targetY) <= w) {
+          this.damageUnit(actor, u, dmg, false, 1);
         }
       });
       return;
@@ -3280,6 +3676,7 @@ const BattleEngine = {
     }
 
     const sk = item.skill;
+    const hitCount = sk.hits || 1;
     const tiles = this.getAoeTiles(item.targetX, item.targetY, sk.aoeShape, { x: actor.x, y: actor.y }, item.lineDir || null);
     tiles.forEach(t => {
       this.spawnEffectBurst(t.x, t.y, sk.element, sk.aoeShape === 'cross' ? 'blast' : 'slash');
@@ -3317,7 +3714,7 @@ const BattleEngine = {
         const refDmg = Math.max(1, Math.round(actor.atk * 0.75));
         this.spawnEffectBurst(actor.x, actor.y, 'Radiant', 'blast');
         this.spawnFloatingText(t.x, t.y - 0.35, 'REFLECTED!', '#fde047', 'disgaea_pop');
-        this.damageUnit(t, actor, refDmg, false);
+        this.damageUnit(t, actor, refDmg, false, 1);
         return;
       }
 
@@ -3331,7 +3728,7 @@ const BattleEngine = {
         this.spawnFloatingText(t.x, t.y - 0.35, `${comboNum}× CHAIN!`, '#c084fc', 'disgaea_pop');
       }
       this.screenShakeFrames = 7;
-      this.damageUnit(actor, t, dmg, Boolean(sk.obliterateCorpse));
+      this.damageUnit(actor, t, dmg, Boolean(sk.obliterateCorpse), hitCount);
 
       if (sk.element === 'Storm' && tPanel?.statMod === 'stormConduct') {
         this.units.forEach(other => {
@@ -3340,7 +3737,7 @@ const BattleEngine = {
             if (onWater) {
               this.spawnEffectBurst(other.x, other.y, 'Storm', 'blast');
               this.spawnFloatingText(other.x, other.y - 0.3, '⚡ RIVER SHOCK!', '#38bdf8', 'disgaea_pop');
-              this.damageUnit(actor, other, Math.max(1, Math.round(dmg * 0.55)), false);
+              this.damageUnit(actor, other, Math.max(1, Math.round(dmg * 0.55)), false, 1);
             }
           }
         });
@@ -3348,17 +3745,65 @@ const BattleEngine = {
     });
   },
 
-  damageUnit(attacker, target, dmg, obliterate) {
-    target.hp = Math.max(0, target.hp - dmg);
+  rollEnemyChestDrop(target) {
+    if (target.isCargoVan) {
+      return { rarity: 'Blue', source: target.name, kind: Math.random() < 0.45 ? 'mobile_base' : 'gear' };
+    }
+    const tier = target.enemyTier || 'fodder';
+    if (tier === 'fodder') {
+      if (Math.random() > 0.38) return null; // Basic fodder never drops Gold/Unique
+      const pool = ['Grey', 'White', 'Green'];
+      return { rarity: pool[Math.floor(Math.random() * pool.length)], source: target.name, kind: 'gear' };
+    }
+    if (tier === 'early_boss') {
+      // Chapter 1 / early bosses drop Blue or Purple (never Gold yet)
+      const pool = ['Blue', 'Blue', 'Purple'];
+      return { rarity: pool[Math.floor(Math.random() * pool.length)], source: target.name, kind: 'gear' };
+    }
+    // Deep bosses / Nether Overlords can drop Purple or Gold
+    const pool = ['Purple', 'Gold'];
+    return { rarity: pool[Math.floor(Math.random() * pool.length)], source: target.name, kind: 'gear' };
+  },
+
+  damageUnit(attacker, target, dmg, obliterate, hitCount = 1) {
+    // Ablative 1-HP Cargo Van armor: takes exactly 1 damage per hit!
+    let actualDmg = dmg;
+    if (target.armorType === 'ablative_1hp') {
+      actualDmg = Math.max(1, hitCount);
+    }
+
+    target.hp = Math.max(0, target.hp - actualDmg);
     target.activePose = 'hit';
     setTimeout(() => {
       if (target.hp > 0) target.activePose = null;
     }, 240);
 
-    this.spawnFloatingText(target.x, target.y, `-${dmg}`, target.faction === 'ENEMY' ? '#fbbf24' : '#ef4444', attacker?.damageStyle || 'classic');
+    // Record career damage statistics
+    if (attacker?.faction === 'PLAYER') {
+      this.battleDamageTotal += actualDmg;
+      this.roundDamageTotal += actualDmg;
+      if (actualDmg > (App.state.stats.highestSingleHit || 0)) App.state.stats.highestSingleHit = actualDmg;
+      if (this.roundDamageTotal > (App.state.stats.highestRoundDmg || 0)) App.state.stats.highestRoundDmg = this.roundDamageTotal;
+      if (this.battleDamageTotal > (App.state.stats.highestBattleDmg || 0)) App.state.stats.highestBattleDmg = this.battleDamageTotal;
+    } else if (target?.faction === 'PLAYER') {
+      App.state.stats.damageTaken = (App.state.stats.damageTaken || 0) + actualDmg;
+    }
+
+    const label = target.armorType === 'ablative_1hp'
+      ? `-${actualDmg} (1HP ARMOR${hitCount > 1 ? ` ×${hitCount}` : ''})`
+      : `-${actualDmg}`;
+    this.spawnFloatingText(target.x, target.y, label, target.faction === 'ENEMY' ? '#fbbf24' : '#ef4444', attacker?.damageStyle || 'classic');
+
     if (target.hp <= 0) {
       this.spawnEffectBurst(target.x, target.y, 'Crimson', 'blast');
-      if (!obliterate) {
+      if (target.faction === 'ENEMY') {
+        const chest = this.rollEnemyChestDrop(target);
+        if (chest) {
+          this.droppedChests.push(chest);
+          this.spawnFloatingText(target.x, target.y - 0.45, `📦 ${chest.rarity.toUpperCase()} CHEST!`, '#34d399', 'disgaea_pop');
+        }
+      }
+      if (!obliterate && !target.isCargoVan) {
         this.corpses.push({
           id: 'c_' + target.id + '_' + Date.now(),
           name: target.name,
@@ -3392,7 +3837,7 @@ const BattleEngine = {
           if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= ai.range) break;
           const nx = ai.x + (Math.abs(foe.x - ai.x) >= Math.abs(foe.y - ai.y) ? dx : 0);
           const ny = ai.y + (Math.abs(foe.x - ai.x) < Math.abs(foe.y - ai.y) ? dy : 0);
-          if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.props.some(p => p.x === nx && p.y === ny)) {
+          if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.isTileBlockedByProp(nx, ny)) {
             ai.x = nx; ai.y = ny;
           }
         }
@@ -3414,7 +3859,7 @@ const BattleEngine = {
             if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny)) { z.x = nx; z.y = ny; }
           }
           if (Math.abs(foe.x - z.x) + Math.abs(foe.y - z.y) <= 1) {
-            this.damageUnit(z, foe, z.atk, false);
+            this.damageUnit(z, foe, z.atk, false, 1);
             if (foe.hp > 0) {
               foe.zVirusTurns = 3;
               this.spawnFloatingText(foe.x, foe.y - 0.3, 'BITE! Z-VIRUS (3T)', '#10b981', 'disgaea_pop');
@@ -3457,6 +3902,19 @@ const BattleEngine = {
     if (!this.active) return;
     const enemySteps = [];
     this.units.filter(u => u.faction === 'ENEMY' && u.hp > 0).forEach(en => {
+      // Escaping Cargo Vans drive toward the right exit and flee if countdown hits 0
+      if (en.isCargoVan) {
+        en.escapeTurns = (en.escapeTurns || 1) - 1;
+        en.x = Math.min(this.cols - 1, en.x + 2);
+        if (en.escapeTurns <= 0) {
+          en.hp = 0;
+          this.spawnFloatingText(en.x, en.y, 'CARGO VAN ESCAPED!', '#94a3b8', 'disgaea_pop');
+        } else {
+          this.spawnFloatingText(en.x, en.y, `ESCAPES IN ${en.escapeTurns}T`, '#fbbf24');
+        }
+        return;
+      }
+
       const ally = this.units.find(u => u.faction === 'PLAYER' && u.hp > 0);
       if (!ally) return;
       const dx = Math.sign(ally.x - en.x);
@@ -3465,7 +3923,7 @@ const BattleEngine = {
         if (Math.abs(ally.x - en.x) + Math.abs(ally.y - en.y) <= en.range) break;
         const nx = en.x + (Math.abs(ally.x - en.x) >= Math.abs(ally.y - en.y) ? dx : 0);
         const ny = en.y + (Math.abs(ally.x - en.x) < Math.abs(ally.y - en.y) ? dy : 0);
-        if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.props.some(p => p.x === nx && p.y === ny)) {
+        if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.isTileBlockedByProp(nx, ny)) {
           en.x = nx; en.y = ny;
         }
       }
@@ -3483,6 +3941,7 @@ const BattleEngine = {
     const wrapEnemyTurn = () => {
       if (this.checkWinLoss()) return;
       this.turnNumber++;
+      this.roundDamageTotal = 0;
       this.phase = 'PLAYER';
       this.hasCommittedMoveThisTurn = false;
       this.units.filter(u => u.faction === 'PLAYER' && !u.isGuestZombie && u.hp > 0).forEach(u => {
@@ -3494,37 +3953,142 @@ const BattleEngine = {
         u.activePose = null;
       });
       this.clearSelection();
+      if (this.autoBattleEnabled) {
+        setTimeout(() => this.runAutoPlayerTurn(), 300);
+      }
     };
 
     if (enemySteps.length > 0) this.runSteps(enemySteps, wrapEnemyTurn);
     else wrapEnemyTurn();
   },
 
+  buildLootRewardHtml() {
+    if (this.droppedChests.length === 0) {
+      return `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400">No chests dropped this skirmish.</div>`;
+    }
+    const itemsAwarded = [];
+    this.droppedChests.forEach((ch, idx) => {
+      if (ch.kind === 'mobile_base') {
+        App.state.capturedMobileBases = (App.state.capturedMobileBases || 0) + 1;
+        itemsAwarded.push(`
+          <div class="p-2.5 rounded-xl border rarity-Gold flex items-center justify-between">
+            <span class="font-bold text-white">🚐 Captured Armored Cargo Van (Mobile Base!)</span>
+            <span class="font-mono-num text-[11px] text-amber-300">+1 Deploy Slot (Max ${App.getMaxDeploySlots()})</span>
+          </div>`);
+      } else {
+        const isAcc = Math.random() < 0.55;
+        const wTypes = ['OneHanded', 'Fists', 'Staff'];
+        const elems = ['Storm', 'Radiant', 'Crimson', 'Umbral'];
+        const newItem = {
+          id: `loot_${Date.now()}_${idx}`,
+          name: isAcc ? `${ch.rarity} Relic Charm` : `${ch.rarity} Battle Blade`,
+          rarity: ch.rarity,
+          weaponType: isAcc ? 'Accessory' : wTypes[Math.floor(Math.random() * wTypes.length)],
+          element: elems[Math.floor(Math.random() * elems.length)],
+          plusLevel: 0,
+          evoTier: 0,
+          pointBoostPct: { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, throw: 0 },
+          residents: []
+        };
+        App.state.inventory.push(newItem);
+        itemsAwarded.push(`
+          <div class="p-2.5 rounded-xl border rarity-${ch.rarity} flex items-center justify-between">
+            <span class="font-bold text-white">📦 ${ch.rarity} Chest → ${newItem.name}</span>
+            <span class="font-mono-num text-[10px] uppercase">${newItem.element}</span>
+          </div>`);
+      }
+    });
+    return `<div class="space-y-1.5">${itemsAwarded.join('')}</div>`;
+  },
+
+  diagnoseWeakestLinkHtml() {
+    const squad = (App.state.roster || []).filter(u => u.deployed);
+    if (squad.length === 0) return '<p>Deploy units in <strong>Units</strong> before entering battle.</p>';
+    const sortedByPower = [...squad].sort((a, b) => {
+      const sa = calcLinearUnitStats(a);
+      const sb = calcLinearUnitStats(b);
+      return (sa.atk + sa.def + sa.hp * 0.1) - (sb.atk + sb.def + sb.hp * 0.1);
+    });
+    const weak = sortedByPower[0];
+    const missingAcc = !(weak.accessoryIds || []).some(Boolean);
+    const hasJuice = (App.state.juiceBarExp || 0) > 0;
+
+    let advice = `${weak.name} (Lv.${weak.level}) had the lowest combat power in your squad.`;
+    if (missingAcc) {
+      advice = `Weakest Link: <strong>${weak.name}</strong> has empty Accessory slots! Tap <strong>⚡ Optimize Gear</strong> below to equip your strongest available items.`;
+    } else if (hasJuice) {
+      advice = `Weakest Link: <strong>${weak.name}</strong> (Lv.${weak.level}) is under-leveled — pour your <strong>${App.state.juiceBarExp.toLocaleString()} Juice Bar EXP</strong> in Dark Assembly!`;
+    }
+    return `
+      <div class="p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 space-y-2 text-xs">
+        <div class="font-bold text-rose-200">Tactical Defeat Analysis</div>
+        <p class="text-slate-200">${advice}</p>
+      </div>`;
+  },
+
   checkWinLoss() {
     const foesLeft = this.units.filter(u => u.faction === 'ENEMY' && u.hp > 0).length;
     const alliesLeft = this.units.filter(u => u.faction === 'PLAYER' && !u.isGuestZombie && u.hp > 0).length;
+
     if (foesLeft === 0) {
+      const completedStageId = this.stageId;
       this.stop();
-      if (this.stageId === 'story_suburb') App.state.stage1Cleared = true;
-      if (this.stageId === 'item_world_floor') {
+      if (completedStageId === 'story_suburb') App.state.stage1Cleared = true;
+      const expPerUnit = 140;
+      const juiceAdded = App.awardBattleExpAndJuiceBar(expPerUnit, this.deployedUnitIdsThisBattle);
+      App.state.money += 1200;
+      const lootHtml = this.buildLootRewardHtml();
+
+      if (completedStageId === 'item_world_floor') {
         App.state.itemWorld.currentFloor += 1;
         App.state.itemWorld.itemPointsPool += 3;
+        App.saveState();
+        const nextFloor = App.state.itemWorld.currentFloor;
+        // Auto-advance straight to Floor + 1!
+        this.startStage('item_world_floor');
+        App.showModal(
+          `Floor ${nextFloor - 1} Cleared → Advancing to Floor ${nextFloor}!`,
+          `<div class="space-y-2 text-xs">
+            <p>Earned <strong>+1,200 HL</strong>, <strong>+3 Item Points</strong>, <strong>+${expPerUnit} EXP</strong> per unit, and <strong>+${juiceAdded} Juice Bar EXP</strong>!</p>
+            ${lootHtml}
+          </div>`,
+          [{ label: `Fight Floor ${nextFloor}`, primary: true, onClick: () => App.closeModal() }]
+        );
+        return true;
       }
-      App.state.money += 1200;
-      App.awardBattleExpToSquad(140);
+
       App.saveState();
       App.navigate('quest');
-      App.showModal('Stage Cleared!', '<p>Victory! Earned <strong>+1,200 HL</strong> and <strong>+140 Battle EXP</strong> for your deployed squad.</p>', [
-        { label: 'Continue', primary: true, onClick: () => App.closeModal() }
-      ]);
+      App.showModal(
+        'Stage Cleared — Victory Loot!',
+        `<div class="space-y-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-900/95 border border-emerald-500/40 flex flex-wrap justify-between gap-2 font-mono-num">
+            <span>HL: <strong class="text-amber-300">+1,200</strong></span>
+            <span>Squad EXP: <strong class="text-cyan-300">+${expPerUnit}/unit</strong></span>
+            <span>🍹 Juice Bar: <strong class="text-emerald-300">+${juiceAdded}</strong></span>
+          </div>
+          <div class="font-bold text-amber-300">Recovered Chests &amp; Captures:</div>
+          ${lootHtml}
+        </div>`,
+        [{ label: 'Continue', primary: true, onClick: () => App.closeModal() }]
+      );
       return true;
     }
+
     if (alliesLeft === 0) {
       this.stop();
+      App.state.stats.timesDefeated = (App.state.stats.timesDefeated || 0) + 1;
+      const diagHtml = this.diagnoseWeakestLinkHtml();
+      App.saveState();
       App.navigate('quest');
-      App.showModal('Squad Defeated', '<p>Your main squad fell. Redeploy whenever ready!</p>', [
-        { label: 'Return to Quest', primary: true, onClick: () => App.closeModal() }
-      ]);
+      App.showModal(
+        'Squad Defeated',
+        diagHtml,
+        [
+          { label: '⚡ Optimize Squad Gear', primary: true, onClick: () => { App.optimizeAllSquadGear(); App.closeModal(); } },
+          { label: 'Return to Quest', onClick: () => App.closeModal() }
+        ]
+      );
       return true;
     }
     return false;
@@ -3535,6 +4099,11 @@ const BattleEngine = {
     if (badge) badge.textContent = `TURN ${this.turnNumber} • ${this.phase}`;
     const qBtn = document.getElementById('btnExecQueue');
     if (qBtn) qBtn.textContent = `▶ Execute (${this.squadQueue.length})`;
+    const autoBtn = document.getElementById('btnAutoBattle');
+    if (autoBtn) {
+      autoBtn.textContent = `🤖 Auto: ${this.autoBattleEnabled ? 'ON' : 'OFF'}`;
+      autoBtn.className = `btn-tactical px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${this.autoBattleEnabled ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-slate-300 border-slate-600'}`;
+    }
 
     const deck = document.getElementById('unitCommandDeck');
     if (!deck) return;
@@ -3544,11 +4113,18 @@ const BattleEngine = {
       deck.innerHTML = `
         <div class="space-y-1.5 text-xs">
           <div class="font-display font-bold text-amber-300">Neutral Board</div>
-          <p class="text-[11px] text-slate-300">Tap your <strong>Allied Unit</strong> on the grid to move, pick skills, queue attacks, and execute.</p>
+          <p class="text-[11px] text-slate-300">Tap an <strong>Allied Unit</strong> to move &amp; queue skills, or inspect enemies/Cargo Vans.</p>
           <div class="text-[11px] font-mono-num text-cyan-300 pt-1">Queued Actions: ${this.squadQueue.length}</div>
-          <button onclick="BattleEngine.executeSquadQueue()" ${this.squadQueue.length === 0 ? 'disabled' : ''} class="btn-tactical w-full py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs">
-            ▶ Execute (${this.squadQueue.length})
-          </button>
+          <div class="flex gap-1.5">
+            <button onclick="BattleEngine.executeSquadQueue()" ${this.squadQueue.length === 0 ? 'disabled' : ''} class="btn-tactical flex-1 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs">
+              ▶ Execute (${this.squadQueue.length})
+            </button>
+            ${this.squadQueue.length > 0 ? `
+              <button onclick="BattleEngine.undoLastQueuedAction()" class="btn-tactical px-2.5 py-1.5 rounded-lg bg-amber-950/90 border border-amber-500/50 text-amber-200 font-bold text-xs">
+                ↺ Undo
+              </button>
+            ` : ''}
+          </div>
         </div>`;
       return;
     }
@@ -3572,6 +4148,11 @@ const BattleEngine = {
         <div class="text-[11px] font-mono-num text-slate-300">
           HP <strong class="text-emerald-300">${sel.hp}/${sel.maxHp}</strong> • ATK ${sel.atk} • Move ${sel.move}
         </div>
+        ${sel.isCargoVan ? `
+          <div class="p-2 rounded-xl bg-amber-950/80 border border-amber-500/50 text-[11px] text-amber-200">
+            🚐 <strong>Ablative Armor:</strong> Takes 1 HP per hit! Gang up or use multi-hit skills before it escapes in <strong>${sel.escapeTurns}T</strong>!
+          </div>
+        ` : ''}
         ${isAiming ? `
           <div class="p-2 rounded-xl bg-rose-950/75 border border-rose-500/60 space-y-1 text-[11px]">
             <div class="flex items-center justify-between gap-1">
@@ -3617,11 +4198,16 @@ const BattleEngine = {
             <button onclick="BattleEngine.unitWait('${sel.id}')" class="btn-tactical px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-bold">
               ⏳ Wait
             </button>
-            <button onclick="BattleEngine.executeSquadQueue()" ${this.squadQueue.length === 0 ? 'disabled' : ''} class="btn-tactical col-span-2 px-2 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold">
-              ▶ Execute (${this.squadQueue.length})
+            <button onclick="BattleEngine.executeSquadQueue()" ${this.squadQueue.length === 0 ? 'disabled' : ''} class="btn-tactical ${this.squadQueue.length > 0 ? 'col-span-1' : 'col-span-2'} px-2 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold">
+              ▶ Exec (${this.squadQueue.length})
             </button>
+            ${this.squadQueue.length > 0 ? `
+              <button onclick="BattleEngine.undoLastQueuedAction()" class="btn-tactical px-2 py-1.5 rounded-lg bg-amber-950/90 border border-amber-500/50 text-amber-200 font-bold">
+                ↺ Undo Q
+              </button>
+            ` : ''}
           </div>
-        ` : `<div class="text-[11px] text-slate-400 italic pt-1">${sel.isAiAlly ? 'AI-Controlled Story Ally' : (sel.faction === 'ENEMY' ? 'Enemy Unit' : 'Turn Completed')}</div>`}
+        ` : `<div class="text-[11px] text-slate-400 italic pt-1">${sel.isAiAlly ? 'AI-Controlled Story Ally' : (sel.faction === 'ENEMY' ? 'Enemy Target' : 'Turn Completed')}</div>`}
       </div>`;
   },
 
@@ -3646,6 +4232,21 @@ const BattleEngine = {
     }
     ctx.translate(this.camX + sx, this.camY + sy);
 
+    // Optional uploaded Stage 1 seamless street background underneath tactical grid
+    const stgBg = this.stageId === 'story_suburb'
+      ? (SpriteBakery.externalBackgrounds['stage1_bg'] || SpriteBakery.externalBackgrounds['stage1_street_tile'])
+      : null;
+    if (stgBg && stgBg.width > 0) {
+      const mapH = this.rows * ts;
+      const tileW = Math.max(ts * 8, Math.round(mapH * (stgBg.width / stgBg.height)));
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      for (let tx = 0; tx < this.cols * ts; tx += tileW) {
+        ctx.drawImage(stgBg, tx, 0, tileW, mapH);
+      }
+      ctx.restore();
+    }
+
     const sel = this.units.find(u => u.id === this.selectedUnitId && u.hp > 0);
     const effPos = sel ? this.getEffectivePosition(sel) : null;
     const isAiming = sel && effPos && sel.faction === 'PLAYER' && !sel.isAiAlly && !sel.isGuestZombie && !sel.turnCompleted && (this.actionMode === 'attack' || this.actionMode === 'throw');
@@ -3663,17 +4264,16 @@ const BattleEngine = {
         const gp = this.geoPanels.find(p => p.x === x && p.y === y);
 
         if (gp?.isWater) {
-          ctx.fillStyle = Math.sin(this.tick * 0.08 + x + y) > 0 ? '#0284c7' : '#0369a1';
-        } else if (this.stageConfig.theme === 'nether') {
-          ctx.fillStyle = (x + y) % 2 === 0 ? '#271242' : '#190a2c';
-        } else {
-          ctx.fillStyle = (x + y) % 2 === 0 ? '#1e293b' : '#162032';
+          ctx.fillStyle = Math.sin(this.tick * 0.08 + x + y) > 0 ? 'rgba(2, 132, 199, 0.82)' : 'rgba(3, 105, 161, 0.82)';
+          ctx.fillRect(px, py, ts, ts);
+        } else if (!stgBg) {
+          if (this.stageConfig.theme === 'nether') {
+            ctx.fillStyle = (x + y) % 2 === 0 ? '#271242' : '#190a2c';
+          } else {
+            ctx.fillStyle = (x + y) % 2 === 0 ? '#1e293b' : '#162032';
+          }
+          ctx.fillRect(px, py, ts, ts);
         }
-        ctx.fillRect(px, py, ts, ts);
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(px + 1, py + 1, ts - 2, ts - 2);
 
         if (gp && !gp.isWater) {
           ctx.fillStyle = gp.color + '33';
@@ -3700,7 +4300,7 @@ const BattleEngine = {
           }
         }
 
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
         ctx.lineWidth = 1;
         ctx.strokeRect(px, py, ts, ts);
       }
@@ -3717,36 +4317,52 @@ const BattleEngine = {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 0.65;
-      const gSpr = SpriteBakery.getUnitSprite(sel.palette, 'idle', 'normal', sel.classId, sel.facing || 1);
+      const gSpr = SpriteBakery.getUnitSprite(sel.palette, 'idle', 'normal', sel.classId, sel.facing || 1, sel.hueShift || 0);
       ctx.drawImage(gSpr, this.movePreviewTile.x * ts + 2, this.movePreviewTile.y * ts + 2, ts - 4, ts - 4);
       ctx.restore();
     }
 
+    // Multi-Tile Props (2x1 Sedans, 3x1 APCs, 1x1 Hydrants)
     this.props.forEach(p => {
+      const w = p.w || 1;
+      const h = p.h || 1;
       const px = p.x * ts;
       const py = p.y * ts;
+      const pw = w * ts;
+      const ph = h * ts;
       const isTargetedProp = targetedPropIds.has(p.id);
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.ellipse(px + ts / 2, py + ts - 7, ts * 0.36, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(0,0,0,0.48)';
+      ctx.beginPath(); ctx.ellipse(px + pw / 2, py + ph - 7, pw * 0.42, 6, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.roundRect(px + 7, py + 10, ts - 14, ts - 20, 7); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(px + 6, py + 10, pw - 12, ph - 20, 8); ctx.fill();
       ctx.strokeStyle = isTargetedProp ? '#fde047' : '#090d16';
       ctx.lineWidth = isTargetedProp ? 3 : 2;
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
-      ctx.fillRect(px + 13, py + 14, ts - 26, 7);
+      // Windshield / Roof detail
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.38)';
+      ctx.fillRect(px + 14, py + 14, pw - 28, 8);
+
+      // Wheels for multi-tile vehicles
+      if (w >= 2) {
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.arc(px + 18, py + ph - 9, 6, 0, Math.PI * 2);
+        ctx.arc(px + pw - 18, py + ph - 9, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.font = 'bold 9px Inter, sans-serif';
       const pTw = ctx.measureText(p.name).width + 8;
       if (isTargetedProp) {
         ctx.fillStyle = 'rgba(217, 119, 6, 0.95)';
-        ctx.beginPath(); ctx.roundRect(px + ts / 2 - pTw / 2, py + ts - 13, pTw, 12, 3); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px + pw / 2 - pTw / 2, py + ph - 13, pTw, 12, 3); ctx.fill();
       }
       ctx.fillStyle = isTargetedProp ? '#fef08a' : '#f8fafc';
       ctx.textAlign = 'center';
-      ctx.fillText(p.name, px + ts / 2, py + ts - 4);
+      ctx.fillText(p.name, px + pw / 2, py + ph - 4);
     });
 
     this.corpses.forEach(c => {
@@ -3766,6 +4382,7 @@ const BattleEngine = {
       }
     });
 
+    // Units & Escaping Cargo Vans
     this.units.filter(u => u.hp > 0 || (u.koAlpha ?? 0) > 0).forEach(u => {
       const vx = typeof u.visX === 'number' ? u.visX : u.x;
       const vy = typeof u.visY === 'number' ? u.visY : u.y;
@@ -3789,24 +4406,34 @@ const BattleEngine = {
         ctx.stroke();
       }
 
-      const movingNow = Math.hypot(u.x - vx, u.y - vy) > 0.08;
-      const pose = u.activePose || (movingNow ? (Math.floor(this.tick / 6) % 2 === 0 ? 'walk1' : 'walk2') : (Math.floor(this.tick / 16) % 2 === 0 ? 'idle' : 'bob'));
-      const tint = u.isGuestZombie ? 'zombie' : (u.isBoss ? 'boss' : 'normal');
-      const spr = SpriteBakery.getUnitSprite(u.palette, pose, tint, u.classId, u.facing || 1);
-
       ctx.save();
       ctx.globalAlpha = u.hp <= 0 ? (u.koAlpha ?? 0) : (u.turnCompleted ? 0.65 : 1);
-      ctx.drawImage(spr, px + 2, py + 2, ts - 4, ts - 4);
+      if (u.isCargoVan) {
+        // Draw Armored Supply Cargo Van
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.roundRect(px + 4, py + 10, ts - 8, ts - 18, 6); ctx.fill();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#090d16';
+        ctx.font = 'bold 9px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`VAN ${u.escapeTurns}T`, cx, py + ts / 2 + 3);
+      } else {
+        const movingNow = Math.hypot(u.x - vx, u.y - vy) > 0.08;
+        const pose = u.activePose || (movingNow ? (Math.floor(this.tick / 6) % 2 === 0 ? 'walk1' : 'walk2') : (Math.floor(this.tick / 16) % 2 === 0 ? 'idle' : 'bob'));
+        const tint = u.isGuestZombie ? 'zombie' : (u.isBoss ? 'boss' : 'normal');
+        const spr = SpriteBakery.getUnitSprite(u.palette, pose, tint, u.classId, u.facing || 1, u.hueShift || 0);
+        ctx.drawImage(spr, px + 2, py + 2, ts - 4, ts - 4);
+      }
       ctx.restore();
 
       if (u.hp > 0) {
         const barW = ts - 12;
         ctx.fillStyle = '#090d16';
         ctx.fillRect(px + 5, py + 1, barW + 2, 5);
-        ctx.fillStyle = u.isGuestZombie ? '#34d399' : (u.faction === 'PLAYER' ? '#38bdf8' : '#ef4444');
+        ctx.fillStyle = u.isCargoVan ? '#fbbf24' : (u.isGuestZombie ? '#34d399' : (u.faction === 'PLAYER' ? '#38bdf8' : '#ef4444'));
         ctx.fillRect(px + 6, py + 2, Math.round(barW * Math.max(0, u.hp / u.maxHp)), 3);
 
-        const tag = u.zVirusTurns > 0 ? `ZV:${u.zVirusTurns}` : u.name;
+        const tag = u.isCargoVan ? `HP:${u.hp}/${u.maxHp}` : (u.zVirusTurns > 0 ? `ZV:${u.zVirusTurns}` : u.name);
         ctx.font = 'bold 9px Inter, sans-serif';
         const tw = ctx.measureText(tag).width + 8;
         let pillBg = 'rgba(9, 13, 22, 0.85)';

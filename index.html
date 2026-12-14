@@ -4128,6 +4128,11 @@ const BattleEngine = {
     const sel = this.units.find(u => u.id === this.selectedUnitId && u.hp > 0);
 
     if (!sel) {
+      deck.classList.add('hidden');
+      return;
+    }
+    deck.classList.remove('hidden');
+    if (false) {
       deck.innerHTML = `
         <div class="space-y-1.5 text-xs">
           <div class="font-display font-bold text-amber-300">Neutral Board</div>

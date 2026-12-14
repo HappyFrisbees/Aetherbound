@@ -1608,7 +1608,7 @@ const App = {
       const sorted = [...this.loungeSprites].sort((a, b) => a.y - b.y);
       sorted.forEach(sp => {
         const depthT = Math.max(0, Math.min(1, (sp.y - walkMinY) / Math.max(1, walkMaxY - walkMinY)));
-        const drawSize = Math.round(64 * (0.88 + depthT * 0.32));
+        const drawSize = Math.round(128 * (0.88 + depthT * 0.32));
         const pose = Math.floor(sp.tick / 14) % 2 === 0 ? 'walk1' : 'walk2';
         const facing = sp.vx >= 0 ? 1 : -1;
         const sprCanvas = SpriteBakery.getUnitSprite(sp.palette, pose, 'normal', sp.classId, facing, sp.hueShift || 0);

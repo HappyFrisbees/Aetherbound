@@ -464,6 +464,7 @@ const PORTRAIT_ASSET_KEYS = {
   Wife: 'elena',
   Valkyrie: 'freya',
   Shinobi: 'kage',
+  Caster: 'caster',
   DragonSeraph: 'dragonseraph',
   NetherDemon: 'netherdemon'
 };
@@ -481,8 +482,10 @@ const SpriteBakery = {
     for (const [classId, slug] of entries) {
       const candidates = [
         `./assets/portraits/${slug}.jpg`,
+        `./assets/portraits/${slug}.jpeg`,
         `./assets/portraits/${slug}.png`,
         `../../assets/portraits/${slug}.jpg`,
+        `../../assets/portraits/${slug}.jpeg`,
         `../../assets/portraits/${slug}.png`
       ];
       for (const src of candidates) {

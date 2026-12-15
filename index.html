@@ -3,8 +3,8 @@
 <head>
 <!--
   =============================================================================
-  Project Aetherbound — Tactical Grid RPG (Complete Production Build)
-  Build Version: MY.CURRENT.4 (Full Self-Contained Build: 2026-12-15T0800Z)
+  Project Aetherbound — Tactical Grid RPG (Complete Self-Contained Build)
+  Build Version: MY.CURRENT.5 (Full Self-Contained Build: 2026-12-15T1430Z)
   License: MIT License
   =============================================================================
 -->
@@ -152,8 +152,9 @@
     </button>
   </div>
 
-  <!-- Unified Bottom Dock (Identical across all non-battle screens; auto-recesses on Home!) -->
+  <!-- Unified Bottom Dock (Identical across all non-battle screens; auto-recesses smoothly on Home) -->
   <div id="unifiedBottomDock" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 max-w-full transition-all duration-300 ease-out"></div>
+
   <!-- Bottom Edge Hover/Tap Wake Zone when Home Dock is Recessed -->
   <div id="homeDockWakeZone" onmouseenter="App.wakeHomeDock()" ontouchstart="App.wakeHomeDock()" onclick="App.wakeHomeDock()" class="hidden fixed bottom-0 inset-x-0 h-12 z-20 cursor-pointer flex items-end justify-center pb-1">
     <div class="px-3 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/40 text-[10px] text-amber-300/90 font-bold backdrop-blur-sm">▲ Tap or Hover for Dock</div>
@@ -182,27 +183,27 @@
  * 0. CORE DATA, RARITY LADDER, RESONANCE, TITLES, FRAMES & CLASSES
  * ============================================================================ */
 const BUILD_INFO = {
-  version: 'MY.CURRENT.4',
-  snapshot: '2026-12-15T0800Z',
+  version: 'MY.CURRENT.5',
+  snapshot: '2026-12-15T1430Z',
   license: 'MIT'
 };
 
 const VIEW_HIERARCHY = {
-  home:       { label: 'Home',            parent: null },
-  quest:      { label: 'Quest',           parent: 'home' },
-  story_ch1:  { label: 'Story',           parent: 'quest' },
-  item_world: { label: 'Dreaming Spire',  parent: 'quest' },
-  abyss:      { label: 'The Abyss',       parent: 'quest' },
-  nether:     { label: 'The Nether',      parent: 'quest' },
-  hourglass:  { label: 'Aether Hourglass',parent: 'home' },
-  phonebook:  { label: 'Phone Book',      parent: 'home' },
-  units:      { label: 'Units',           parent: 'home' },
-  chamber:    { label: 'Soul Sanctum',    parent: 'home' },
-  items:      { label: 'Items',           parent: 'home' },
-  summon:     { label: 'Summon',          parent: 'home' },
-  forge:      { label: 'Forge',           parent: 'home' },
-  profile:    { label: 'Commander',       parent: 'home' },
-  battle:     { label: 'Tactical Stage',  parent: 'story_ch1' }
+  home:       { label: 'Home',             parent: null },
+  quest:      { label: 'Quest',            parent: 'home' },
+  story_ch1:  { label: 'Story',            parent: 'quest' },
+  item_world: { label: 'Dreaming Spire',   parent: 'quest' },
+  abyss:      { label: 'The Abyss',        parent: 'quest' },
+  nether:     { label: 'The Nether',       parent: 'quest' },
+  hourglass:  { label: 'Aether Hourglass', parent: 'home' },
+  phonebook:  { label: 'Phone Book',       parent: 'home' },
+  units:      { label: 'Units',            parent: 'home' },
+  chamber:    { label: 'Soul Sanctum',     parent: 'home' },
+  items:      { label: 'Items',            parent: 'home' },
+  summon:     { label: 'Summon',           parent: 'home' },
+  forge:      { label: 'Forge',            parent: 'home' },
+  profile:    { label: 'Commander',        parent: 'home' },
+  battle:     { label: 'Tactical Stage',   parent: 'story_ch1' }
 };
 
 const RARITY_LADDER = ['Grey', 'White', 'Green', 'Blue', 'Purple', 'Gold'];
@@ -232,10 +233,10 @@ const AVATAR_FRAMES = [
 ];
 
 const GEAR_PROFILE_ARCHETYPES = {
-  offense:   { id: 'offense',   label: 'Offense Vanguard', weights: { atk: 3.0, crit: 2.2, spd: 1.2, hp: 0.25, def: 0.4, throw: 1.0 } },
-  tank:      { id: 'tank',      label: 'Aegis Bastion',    weights: { hp: 0.75, def: 3.0, spd: 0.6, atk: 0.8, crit: 0.2, throw: 0.5 } },
-  speedster: { id: 'speedster', label: 'Phantom Striker',  weights: { spd: 3.0, crit: 2.5, atk: 1.8, hp: 0.2, def: 0.4, throw: 1.5 } },
-  balanced:  { id: 'balanced',  label: 'Balanced Tactician',weights: { atk: 2.0, def: 1.5, spd: 1.5, hp: 0.4, crit: 1.5, throw: 1.0 } }
+  offense:   { id: 'offense',   label: 'Offense Vanguard',   weights: { atk: 3.0, crit: 2.2, spd: 1.2, hp: 0.25, def: 0.4, throw: 1.0 } },
+  tank:      { id: 'tank',      label: 'Aegis Bastion',      weights: { hp: 0.75, def: 3.0, spd: 0.6, atk: 0.8, crit: 0.2, throw: 0.5 } },
+  speedster: { id: 'speedster', label: 'Phantom Striker',    weights: { spd: 3.0, crit: 2.5, atk: 1.8, hp: 0.2, def: 0.4, throw: 1.5 } },
+  balanced:  { id: 'balanced',  label: 'Balanced Tactician', weights: { atk: 2.0, def: 1.5, spd: 1.5, hp: 0.4, crit: 1.5, throw: 1.0 } }
 };
 
 function detectGearProfileFocus(unit, inventory) {
@@ -648,7 +649,7 @@ function getUnitEquippedGearTotalStats(unit, inventory) {
 }
 
 /* ============================================================================
- * 1. INDEXED-DB LARGE TEXTURE VAULT + DUAL-ART ENGINE + MAGENTA DESPILL
+ * 1. INDEXED-DB LARGE TEXTURE VAULT + BULLETPROOF REPO ASSET ENGINE
  * ============================================================================ */
 const AssetVaultDB = {
   db: null,
@@ -706,46 +707,47 @@ const AssetVaultDB = {
   }
 };
 
+// Exact 1-to-1 filename mappings matching HappyFrisbees/Aetherbound/assets/*
 const PORTRAIT_ASSET_KEYS = {
-  Husband: ['marcus', 'Marcus'],
-  Wife: ['elena', 'Elena'],
-  Valkyrie: ['freya', 'Freya'],
-  freya: ['freya', 'Freya'],
-  Barbarian: ['barbarian', 'Barbarian', 'barbarian_mc'],
-  barbarian: ['barbarian', 'Barbarian', 'barbarian_mc'],
-  vex: ['vex', 'Vex', 'scavenger', 'Scavenger'],
-  Scavenger: ['scavenger', 'Scavenger', 'vex', 'Vex'],
-  Shinobi: ['kage', 'Kage'],
-  DragonSeraph: ['dragonseraph', 'DragonSeraph'],
-  NetherDemon: ['netherdemon', 'NetherDemon'],
-  Caster: ['caster', 'Caster']
+  Husband:      ['marcus'],
+  Wife:         ['elena'],
+  Valkyrie:     ['freya'],
+  freya:        ['freya'],
+  Barbarian:    ['barbarian_mc', 'barbarian'],
+  barbarian:    ['barbarian_mc', 'barbarian'],
+  vex:          ['vex'],
+  Scavenger:    ['vex'],
+  Shinobi:      ['kage'],
+  DragonSeraph: ['dragonseraph'],
+  NetherDemon:  ['netherdemon'],
+  Caster:       ['caster']
 };
 
 const BATTLE_SPRITE_ASSET_KEYS = {
-  Valkyrie: ['freya_idle', 'Freya_idle', 'freya'],
-  freya: ['freya_idle', 'Freya_idle', 'freya'],
-  Barbarian: ['barbarian_idle', 'Barbarian_idle', 'barbarian_sheet'],
-  barbarian: ['barbarian_idle', 'Barbarian_idle', 'barbarian_sheet'],
-  vex: ['vex_idle', 'Vex_idle', 'scavenger_idle', 'Scavenger_idle'],
-  Husband: ['marcus_idle', 'Marcus_idle'],
-  Wife: ['elena_idle', 'Elena_idle'],
-  Scavenger: ['scavenger_idle', 'Scavenger_idle', 'vex_idle'],
-  Shinobi: ['kage_idle', 'Kage_idle'],
-  DragonSeraph: ['dragonseraph_idle', 'DragonSeraph_idle'],
-  NetherDemon: ['netherdemon_idle', 'NetherDemon_idle'],
-  Caster: ['caster_idle', 'Caster_idle']
+  Valkyrie:     ['freya_idle'],
+  freya:        ['freya_idle'],
+  Barbarian:    ['barbarian_idle'],
+  barbarian:    ['barbarian_idle'],
+  vex:          ['vex_idle'],
+  Scavenger:    ['vex_idle'],
+  Husband:      ['marcus_idle'],
+  Wife:         ['elena_idle'],
+  Shinobi:      ['kage_idle'],
+  DragonSeraph: ['dragonseraph_idle'],
+  NetherDemon:  ['netherdemon_idle'],
+  Caster:       ['caster_idle']
 };
 
 const PROP_ASSET_KEYS = {
-  WaterMain: ['prop_watermain', 'watermain'],
-  Sedan:     ['prop_sedan', 'sedan'],
-  Hydrant:   ['prop_hydrant', 'hydrant'],
-  CargoVan:  ['prop_cargovan', 'cargovan'],
-  Payphone:  ['prop_payphone', 'payphone'],
-  APC:       ['prop_apc', 'apc'],
-  Truck:     ['prop_truck', 'truck'],
-  Ballista:  ['prop_ballista', 'ballista'],
-  Chest:     ['prop_chest', 'chest']
+  WaterMain: ['prop_watermain'],
+  Sedan:     ['prop_sedan'],
+  Hydrant:   ['prop_hydrant'],
+  CargoVan:  ['prop_cargovan'],
+  Payphone:  ['prop_payphone'],
+  APC:       ['prop_apc'],
+  Ballista:  ['prop_ballista'],
+  Chest:     ['prop_chest'],
+  MimicBoss: ['prop_mimic_boss']
 };
 
 const GENERIC_VALKYRIE_PALETTE = {
@@ -778,11 +780,13 @@ const SpriteBakery = {
       tctx.drawImage(img, f * sliceW, 0, sliceW, h, 0, 0, sliceW, h);
 
       let minX = 0, minY = 0, maxX = sliceW - 1, maxY = h - 1;
+      let validOpaquePixels = 0;
       try {
         const imgData = tctx.getImageData(0, 0, sliceW, h);
         const data = imgData.data;
-        const bgR = data[0], bgG = data[1], bgB = data[2], bgA = data[3];
-        const hasOpaqueBg = bgA > 200;
+        // Sample top-left corner ONLY if it is actually magenta! Never treat character/dark pixels as chroma key.
+        const cR = data[0], cG = data[1], cB = data[2], cA = data[3];
+        const cornerIsMagenta = cA > 200 && cR > 165 && cB > 165 && cG < 120;
 
         let found = false;
         minX = sliceW; minY = h; maxX = 0; maxY = 0;
@@ -790,20 +794,26 @@ const SpriteBakery = {
           for (let x = 0; x < sliceW; x++) {
             const idx = (y * sliceW + x) * 4;
             const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
-            if (hasOpaqueBg && a > 200) {
-              const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
-              if (diff < 135) {
+            // Safe magenta detector (handles both lossless #ff00ff PNG and JPEG compression variations)
+            const isMagentaPixel = a > 180 && r > 170 && b > 170 && g < 115 && Math.abs(r - b) < 80;
+            if (isMagentaPixel) {
+              data[idx + 3] = 0;
+              continue;
+            }
+            if (cornerIsMagenta && a > 180) {
+              const dist = Math.abs(r - cR) + Math.abs(g - cG) + Math.abs(b - cB);
+              if (dist < 130) {
                 data[idx + 3] = 0;
                 continue;
-              } else if (diff < 220) {
-                const keep = (diff - 135) / 85;
+              } else if (dist < 210 && r > g + 35 && b > g + 35) {
+                const keep = (dist - 130) / 80;
                 data[idx + 3] = Math.round(a * keep * keep);
-                data[idx]     = Math.max(0, Math.round(r - bgR * (1 - keep) * 0.65));
-                data[idx + 1] = Math.max(0, Math.round(g - bgG * (1 - keep) * 0.65));
-                data[idx + 2] = Math.max(0, Math.round(b - bgB * (1 - keep) * 0.65));
+                data[idx]     = Math.max(0, Math.round(r - 255 * (1 - keep) * 0.55));
+                data[idx + 2] = Math.max(0, Math.round(b - 255 * (1 - keep) * 0.55));
               }
             }
-            if (data[idx + 3] > 18) {
+            if (data[idx + 3] > 20) {
+              validOpaquePixels++;
               found = true;
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
@@ -812,9 +822,18 @@ const SpriteBakery = {
             }
           }
         }
-        tctx.putImageData(imgData, 0, 0);
-        if (!found) { minX = 0; minY = 0; maxX = sliceW - 1; maxY = h - 1; }
+        // Minimum opaque pixel safeguard: if stripping ever removed >97% of the slice, restore raw slice so units NEVER go invisible!
+        if (!found || validOpaquePixels < Math.max(30, sliceW * h * 0.015)) {
+          tctx.clearRect(0, 0, sliceW, h);
+          tctx.drawImage(img, f * sliceW, 0, sliceW, h, 0, 0, sliceW, h);
+          minX = 0; minY = 0; maxX = sliceW - 1; maxY = h - 1;
+        } else {
+          tctx.putImageData(imgData, 0, 0);
+        }
       } catch (_) {
+        // Fallback if tainted canvas: draw unstripped slice directly so sprite still renders!
+        tctx.clearRect(0, 0, sliceW, h);
+        tctx.drawImage(img, f * sliceW, 0, sliceW, h, 0, 0, sliceW, h);
         minX = 0; minY = 0; maxX = sliceW - 1; maxY = h - 1;
       }
 
@@ -842,9 +861,17 @@ const SpriteBakery = {
       try {
         await new Promise((resolve, reject) => {
           const img = new Image();
-img.onload = () => { ok = true; onLoaded(img); resolve(); };
-img.onerror = reject;
-img.src = src;
+          img.onload = () => {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              ok = true;
+              onLoaded(img);
+              resolve();
+            } else {
+              reject();
+            }
+          };
+          img.onerror = reject;
+          img.src = src;
         });
       } catch (_) {}
       if (ok) return true;
@@ -861,17 +888,17 @@ img.src = src;
   },
 
   async loadRepoAssets(customBaseUrl = null) {
-    const exts = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
     const roots = customBaseUrl
       ? [customBaseUrl.replace(/\/+$/, '')]
       : ['./assets', 'assets', '/Aetherbound/assets'];
 
+    // Portraits (exact extensions in assets/portraits/)
     for (const [classId, slugs] of Object.entries(PORTRAIT_ASSET_KEYS)) {
       if (!customBaseUrl && this.externalPortraits[classId]) continue;
       const urls = [];
       for (const r of roots) {
         for (const s of slugs) {
-          for (const ext of exts) urls.push(`${r}/portraits/${s}.${ext}`);
+          for (const ext of ['jpg', 'jpeg', 'png', 'webp']) urls.push(`${r}/portraits/${s}.${ext}`);
         }
       }
       this.tryLoadFirstImage(urls, (img) => {
@@ -881,12 +908,13 @@ img.src = src;
       });
     }
 
+    // Battle Sprites (exact extensions in assets/sprites/)
     for (const [classId, slugs] of Object.entries(BATTLE_SPRITE_ASSET_KEYS)) {
       if (!customBaseUrl && this.externalBattleSprites[classId]) continue;
       const urls = [];
       for (const r of roots) {
         for (const s of slugs) {
-          for (const ext of ['png', 'webp', 'jpg', 'jpeg', 'PNG']) urls.push(`${r}/sprites/${s}.${ext}`);
+          for (const ext of ['png', 'jpeg', 'jpg', 'webp']) urls.push(`${r}/sprites/${s}.${ext}`);
         }
       }
       this.tryLoadFirstImage(urls, (img) => {
@@ -895,14 +923,14 @@ img.src = src;
       });
     }
 
+    // Tactical Props (exact extensions in assets/props/)
     for (const [propKey, slugs] of Object.entries(PROP_ASSET_KEYS)) {
       if (!customBaseUrl && this.externalProps[propKey]) continue;
       const urls = [];
       for (const r of roots) {
         for (const s of slugs) {
-          for (const ext of ['png', 'webp', 'jpg', 'jpeg', 'PNG']) {
+          for (const ext of ['png', 'webp', 'jpg', 'jpeg']) {
             urls.push(`${r}/props/${s}.${ext}`);
-            urls.push(`${r}/sprites/${s}.${ext}`);
           }
         }
       }
@@ -912,17 +940,20 @@ img.src = src;
       });
     }
 
+    // Stage & Lounge Backgrounds (exact files in assets/backgrounds/)
     const bgDefs = {
-      lobby_bg: ['lobby_bg', 'Lobby_bg', 'lobby'],
-      C101_bg:  ['stage1_street_tile', 'Stage1_street_tile', 'C101_bg', 'c101_bg', 'stage1_bg', 'Stage1_bg'],
-      tower_bg: ['tower_bg', 'Tower_bg', 'spire_bg', 'Spire_bg']
+      lobby_bg:  ['lobby_bg'],
+      C101_bg:   ['stage1_street_tile'],
+      tower_bg:  ['tower_bg'],
+      abyss_bg:  ['abyss_bg'],
+      nether_bg: ['nether_bg']
     };
     for (const [bgKey, slugs] of Object.entries(bgDefs)) {
       if (!customBaseUrl && this.externalBackgrounds[bgKey]) continue;
       const urls = [];
       for (const r of roots) {
         for (const s of slugs) {
-          for (const ext of exts) urls.push(`${r}/backgrounds/${s}.${ext}`);
+          for (const ext of ['jpg', 'jpeg', 'png', 'webp']) urls.push(`${r}/backgrounds/${s}.${ext}`);
         }
       }
       this.tryLoadFirstImage(urls, (img) => {
@@ -940,6 +971,9 @@ img.src = src;
       this.cache = {};
       this.portraitCache = {};
       if (typeof App !== 'undefined' && App.currentView !== 'battle') App.renderView();
+    };
+    img.onerror = () => {
+      if (typeof App !== 'undefined') App.toast(`Could not decode custom image (${cacheKey}). Try re-uploading.`, 'warn');
     };
     img.src = dataUrl;
     return null;
@@ -969,7 +1003,7 @@ img.src = src;
     const effPalette = isGenericValk ? GENERIC_VALKYRIE_PALETTE : palette;
     const customSprUrl = (!isGenericValk && artKey) ? this.getSavedDataUrl('spr', artKey) : null;
     const customSprPack = customSprUrl ? this.getCustomDataImage(`spr_${artKey}_${customSprUrl.length}`, customSprUrl, true) : null;
-    const extSprPack = (!isGenericValk && artKey) ? this.externalBattleSprites[artKey] : null;
+    const extSprPack = (!isGenericValk && artKey) ? (this.externalBattleSprites[artKey] || this.externalBattleSprites[classId]) : null;
     const sprPack = customSprPack || extSprPack;
 
     let frameIdx = 0;
@@ -978,7 +1012,7 @@ img.src = src;
       frameIdx = seq[Math.abs(idlePhase) % seq.length];
     }
 
-    const key = `${sprPack ? `sp_${frameIdx}_` : ''}${artKey || ''}_${pose}_${tintMode}_${facing}_${hueShift}_${effPalette?.primary || ''}`;
+    const key = `${sprPack ? `sp_${frameIdx}_` : ''}${artKey || ''}_${classId || ''}_${pose}_${tintMode}_${facing}_${hueShift}_${effPalette?.primary || ''}`;
     if (this.cache[key]) return this.cache[key];
 
     const c = document.createElement('canvas');
@@ -986,21 +1020,24 @@ img.src = src;
     c.height = 112;
     const ctx = c.getContext('2d');
 
-    if (sprPack && sprPack.frames[frameIdx] && pose !== 'corpse') {
+    if (sprPack && sprPack.frames && sprPack.frames[frameIdx] && pose !== 'corpse') {
       const srcCanvas = sprPack.frames[frameIdx];
-      ctx.fillStyle = 'rgba(0,0,0,0.52)';
-      ctx.beginPath(); ctx.ellipse(56, 104, 28, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.save();
-      const bob = sprPack.frameCount >= 3 ? 0 : (pose === 'walk1' ? -4 : (pose === 'bob' ? -3 : (pose === 'attack' ? 3 : 0)));
-      const lunge = pose === 'attack' ? 8 * facing : (pose === 'windup' ? -6 * facing : 0);
-      ctx.translate(56 + lunge, 56 + bob);
-      if (facing < 0) ctx.scale(-1, 1);
-      ctx.drawImage(srcCanvas, -52, -52, 104, 104);
-      ctx.restore();
-      this.cache[key] = c;
-      return c;
+      if (srcCanvas.width > 0 && srcCanvas.height > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.52)';
+        ctx.beginPath(); ctx.ellipse(56, 104, 28, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        const bob = sprPack.frameCount >= 3 ? 0 : (pose === 'walk1' ? -4 : (pose === 'bob' ? -3 : (pose === 'attack' ? 3 : 0)));
+        const lunge = pose === 'attack' ? 8 * facing : (pose === 'windup' ? -6 * facing : 0);
+        ctx.translate(56 + lunge, 56 + bob);
+        if (facing < 0) ctx.scale(-1, 1);
+        ctx.drawImage(srcCanvas, -52, -52, 104, 104);
+        ctx.restore();
+        this.cache[key] = c;
+        return c;
+      }
     }
 
+    // Procedural Chibi Fallback (Never invisible!)
     const pCanvas = document.createElement('canvas');
     pCanvas.width = 72;
     pCanvas.height = 72;
@@ -1214,8 +1251,8 @@ img.src = src;
     const effPalette = isGenericValk ? GENERIC_VALKYRIE_PALETTE : palette;
     const customUrl = (!isGenericValk && artKey) ? this.getSavedDataUrl('port', artKey) : null;
     const customImg = customUrl ? this.getCustomDataImage(`port_${artKey}_${customUrl.length}`, customUrl, false) : null;
-    const extImg = customImg || ((!isGenericValk && artKey) ? this.externalPortraits[artKey] : null);
-    const key = `portrait_hd_${extImg ? 'ext_' : ''}${artKey}_${hueShift}_${effPalette?.primary}_${effPalette?.secondary}`;
+    const extImg = customImg || ((!isGenericValk && artKey) ? (this.externalPortraits[artKey] || this.externalPortraits[classId]) : null);
+    const key = `portrait_hd_${extImg ? 'ext_' : ''}${artKey}_${classId}_${hueShift}_${effPalette?.primary}_${effPalette?.secondary}`;
     if (this.portraitCache[key]) return this.portraitCache[key];
 
     const c = document.createElement('canvas');
@@ -1347,7 +1384,7 @@ img.src = src;
 /* ============================================================================
  * 2. SAVE STATE, SHORTEST-PATH NAVIGATION & SCREEN CONTROLLERS
  * ============================================================================ */
-const SAVE_KEY = 'aetherbound_complete_0800Z_v5';
+const SAVE_KEY = 'aetherbound_complete_1430Z_v6';
 
 function createDefaultState() {
   const now = Date.now();
@@ -1384,7 +1421,7 @@ function createDefaultState() {
       flowLv: 1,
       alchLv: 1,
       dragonSlotUnitId: null,
-      policyMode: 'balanced' // 'order' | 'balanced' | 'turmoil'
+      policyMode: 'balanced'
     },
     friends: [
       { id: 'fr_sera', name: 'Lady Seraphina', visualId: 'DragonSeraph', classId: 'DragonSeraph', level: 35, bondPts: 115, callsMade: 8, dailyGiftSent: false, callsToday: 0 },
@@ -1540,7 +1577,6 @@ const App = {
       const raw = localStorage.getItem(SAVE_KEY);
       const def = createDefaultState();
       this.state = raw ? { ...def, ...JSON.parse(raw) } : def;
-      if (this.state.roster?.[0]?.name === 'Ursus') { this.state.roster[0].visualId = 'barbarian'; this.state.roster[0].classId = 'Barbarian'; }
     } catch (_) {
       this.state = createDefaultState();
     }
@@ -1814,7 +1850,6 @@ const App = {
       return;
     }
 
-    // Unified Bottom Dock (Identical across Home and all menus — Tower moved to right drawer!)
     const leftIds = (this.state.shortcuts?.left || ['quest', 'units', 'chamber']).slice(0, 3);
     const rightIds = (this.state.shortcuts?.right || ['bases_items', 'summon', 'forge']).slice(0, 3);
     const renderDockSlot = (id) => {
@@ -1991,7 +2026,7 @@ const App = {
         </div>
       </div>
 
-      <!-- Right-Edge Expanding Quick Drawer (Houses Tower, Hourglass, Phone Book, Abyss & Quest!) -->
+      <!-- Right-Edge Expanding Quick Drawer (Houses Tower, Hourglass, Phone Book, Abyss & Sanctum!) -->
       <div class="absolute top-16 right-3 z-20 flex flex-col items-end gap-1.5">
         <button onclick="App.toggleRightDrawer()" class="btn-tactical w-9 h-9 rounded-xl glass-panel border border-amber-400/60 shadow-xl flex items-center justify-center text-amber-300 hover:bg-slate-800/90" title="Expand Quick Shortcuts">
           <span class="text-sm transition-transform duration-150 ${drawerOpen ? 'rotate-180' : ''}">▼</span>
@@ -2019,7 +2054,7 @@ const App = {
   },
 
   /* ==========================================================================
-   * AETHER HOURGLASS & SOUL DOMINION TREE (EVITANIA-STYLE IDLE MULTIPLIER SYSTEM)
+   * AETHER HOURGLASS & SOUL DOMINION TREE
    * ========================================================================== */
   tickHourglassIdle() {
     const hg = this.state?.hourglass;
@@ -2061,7 +2096,6 @@ const App = {
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <!-- Stored Reservoir -->
         <div class="glass-panel rounded-2xl p-4 border border-cyan-500/40 flex flex-col justify-between space-y-3">
           <div class="space-y-2">
             <div class="text-xs font-bold uppercase text-cyan-300">Accumulated Hourglass Harvest</div>
@@ -2076,7 +2110,6 @@ const App = {
           </button>
         </div>
 
-        <!-- Resonance Tree & Dragon Conduit -->
         <div class="glass-panel rounded-2xl p-4 border border-purple-500/40 space-y-2.5 text-xs">
           <div class="font-bold uppercase text-purple-300">Hourglass Resonance Tree</div>
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
@@ -2106,7 +2139,6 @@ const App = {
           </div>
         </div>
 
-        <!-- Dominion Governance Policy & Echo Sands Prestige -->
         <div class="glass-panel rounded-2xl p-4 border border-rose-500/40 flex flex-col justify-between space-y-2.5 text-xs">
           <div class="space-y-1.5">
             <div class="font-bold uppercase text-rose-300">Dominion Governance Policy</div>
@@ -2183,7 +2215,7 @@ const App = {
   },
 
   /* ==========================================================================
-   * PHONE BOOK & DUAL-TRACK FRIEND BOND (BATTLES FOUGHT + DAILY GIFTS)
+   * PHONE BOOK & DUAL-TRACK FRIEND BOND
    * ========================================================================== */
   getFriendBondTurns(friend) {
     const pts = friend?.bondPts || 0;
@@ -2446,7 +2478,7 @@ const App = {
                   <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-xs font-mono-num font-bold">2-1 (C201)</span>
                   <h4 class="font-bold text-sm text-white">Skyward Sanctum Citadel Bridge</h4>
                 </div>
-                <p class="text-xs text-slate-300">Fortified stone bridge with Siege Ballista alcoves and Dragon-Clan sentinels.</p>
+                <p class="text-xs text-slate-300">Fortified 4-tile stone bridge with Siege Ballista alcoves and Dragon-Clan sentinels.</p>
               </div>
               <button onclick="App.launchStageWithOptionalSquadSelect('C201')" class="btn-tactical shrink-0 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs shadow">
                 Deploy 2-1 ▶
@@ -2770,15 +2802,22 @@ const App = {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             ${[
-              { type: 'bg',   key: 'lobby_bg', label: 'Home Lounge (lobby_bg.jpeg)' },
-              { type: 'bg',   key: 'C101_bg',  label: 'Story 1-1 Street (stage1_street_tile.jpg)' },
-              { type: 'bg',   key: 'tower_bg', label: 'Dreaming Spire Citadel (tower_bg.jpg)' },
-              { type: 'port', key: 'freya',    label: 'Freya Portrait (freya.jpg)' },
-              { type: 'spr',  key: 'freya',    label: 'Freya Idle Sprite (freya_idle.png)' },
-              { type: 'port', key: 'barbarian',label: 'Barbarian Portrait (barbarian.jpg)' },
-              { type: 'spr',  key: 'barbarian',label: 'Barbarian 3-Frame (barbarian_idle.png)' },
-              { type: 'port', key: 'vex',      label: 'Vex Portrait (vex.jpg)' },
-              { type: 'spr',  key: 'vex',      label: 'Vex Idle Sprite (vex_idle.png)' }
+              { type: 'bg',   key: 'lobby_bg',     label: 'Home Lounge (lobby_bg.jpeg)' },
+              { type: 'bg',   key: 'C101_bg',      label: 'Story 1-1 Street (stage1_street_tile.jpg)' },
+              { type: 'bg',   key: 'tower_bg',     label: 'Dreaming Spire (tower_bg.jpg)' },
+              { type: 'bg',   key: 'abyss_bg',     label: 'The Abyss (abyss_bg.jpg)' },
+              { type: 'bg',   key: 'nether_bg',    label: 'The Nether (nether_bg.jpg)' },
+              { type: 'port', key: 'freya',        label: 'Freya Portrait (freya.jpg)' },
+              { type: 'spr',  key: 'freya',        label: 'Freya Idle Sprite (freya_idle.png)' },
+              { type: 'port', key: 'barbarian',    label: 'Barbarian Portrait (barbarian_mc.jpg)' },
+              { type: 'spr',  key: 'barbarian',    label: 'Barbarian Sprite (barbarian_idle.jpeg)' },
+              { type: 'port', key: 'vex',          label: 'Vex Portrait (vex.jpeg)' },
+              { type: 'spr',  key: 'vex',          label: 'Vex Idle Sprite (vex_idle.png)' },
+              { type: 'spr',  key: 'Husband',      label: 'Marcus Idle Sprite (marcus_idle.png)' },
+              { type: 'spr',  key: 'Wife',         label: 'Elena Idle Sprite (elena_idle.png)' },
+              { type: 'spr',  key: 'Shinobi',      label: 'Kage Idle Sprite (kage_idle.png)' },
+              { type: 'spr',  key: 'DragonSeraph', label: 'Dragon Seraph (dragonseraph_idle.png)' },
+              { type: 'spr',  key: 'NetherDemon',  label: 'Nether Demon (netherdemon_idle.png)' }
             ].map(slot => {
               const hasCustom = Boolean(SpriteBakery.getSavedDataUrl(slot.type, slot.key));
               const loaded = hasCustom || (slot.type === 'bg'
@@ -2951,13 +2990,16 @@ const App = {
       if (lower.includes('lobby')) { targetType = 'bg'; targetKey = 'lobby_bg'; }
       else if (lower.includes('street') || lower.includes('c101') || lower.includes('stage1')) { targetType = 'bg'; targetKey = 'C101_bg'; }
       else if (lower.includes('tower') || lower.includes('spire')) { targetType = 'bg'; targetKey = 'tower_bg'; }
+      else if (lower.includes('abyss')) { targetType = 'bg'; targetKey = 'abyss_bg'; }
+      else if (lower.includes('nether')) { targetType = 'bg'; targetKey = 'nether_bg'; }
       else if (lower.includes('freya') || lower.includes('valkyrie')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'freya'; }
       else if (lower.includes('barbarian') || lower.includes('ursus') || lower.includes('bear')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'barbarian'; }
       else if (lower.includes('vex')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'vex'; }
       else if (lower.includes('marcus') || lower.includes('husband')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'Husband'; }
       else if (lower.includes('elena') || lower.includes('wife')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'Wife'; }
-      else if (lower.includes('scavenger') || lower.includes('thief')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'Scavenger'; }
       else if (lower.includes('kage') || lower.includes('shinobi')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'Shinobi'; }
+      else if (lower.includes('dragonseraph')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'DragonSeraph'; }
+      else if (lower.includes('netherdemon')) { targetType = isSprite ? 'spr' : 'port'; targetKey = 'NetherDemon'; }
 
       if (targetType && targetKey) {
         matchedCount++;
@@ -3203,7 +3245,6 @@ const App = {
             }).join('')}
           </div>
 
-          <!-- Smart Gear Profile + Resonance + Optimize -->
           <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -4570,7 +4611,6 @@ const App = {
     const sortedLoot = [...(lootDrops || [])].sort((a, b) => (RARITY_CONFIG[a.rarity]?.order || 0) - (RARITY_CONFIG[b.rarity]?.order || 0));
     const saccCutoff = RARITY_CONFIG[this.state.autoSacrificeUpTo]?.order ?? -1;
 
-    // Apply auto-sacrifice to low-tier loot & commit remaining items to inventory
     let saccSoulsTotal = 0;
     const displayCards = sortedLoot.map(itm => {
       const ord = RARITY_CONFIG[itm.rarity]?.order ?? 0;
@@ -4593,7 +4633,6 @@ const App = {
 
     const bodyHtml = `
     <div class="grid grid-cols-12 gap-3 items-stretch min-h-[260px]">
-      <!-- Left 1/3: Full-Height MVP Hero Cutout -->
       <div class="col-span-4 rounded-2xl bg-gradient-to-b from-amber-500/20 via-slate-900 to-slate-950 border border-amber-400/50 p-2.5 flex flex-col items-center justify-between text-center relative overflow-hidden">
         <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[9px] uppercase tracking-wider z-10">★ Match MVP ★</span>
         <img src="${mvpPortrait}" alt="${mvp?.name || 'Hero'}" class="w-full h-44 object-cover rounded-xl border border-amber-300/40 shadow-xl my-1" />
@@ -4603,7 +4642,6 @@ const App = {
         </div>
       </div>
 
-      <!-- Right 2/3: Vertically Ordered Rarity Loot & Auto-Sacrifice -->
       <div class="col-span-8 flex flex-col justify-between space-y-2 text-xs">
         <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
           ${summaryHtml}
@@ -4907,7 +4945,6 @@ const BattleEngine = {
     this.hitStopFrames = 0;
     this.screenShakeFrames = 0;
 
-    // Enforce Auto-Battle rules per mode (Nether = strict no-auto; Abyss = manual-first)
     if (stageId.startsWith('N')) {
       this.autoAllowed = false;
       this.autoMode = 0;
@@ -4936,7 +4973,6 @@ const BattleEngine = {
         walkMinRow: 4,
         subtitle: 'Payphone Booth at start, Water Main Source at Row 5 (pushes 2T down/round!), Sedans & Cargo Van.'
       };
-      // Indestructible Directional Water Main Source at (8,5) & (9,5), flowing down to border (rows 6..9)!
       this.props.push(
         { id: 'p_watermain_8', name: 'Water Main ▼', propKey: 'WaterMain', x: 8, y: 5, width: 1, height: 1, indestructible: true, color: '#0284c7' },
         { id: 'p_watermain_9', name: 'Water Main ▼', propKey: 'WaterMain', x: 9, y: 5, width: 1, height: 1, indestructible: true, color: '#0284c7' },
@@ -5027,7 +5063,7 @@ const BattleEngine = {
       this.props.push(
         { id: 'p_payphone_105', name: 'Payphone', propKey: 'Payphone', x: 0, y: 4, width: 1, height: 1, indestructible: true, isPayphone: true, color: '#f59e0b' },
         { id: 'p_apc_1', name: 'APC', propKey: 'APC', x: 5, y: 2, width: 3, height: 1, dmg: 85, color: '#475569' },
-        { id: 'p_truck_1', name: 'Truck', propKey: 'Truck', x: 6, y: 5, width: 2, height: 1, dmg: 70, color: '#b45309' }
+        { id: 'p_truck_1', name: 'Truck', propKey: 'CargoVan', x: 6, y: 5, width: 2, height: 1, dmg: 70, color: '#b45309' }
       );
       const deployedRoster = (App.state?.roster || []).filter(u => u.deployed);
       deployedRoster.slice(0, this.getMaxDeploySlots()).forEach((u, idx) => {
@@ -5039,7 +5075,6 @@ const BattleEngine = {
         { id: 'b_2', name: 'Commander Vane', classId: 'NetherDemon', x: 14, y: 4, hp: Math.round(270 * spiteMult), isBoss: true, tier: 'early_boss' }
       ].forEach(f => this.spawnUnitFromTemplate(f.id, f.name, 'ENEMY', f.classId, f.x, f.y, Boolean(f.isBoss), f.hp, -1, false, f.tier));
     } else if (stageId.startsWith('TW') || stageId === 'C201') {
-      // Fortified 28x16 Langrisser-style Tower Citadel Map (tower_bg.jpg)!
       const isTower = stageId.startsWith('TW');
       const targetItm = (App.state?.inventory || []).find(i => i.id === App.state?.itemWorld?.targetItemId) || App.state?.inventory?.[0];
       const fl = isTower ? (targetItm?.towerFloor || 1) : 15;
@@ -5067,14 +5102,12 @@ const BattleEngine = {
         for (let y = 10; y <= 12; y++) this.impassableWaterTiles.push({ x, y });
       }
 
-      // Safe Left Bastion Payphone + Upper/Lower Gallery Alcove Siege Ballistae
       this.props.push(
         { id: 'p_payphone_tw', name: 'Payphone', propKey: 'Payphone', x: 2, y: 7, width: 1, height: 1, indestructible: true, isPayphone: true, color: '#f59e0b' },
         { id: 'p_ballista_top', name: 'Ballista', propKey: 'Ballista', x: 14, y: 2, width: 1, height: 1, hp: 90, maxHp: 90, isBallista: true, dmg: 65, color: '#d97706' },
         { id: 'p_ballista_bot', name: 'Ballista', propKey: 'Ballista', x: 14, y: 13, width: 1, height: 1, hp: 90, maxHp: 90, isBallista: true, dmg: 65, color: '#d97706' }
       );
 
-      // Deploy up to 6 allies safely inside the Left Bastion Courtyard (Cols 3-5, Rows 5-10)
       const deployedRoster = (App.state?.roster || []).filter(u => u.deployed);
       deployedRoster.slice(0, this.getMaxDeploySlots()).forEach((u, idx) => {
         const sx = 3 + (idx % 2);
@@ -5082,11 +5115,9 @@ const BattleEngine = {
         this.spawnUnitFromTemplate(u.id, u.name, 'PLAYER', u.classId, sx, sy, false, null, 1, false);
       });
 
-      // Melee Gunners stationed in the Upper & Lower Alcoves (stranded if their Ballista is destroyed!)
       this.spawnUnitFromTemplate('tw_alc_1', 'Alcove Gunner N', 'ENEMY', 'Barbarian', 14, 1, false, Math.round((110 + fl * 8) * spiteMult), -1, false, 'fodder');
       this.spawnUnitFromTemplate('tw_alc_2', 'Alcove Gunner S', 'ENEMY', 'Barbarian', 14, 14, false, Math.round((110 + fl * 8) * spiteMult), -1, false, 'fodder');
 
-      // Right Elevated Sanctuary Guardians + Throne Dais Boss / Chest Mimic
       this.spawnUnitFromTemplate('tw_guard_1', 'Sanctuary Sentinel', 'ENEMY', 'Valkyrie', 22, 6, false, Math.round((140 + fl * 10) * spiteMult), -1, false, 'fodder');
       this.spawnUnitFromTemplate('tw_guard_2', 'Sanctuary Templar', 'ENEMY', 'Valkyrie', 22, 9, false, Math.round((140 + fl * 10) * spiteMult), -1, false, 'fodder');
 
@@ -5129,7 +5160,7 @@ const BattleEngine = {
       this.rows = 8;
       this.stageConfig = {
         title: `The Abyss (${stageId}) • Floor ${fl}/100`,
-        theme: isHard ? 'nether' : 'storm',
+        theme: isHard ? 'nether' : 'abyss',
         chapterNum: isHard ? 2 : 1,
         isBossStage: isBossFl,
         subtitle: `HP persists between floors! ${isBossFl ? '👑 10-Floor Boss Shrine!' : `Next Boss Shrine at Floor ${Math.ceil(fl / 10) * 10}`}`
@@ -5337,7 +5368,6 @@ const BattleEngine = {
     fr.callsMade = (fr.callsMade || 0) + 1;
     fr.bondPts = (fr.bondPts || 0) + 10;
 
-    // Schedule Turn 2 arrival next to the Payphone Booth!
     this.pendingFriendArrival = {
       friend: fr,
       x: booth.x + 1,
@@ -5650,7 +5680,6 @@ const BattleEngine = {
     const loop = () => {
       if (!this.active) return;
       this.tick++;
-      // Readable, deliberate unit movement interpolation (0.11 at 1x, 0.22 at 2x)
       const interpRate = (App.state?.battleSpeedMult || 1) === 2 ? 0.22 : 0.11;
       this.units.forEach(u => {
         if (typeof u.visX !== 'number' || Number.isNaN(u.visX)) u.visX = u.x;
@@ -6306,7 +6335,6 @@ const BattleEngine = {
           App.state.money += bonusHl;
           this.spawnFloatingText(foe.x, foe.y - 0.4, `💰 PILFERED +${bonusHl} HL (${chance}%)!`, '#34d399', 'disgaea_pop');
         }
-        // Stealing from the Floor 100 Chest Mimic defeats it immediately!
         if (foe.isMimicBoss) {
           foe.hp = 0;
           this.spawnTitleDefeatBurst(foe.x, foe.y);
@@ -6365,7 +6393,6 @@ const BattleEngine = {
     tiles.forEach(t => {
       this.spawnEffectBurst(t.x, t.y, sk.element, sk.aoeShape === 'cross' ? 'blast' : 'slash', reskin.color);
       if (reskin.style === 'feathers') this.spawnTitleDefeatBurst(t.x, t.y);
-      // Check if an enemy Siege Ballista prop is on this tile and destroy it!
       const balIdx = this.props.findIndex(p => p.isBallista && p.x === t.x && p.y === t.y);
       if (balIdx !== -1) {
         this.props.splice(balIdx, 1);
@@ -6403,7 +6430,6 @@ const BattleEngine = {
 
     const effSkillMultPct = App.getUnitSkillMult(actor.id, sk) || sk.mult;
     targets.forEach(t => {
-      // Attacking an unawakened Floor 100 Chest Mimic without stealing awakens its tentacles & teeth at Sovereign power!
       if (t.isMimicBoss && !t.mimicAwakened) {
         this.awakenChestMimic(t);
       }
@@ -6514,7 +6540,6 @@ const BattleEngine = {
   },
 
   applyEndOfRoundWaterCurrents() {
-    // Resolve from downstream (bottom) to upstream (top) so units don't collide prematurely
     const onFlow = this.units
       .filter(u => u.hp > 0 && !u.isCargoVan)
       .map(u => ({ u, gp: this.geoPanels.find(p => p.x === u.x && p.y === u.y && p.flowForce > 0) }))
@@ -6631,7 +6656,6 @@ const BattleEngine = {
         return;
       }
 
-      // Check if this enemy is manning an intact Siege Ballista in a Tower Alcove!
       const bal = this.findAdjacentBallista(en.x, en.y);
       if (bal) {
         const ally = this.units.find(u => u.faction === 'PLAYER' && u.hp > 0);
@@ -6667,7 +6691,6 @@ const BattleEngine = {
     });
 
     const wrapEnemyTurn = () => {
-      // End-of-Round Water Main Current Drift!
       this.applyEndOfRoundWaterCurrents();
 
       if (this.checkWinLoss()) return;
@@ -6675,7 +6698,6 @@ const BattleEngine = {
       this.phase = 'PLAYER';
       this.hasCommittedMoveThisTurn = false;
 
-      // Turn 2 Payphone Friend Arrival!
       if (this.turnNumber === 2 && this.pendingFriendArrival) {
         const { friend, x, y, stayTurns } = this.pendingFriendArrival;
         this.pendingFriendArrival = null;
@@ -6689,7 +6711,6 @@ const BattleEngine = {
         this.spawnFloatingText(x, y - 0.5, `☎️ ${friend.name.toUpperCase()} ARRIVED (${stayTurns}T)!`, '#38bdf8', 'disgaea_pop');
       }
 
-      // Turn 4 Left-Doorway Flank Reinforcements on Fortified Tower Citadel!
       if (this.turnNumber === 4 && this.stageConfig?.theme === 'tower' && !this.leftDoorwayFlankersSpawned) {
         this.leftDoorwayFlankersSpawned = true;
         this.spawnUnitFromTemplate('tw_flank_1', 'Gate Ambusher', 'ENEMY', 'Shinobi', 2, 4, false, 145, 1, false, 'fodder');
@@ -6697,7 +6718,6 @@ const BattleEngine = {
         this.spawnFloatingText(3, 7, '⚠ ENEMY FLANKERS BREACHED LEFT DOORWAYS!', '#f43f5e', 'nether_glitch');
       }
 
-      // Decrement Friend Guest stay duration & refresh player AP
       this.units.filter(u => u.faction === 'PLAYER' && !u.isGuestZombie && u.hp > 0).forEach(u => {
         if (u.guestTurnsRemaining > 0) {
           u.guestTurnsRemaining -= 1;
@@ -6755,7 +6775,7 @@ const BattleEngine = {
         const clearedFloor = targetItm?.towerFloor || 1;
         if (targetItm) {
           targetItm.towerFloor = clearedFloor + 1;
-          targetItm.capturedByMimic = false; // Rescued if it was captured!
+          targetItm.capturedByMimic = false;
         }
         const nextFloor = targetItm?.towerFloor || 2;
         const nextCode = `TW${String(nextFloor).padStart(3, '0')}`;
@@ -6891,7 +6911,6 @@ const BattleEngine = {
       if (!App.state.clearedStages.includes(completedStageId)) App.state.clearedStages.push(completedStageId);
       App.saveState();
 
-      // Act 1 Finale (1-5 / C105) triggers the Crossroads of the Soul after victory!
       if (completedStageId === 'C105') {
         App.showSplitScreenVictoryModal({
           title: 'Stage 1-5 (C105) Cleared!',
@@ -6916,7 +6935,6 @@ const BattleEngine = {
 
     if (alliesLeft === 0) {
       this.stop();
-      // Check if defeated by a Floor 100 Chest Mimic Sovereign -> Swallows the target weapon!
       const mimicBoss = this.units.find(u => u.isMimicBoss && u.hp > 0);
       if (mimicBoss && mimicBoss.targetItemIdForCapture) {
         const capItm = (App.state.inventory || []).find(i => i.id === mimicBoss.targetItemIdForCapture);
@@ -7133,18 +7151,22 @@ const BattleEngine = {
 
     const stageBgImg = this.stageId === 'C101'
       ? SpriteBakery.externalBackgrounds.C101_bg
-      : (this.stageConfig.theme === 'tower' ? SpriteBakery.externalBackgrounds.tower_bg : null);
+      : (this.stageConfig.theme === 'tower'
+        ? SpriteBakery.externalBackgrounds.tower_bg
+        : (this.stageConfig.theme === 'abyss'
+          ? SpriteBakery.externalBackgrounds.abyss_bg
+          : (this.stageConfig.theme === 'nether' ? SpriteBakery.externalBackgrounds.nether_bg : null)));
     const hasCustomBg = Boolean(stageBgImg && stageBgImg.width > 0);
     if (hasCustomBg) {
       const mapW = this.cols * ts;
       const mapH = this.rows * ts;
-      if (this.stageConfig.theme === 'tower') {
-        ctx.drawImage(stageBgImg, 0, 0, mapW, mapH);
-      } else {
+      if (this.stageId === 'C101') {
         const tileW = Math.round(mapH * (stageBgImg.width / stageBgImg.height));
         for (let bx = 0; bx < mapW; bx += Math.max(1, tileW)) {
           ctx.drawImage(stageBgImg, bx, 0, tileW, mapH);
         }
+      } else {
+        ctx.drawImage(stageBgImg, 0, 0, mapW, mapH);
       }
     }
 
@@ -7177,7 +7199,6 @@ const BattleEngine = {
         if (gp?.isWater) {
           ctx.fillStyle = Math.sin(this.tick * 0.08 + x + y) > 0 ? 'rgba(2, 132, 199, 0.52)' : 'rgba(3, 105, 161, 0.45)';
           ctx.fillRect(px, py, ts, ts);
-          // Directional flow chevron down the current
           ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
           ctx.font = 'bold 11px JetBrains Mono, monospace';
           ctx.textAlign = 'center';
@@ -7315,15 +7336,18 @@ const BattleEngine = {
         ctx.stroke();
       }
 
-      if (u.isMimicBoss && !u.mimicAwakened) {
-        // Ornate Treasure Chest disguise until attacked without stealing!
+      if (u.isMimicBoss) {
+        const mimicImg = u.mimicAwakened ? SpriteBakery.externalProps.MimicBoss : SpriteBakery.externalProps.Chest;
         ctx.save();
         ctx.globalAlpha = u.hp <= 0 ? (u.koAlpha ?? 0) : 1;
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath(); ctx.roundRect(px + 8, py + 12, ts - 16, ts - 18, 6); ctx.fill();
-        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#fbbf24';
-        ctx.fillRect(px + ts / 2 - 4, py + ts / 2 - 2, 8, 8);
+        if (mimicImg) {
+          const mSize = Math.round(ts * (u.mimicAwakened ? 1.55 : 1.25));
+          ctx.drawImage(mimicImg, px + (ts - mSize) / 2, py + ts - mSize - 2, mSize, mSize);
+        } else {
+          ctx.fillStyle = u.mimicAwakened ? '#7f1d1d' : '#78350f';
+          ctx.beginPath(); ctx.roundRect(px + 8, py + 12, ts - 16, ts - 18, 6); ctx.fill();
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
         ctx.restore();
       } else if (u.isCargoVan) {
         const vanImg = SpriteBakery.externalProps.CargoVan;

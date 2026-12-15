@@ -888,9 +888,11 @@ const SpriteBakery = {
   },
 
   async loadRepoAssets(customBaseUrl = null) {
+    const baseHref = window.location.href.split('#')[0].split('?')[0];
+    const dirBase = baseHref.endsWith('/') ? baseHref : baseHref.replace(/\/[^/]*$/, '/');
     const roots = customBaseUrl
       ? [customBaseUrl.replace(/\/+$/, '')]
-      : ['./assets', 'assets', '/Aetherbound/assets'];
+      : [`${dirBase}assets`, './assets', '/Aetherbound/assets'];
 
     // Portraits (exact extensions in assets/portraits/)
     for (const [classId, slugs] of Object.entries(PORTRAIT_ASSET_KEYS)) {
@@ -909,17 +911,26 @@ const SpriteBakery = {
     }
 
     // Battle Sprites (exact extensions in assets/sprites/)
+    const loadedSpriteKeys = new Set();
     for (const [classId, slugs] of Object.entries(BATTLE_SPRITE_ASSET_KEYS)) {
       if (!customBaseUrl && this.externalBattleSprites[classId]) continue;
+      const primarySlug = slugs[0];
+      if (loadedSpriteKeys.has(primarySlug)) continue;
+      loadedSpriteKeys.add(primarySlug);
+
       const urls = [];
       for (const r of roots) {
         for (const s of slugs) {
-          for (const ext of ['png', 'jpeg', 'jpg', 'webp']) urls.push(`${r}/sprites/${s}.${ext}`);
+          for (const ext of ['jpeg', 'png', 'jpg', 'webp']) urls.push(`${r}/sprites/${s}.${ext}`);
         }
       }
       this.tryLoadFirstImage(urls, (img) => {
-        this.externalBattleSprites[classId] = this.processSpriteSheetOrSingle(img, 112, false);
+        const sliced = this.processSpriteSheetOrSingle(img, 112, false);
+        for (const [k, kSlugs] of Object.entries(BATTLE_SPRITE_ASSET_KEYS)) {
+          if (kSlugs[0] === primarySlug) this.externalBattleSprites[k] = sliced;
+        }
         this.cache = {};
+        if (typeof App !== 'undefined' && App.currentView !== 'battle') App.renderView();
       });
     }
 
@@ -958,6 +969,7 @@ const SpriteBakery = {
       }
       this.tryLoadFirstImage(urls, (img) => {
         this.externalBackgrounds[bgKey] = img;
+        if (typeof App !== 'undefined' && App.currentView !== 'battle') App.renderView();
       });
     }
   },
@@ -1962,7 +1974,7 @@ const App = {
       container.className = `flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-5 py-3 ${padBottom} overflow-y-auto flex flex-col`;
       container.innerHTML = this.renderCommanderProfileView();
     } else if (cur === 'battle') {
-      container.className = 'flex-1 min-h-0 w-full max-w-7xl mx-auto px-2 sm:px-3 py-1.5 overflow-hidden flex flex-col';
+      container.className = 'flex-1 min-h-0 w-full px-1.5 sm:px-2.5 py-1 overflow-hidden flex flex-col';
       container.innerHTML = BattleEngine.renderBattleLayout();
       BattleEngine.initCanvas();
     }
@@ -4891,18 +4903,78 @@ const BattleEngine = {
     });
   },
 
-  findAdjacentPropIndex(gx, gy, throwableOnly = true) {
-    return this.props.findIndex(p => {
-      if (throwableOnly && p.indestructible) return false;
-      const pw = p.width || 1;
-      const ph = p.height || 1;
-      for (let ox = 0; ox < pw; ox++) {
-        for (let oy = 0; oy < ph; oy++) {
-          if (Math.abs((p.x + ox) - gx) + Math.abs((p.y + oy) - gy) === 1) return true;
+  isTileArchitectureWall(gx, gy) {
+    if (this.stageConfig?.theme !== 'tower') return false;
+    // Outer castle battlements & solid stone bridge railings (Rows 5 & 10 across Cols 8..19)
+    if (gx <= 1 || gx >= this.cols - 2 || gy <= 0 || gy >= this.rows - 1) return true;
+    if ((gy === 5 || gy === 10) && gx >= 8 && gx <= 19) return true;
+    return false;
+  },
+
+  isTileWalkableForUnit(gx, gy, moverId = null) {
+    const minRow = this.stageConfig?.walkMinRow || 0;
+    if (gx < 0 || gx >= this.cols || gy < minRow || gy >= this.rows) return false;
+    if (this.isTileArchitectureWall(gx, gy)) return false;
+    if (this.isTileImpassableWater(gx, gy)) return false;
+    if (this.isTileBlockedByProp(gx, gy)) return false;
+    const occ = this.units.some(o => {
+      if (o.hp <= 0 || o.id === moverId) return false;
+      const uw = o.width || 1;
+      return gx >= o.x && gx < o.x + uw && o.y === gy;
+    });
+    return !occ;
+  },
+
+  findNextStepPath(unit, targetX, targetY, desiredRange = 1, avoidHazards = false) {
+    const startKey = `${unit.x},${unit.y}`;
+    const distMap = new Map([[startKey, 0]]);
+    const parentMap = new Map();
+    const queue = [{ x: unit.x, y: unit.y, cost: 0 }];
+    let bestGoal = null;
+    let bestGoalScore = Infinity;
+
+    while (queue.length > 0) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const cur = queue.shift();
+      const dToTarget = Math.abs(cur.x - targetX) + Math.abs(cur.y - targetY);
+      if (dToTarget <= desiredRange && !(cur.x === unit.x && cur.y === unit.y)) {
+        bestGoal = cur;
+        break;
+      }
+      if (dToTarget < bestGoalScore && !(cur.x === unit.x && cur.y === unit.y)) {
+        bestGoalScore = dToTarget;
+        bestGoal = cur;
+      }
+      if (cur.cost > 48) continue;
+
+      const dirs = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
+      for (const d of dirs) {
+        const nx = cur.x + d.dx;
+        const ny = cur.y + d.dy;
+        if (!this.isTileWalkableForUnit(nx, ny, unit.id)) continue;
+        let stepCost = 1;
+        if (avoidHazards) {
+          const gp = this.geoPanels.find(p => p.x === nx && p.y === ny);
+          if (gp && (gp.flowForce > 0 || gp.statMod === 'reflectRanged')) stepCost += 6;
+        }
+        const nextCost = cur.cost + stepCost;
+        const nKey = `${nx},${ny}`;
+        if (!distMap.has(nKey) || nextCost < distMap.get(nKey)) {
+          distMap.set(nKey, nextCost);
+          parentMap.set(nKey, { x: cur.x, y: cur.y });
+          queue.push({ x: nx, y: ny, cost: nextCost });
         }
       }
-      return false;
-    });
+    }
+
+    if (!bestGoal) return null;
+    let trace = bestGoal;
+    let prev = parentMap.get(`${trace.x},${trace.y}`);
+    while (prev && !(prev.x === unit.x && prev.y === unit.y)) {
+      trace = prev;
+      prev = parentMap.get(`${trace.x},${trace.y}`);
+    }
+    return { x: trace.x, y: trace.y };
   },
 
   findAdjacentPayphone(gx, gy) {
@@ -5098,8 +5170,8 @@ const BattleEngine = {
 
       // Impassable Astral Water Canals flanking the 4-tile-wide central bridge (Rows 6..9)
       for (let x = 8; x <= 19; x++) {
-        for (let y = 3; y <= 5; y++) this.impassableWaterTiles.push({ x, y });
-        for (let y = 10; y <= 12; y++) this.impassableWaterTiles.push({ x, y });
+        for (let y = 3; y <= 4; y++) this.impassableWaterTiles.push({ x, y });
+        for (let y = 11; y <= 12; y++) this.impassableWaterTiles.push({ x, y });
       }
 
       this.props.push(
@@ -5455,7 +5527,6 @@ const BattleEngine = {
   runAutoBattleTurn() {
     if (!this.active || !this.autoAllowed || this.autoMode === 0 || this.phase !== 'PLAYER' || this.isAnimatingSequence) return;
     const allies = this.units.filter(u => u.faction === 'PLAYER' && !u.isAiAlly && !u.isGuestZombie && u.hp > 0 && !u.turnCompleted);
-    const minRow = this.stageConfig?.walkMinRow || 0;
     allies.forEach(u => {
       const foes = this.units.filter(e => e.faction === 'ENEMY' && e.hp > 0);
       if (foes.length === 0) return;
@@ -5463,15 +5534,15 @@ const BattleEngine = {
       const target = foes[0];
       const sk = (u.skills || []).find(s => !s.isReanimate && !s.isSteal && s.apCost <= u.ap) || u.basicSkill;
       const rng = sk?.range || 1;
+      // Direct, fearless shortest-path BFS around walls & Hydrants (does NOT avoid hazards)
       for (let step = 0; step < u.move; step++) {
         if (Math.abs(target.x - u.x) + Math.abs(target.y - u.y) <= rng) break;
-        const dx = Math.sign(target.x - u.x);
-        const dy = Math.sign(target.y - u.y);
-        const nx = u.x + (Math.abs(target.x - u.x) >= Math.abs(target.y - u.y) ? dx : 0);
-        const ny = Math.max(minRow, u.y + (Math.abs(target.x - u.x) < Math.abs(target.y - u.y) ? dy : 0));
-        if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.isTileBlockedByProp(nx, ny) && !this.isTileImpassableWater(nx, ny)) {
-          u.x = nx; u.y = ny; u.hasMoved = true;
-        }
+        const nextStep = this.findNextStepPath(u, target.x, target.y, rng, false);
+        if (!nextStep) break;
+        if (nextStep.x !== u.x) u.facing = nextStep.x >= u.x ? 1 : -1;
+        u.x = nextStep.x;
+        u.y = nextStep.y;
+        u.hasMoved = true;
       }
       if (Math.abs(target.x - u.x) + Math.abs(target.y - u.y) <= rng && u.ap >= (sk?.apCost || 1)) {
         this.queueAttack(u, sk, target.x, target.y);
@@ -5555,7 +5626,7 @@ const BattleEngine = {
         </div>
 
         <div id="unitCommandDeck" class="${useOverlay
-          ? 'hidden opacity-0 pointer-events-none transition-opacity duration-200 absolute top-2 right-2 bottom-2 w-64 sm:w-72 z-20 bg-slate-950/82 backdrop-blur-md rounded-2xl p-2.5 border border-amber-400/50 shadow-2xl flex flex-col justify-between overflow-y-auto'
+          ? 'hidden opacity-0 pointer-events-none transition-all duration-200 absolute top-2 right-2 bottom-2 w-60 sm:w-68 z-20 bg-slate-950/82 backdrop-blur-md rounded-2xl p-2.5 border border-amber-400/50 shadow-2xl flex flex-col justify-between overflow-y-auto'
           : 'shrink-0 landscape:w-64 lg:landscape:w-72 glass-panel rounded-xl p-2 sm:p-2.5 border border-slate-700/80 flex flex-col justify-between overflow-y-auto max-h-[38dvh] landscape:max-h-full'}"></div>
       </div>
     </div>`;
@@ -5657,6 +5728,10 @@ const BattleEngine = {
         this.clampCamera(canvas);
         this.dragStartX = e.clientX;
         this.dragStartY = e.clientY;
+        const deckEl = document.getElementById('unitCommandDeck');
+        if (deckEl && App.state?.battleOverlayHud !== false && this.selectedUnitId) {
+          deckEl.classList.add('opacity-20', 'pointer-events-none');
+        }
       }
     };
 
@@ -5667,6 +5742,10 @@ const BattleEngine = {
       }
       if (!this.isDragging) return;
       this.isDragging = false;
+      const deckEl = document.getElementById('unitCommandDeck');
+      if (deckEl && App.state?.battleOverlayHud !== false && this.selectedUnitId) {
+        deckEl.classList.remove('opacity-20', 'pointer-events-none');
+      }
       try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
       if (this.dragMovedDist < 10) {
         const rect = canvas.getBoundingClientRect();
@@ -5927,18 +6006,22 @@ const BattleEngine = {
 
   computeReachableTiles(unit) {
     const out = [];
-    const minRow = this.stageConfig?.walkMinRow || 0;
-    for (let x = 0; x < this.cols; x++) {
-      for (let y = minRow; y < this.rows; y++) {
-        const d = Math.abs(x - unit.x) + Math.abs(y - unit.y);
-        if (d > 0 && d <= unit.move) {
-          const occ = this.units.some(o => {
-            if (o.hp <= 0) return false;
-            const uw = o.width || 1;
-            return x >= o.x && x < o.x + uw && o.y === y;
-          }) || this.isTileBlockedByProp(x, y) || this.isTileImpassableWater(x, y);
-          if (!occ) out.push({ x, y });
-        }
+    const visited = new Set([`${unit.x},${unit.y}`]);
+    const queue = [{ x: unit.x, y: unit.y, steps: 0 }];
+    const dirs = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (cur.steps >= unit.move) continue;
+      for (const d of dirs) {
+        const nx = cur.x + d.dx;
+        const ny = cur.y + d.dy;
+        const k = `${nx},${ny}`;
+        if (visited.has(k)) continue;
+        if (!this.isTileWalkableForUnit(nx, ny, unit.id)) continue;
+        visited.add(k);
+        out.push({ x: nx, y: ny });
+        queue.push({ x: nx, y: ny, steps: cur.steps + 1 });
       }
     }
     this.reachableTiles = out;
@@ -6572,20 +6655,23 @@ const BattleEngine = {
     const finishPlayer = () => {
       const aiAllySteps = [];
       this.units.filter(u => u.faction === 'PLAYER' && u.isAiAlly && u.hp > 0).forEach(ai => {
-        const foe = this.units.find(e => e.faction === 'ENEMY' && e.hp > 0);
-        if (!foe) return;
-        const dx = foe.x === ai.x ? 0 : (foe.x > ai.x ? 1 : -1);
-        const dy = foe.y === ai.y ? 0 : (foe.y > ai.y ? 1 : -1);
+        const foes = this.units.filter(e => e.faction === 'ENEMY' && e.hp > 0);
+        if (foes.length === 0) return;
+        foes.sort((a, b) => (Math.abs(a.x - ai.x) + Math.abs(a.y - ai.y)) - (Math.abs(b.x - ai.x) + Math.abs(b.y - ai.y)));
+        const foe = foes[0];
+        const sk = (ai.skills || []).find(s => !s.isReanimate && s.apCost <= ai.ap) || ai.basicSkill;
+        const rng = sk?.range || ai.range || 1;
+        // Tactical Partner AI (Marcus & Elena): smart BFS avoiding rushing water currents & hazards
         for (let s = 0; s < ai.move; s++) {
-          if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= ai.range) break;
-          const nx = ai.x + (Math.abs(foe.x - ai.x) >= Math.abs(foe.y - ai.y) ? dx : 0);
-          const ny = Math.max(minRow, ai.y + (Math.abs(foe.x - ai.x) < Math.abs(foe.y - ai.y) ? dy : 0));
-          if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.isTileBlockedByProp(nx, ny) && !this.isTileImpassableWater(nx, ny)) {
-            ai.x = nx; ai.y = ny;
-          }
+          if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= rng) break;
+          const nextStep = this.findNextStepPath(ai, foe.x, foe.y, rng, true);
+          if (!nextStep) break;
+          if (nextStep.x !== ai.x) ai.facing = nextStep.x >= ai.x ? 1 : -1;
+          ai.x = nextStep.x;
+          ai.y = nextStep.y;
         }
-        if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= ai.range) {
-          aiAllySteps.push({ type: 'attack', actorId: ai.id, skill: ai.basicSkill, targetX: foe.x, targetY: foe.y });
+        if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= rng) {
+          aiAllySteps.push({ type: 'attack', actorId: ai.id, skill: sk, targetX: foe.x, targetY: foe.y });
         }
       });
 
@@ -6651,7 +6737,10 @@ const BattleEngine = {
         if (nextX > en.x) {
           en.x = nextX;
           this.focusCameraOnTile(en.x, en.y);
-          this.spawnFloatingText(en.x + 1, en.y - 0.4, '🚚 CONVOY ADVANCING!', '#f59e0b', 'disgaea_pop');
+          this.spawnFloatingText(en.x + 1, en.y - 0.4, `🚚 CONVOY ADVANCING! (${this.cols - (en.width || 3) - en.x}T LEFT)`, '#f59e0b', 'disgaea_pop');
+        }
+        if (en.x >= this.cols - (en.width || 3)) {
+          this.cargoVanEscaped = true;
         }
         return;
       }
@@ -6667,17 +6756,17 @@ const BattleEngine = {
         return;
       }
 
-      const ally = this.units.find(u => u.faction === 'PLAYER' && u.hp > 0);
-      if (!ally) return;
-      const dx = ally.x === en.x ? 0 : (ally.x > en.x ? 1 : -1);
-      const dy = ally.y === en.y ? 0 : (ally.y > en.y ? 1 : -1);
+      const allies = this.units.filter(u => u.faction === 'PLAYER' && u.hp > 0);
+      if (allies.length === 0) return;
+      allies.sort((a, b) => (Math.abs(a.x - en.x) + Math.abs(a.y - en.y)) - (Math.abs(b.x - en.x) + Math.abs(b.y - en.y)));
+      const ally = allies[0];
       for (let s = 0; s < en.move; s++) {
         if (Math.abs(ally.x - en.x) + Math.abs(ally.y - en.y) <= en.range) break;
-        const nx = en.x + (Math.abs(ally.x - en.x) >= Math.abs(ally.y - en.y) ? dx : 0);
-        const ny = Math.max(minRow, en.y + (Math.abs(ally.x - en.x) < Math.abs(ally.y - en.y) ? dy : 0));
-        if (!this.units.some(o => o.hp > 0 && o.x === nx && o.y === ny) && !this.isTileBlockedByProp(nx, ny) && !this.isTileImpassableWater(nx, ny)) {
-          en.x = nx; en.y = ny;
-        }
+        const nextStep = this.findNextStepPath(en, ally.x, ally.y, en.range, false);
+        if (!nextStep) break;
+        if (nextStep.x !== en.x) en.facing = nextStep.x >= en.x ? 1 : -1;
+        en.x = nextStep.x;
+        en.y = nextStep.y;
       }
       if (Math.abs(ally.x - en.x) + Math.abs(ally.y - en.y) <= en.range) {
         enemySteps.push({
@@ -6758,6 +6847,18 @@ const BattleEngine = {
   },
 
   checkWinLoss() {
+    if (this.cargoVanEscaped) {
+      this.stop();
+      this.cargoVanEscaped = false;
+      App.navigate('quest');
+      App.showModal(
+        '🚚 Convoy Escaped — Mission Failed!',
+        '<p class="text-xs text-amber-200">The Cargo Van reached the far-right highway exit and slipped away! Intercept the convoy faster before it reaches the end of the avenue.</p>',
+        [{ label: 'Retry Stage 1-1', primary: true, onClick: () => { App.closeModal(); BattleEngine.startStage('C101'); } }]
+      );
+      return true;
+    }
+
     const foesLeft = this.units.filter(u => u.faction === 'ENEMY' && u.hp > 0).length;
     const alliesLeft = this.units.filter(u => u.faction === 'PLAYER' && !u.isGuestZombie && !u.isAiAlly && u.hp > 0).length;
     const completedStageId = this.stageId;
@@ -7018,6 +7119,12 @@ const BattleEngine = {
     }
 
     if (useOverlay) {
+      // Dock Command HUD on the opposite side of the selected unit so right-edge tiles are never blocked!
+      const canvas = document.getElementById('battleCanvas');
+      const unitScreenX = this.camX + (sel.x + 0.5) * this.tileSize;
+      const onRightHalf = canvas ? unitScreenX > canvas.width * 0.52 : sel.x > this.cols * 0.5;
+      deck.classList.toggle('left-2', onRightHalf);
+      deck.classList.toggle('right-2', !onRightHalf);
       deck.classList.remove('hidden');
       requestAnimationFrame(() => {
         deck.classList.remove('opacity-0', 'pointer-events-none');
@@ -7218,8 +7325,15 @@ const BattleEngine = {
         }
 
         if (sel && !sel.hasMoved && this.actionMode === 'move' && this.reachableTiles.some(t => t.x === x && t.y === y)) {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.46)';
           ctx.fillRect(px + 2, py + 2, ts - 4, ts - 4);
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.92)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 2.5, py + 2.5, ts - 5, ts - 5);
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+          ctx.beginPath();
+          ctx.arc(px + ts * 0.5, py + ts * 0.5, Math.max(2.5, ts * 0.07), 0, Math.PI * 2);
+          ctx.fill();
         }
 
         if (isAiming) {

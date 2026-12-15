@@ -842,10 +842,9 @@ const SpriteBakery = {
       try {
         await new Promise((resolve, reject) => {
           const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => { ok = true; onLoaded(img); resolve(); };
-          img.onerror = reject;
-          img.src = src;
+img.onload = () => { ok = true; onLoaded(img); resolve(); };
+img.onerror = reject;
+img.src = src;
         });
       } catch (_) {}
       if (ok) return true;
@@ -1541,6 +1540,7 @@ const App = {
       const raw = localStorage.getItem(SAVE_KEY);
       const def = createDefaultState();
       this.state = raw ? { ...def, ...JSON.parse(raw) } : def;
+      if (this.state.roster?.[0]?.name === 'Ursus') { this.state.roster[0].visualId = 'barbarian'; this.state.roster[0].classId = 'Barbarian'; }
     } catch (_) {
       this.state = createDefaultState();
     }

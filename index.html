@@ -305,7 +305,7 @@ const WEAPON_ARCHETYPES = {
   Chestplate: { id: 'Chestplate', category: 'armor',     subType: 'Chestplates', label: 'Aegis Chestplate',  icon: '🦺', throwMult: 1.0, range: 1, baseStats: { hp: 95, atk: 0,  def: 24, spd: 2,  crit: 0, throw: 0 } },
   Gloves:     { id: 'Gloves',     category: 'armor',     subType: 'Gloves',      label: 'Vanguard Gloves',   icon: '🧤', throwMult: 1.2, range: 1, baseStats: { hp: 40, atk: 10, def: 10, spd: 8,  crit: 0, throw: 1 } },
   Boots:      { id: 'Boots',      category: 'armor',     subType: 'Boots',       label: 'Greaves / Boots',   icon: '👢', throwMult: 1.0, range: 1, baseStats: { hp: 45, atk: 2,  def: 10, spd: 16, crit: 0, throw: 1 } },
-  Accessory:  { id: 'Accessory',  category: 'accessory', subType: 'Rings',       label: 'Signet Ring',       icon: 'ðŸ’', throwMult: 1.0, range: 1, baseStats: { hp: 40, atk: 12, def: 10, spd: 12, crit: 5, throw: 1 } },
+  Accessory:  { id: 'Accessory',  category: 'accessory', subType: 'Rings',       label: 'Signet Ring',       icon: '💍', throwMult: 1.0, range: 1, baseStats: { hp: 40, atk: 12, def: 10, spd: 12, crit: 5, throw: 1 } },
   Earring:    { id: 'Earring',    category: 'accessory', subType: 'Earrings',    label: 'Aether Earring',    icon: '✨', throwMult: 1.0, range: 1, baseStats: { hp: 35, atk: 15, def: 6,  spd: 14, crit: 6, throw: 0 } },
   Necklace:   { id: 'Necklace',   category: 'accessory', subType: 'Necklaces',   label: 'Amulet / Necklace', icon: '📿', throwMult: 1.0, range: 1, baseStats: { hp: 75, atk: 8,  def: 14, spd: 8,  crit: 4, throw: 0 } }
 };
@@ -406,7 +406,7 @@ const CLASS_TEMPLATES = {
       {
         id: 'ex_advent_destruction', name: '[Ex] Advent of Destruction', apCost: 1, range: 5, mult: 275,
         element: 'Crimson', aoeShape: 'diamond10', targetFilter: 'enemies', includeSelf: false,
-        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
+        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
         cutInQuote: 'TEN RINGS FALL — ALL THINGS END IN ASH!',
         desc: '10-Ring Diamond (Rng 5): Cut-in + 11-hit execution (10×10% + 1×100% finisher).'
       }
@@ -2101,10 +2101,10 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`}`}`}`}`}`}`}`}`}`}`
+      </button>`}`}`}`}`}`}`}`}`}`}`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
         <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
@@ -2817,7 +2817,7 @@ const App = {
         <span class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-amber-300">${subtitleText}</span>
         <div class="flex flex-wrap items-center gap-2 mt-0.5">
           <span class="text-xs font-mono-num text-cyan-300 font-bold">Squad Cap: ${deployedCount}/${maxP} (Max 6)</span>
-          ${maxP < 6 ? `<button onclick="App.expandPartyCapacity()" class="btn-tactical px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px]">+1 Slot (${nextCapCost.toLocaleString()} HL)</button>` : '<span class="text-[10px] text-emerald-300 font-bold">â˜… Max 6-Unit Squad Unlocked</span>'}
+          ${maxP < 6 ? `<button onclick="App.expandPartyCapacity()" class="btn-tactical px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px]">+1 Slot (${nextCapCost.toLocaleString()} HL)</button>` : '<span class="text-[10px] text-emerald-300 font-bold">★ Max 6-Unit Squad Unlocked</span>'}
         </div>
       </div>
 
@@ -3112,7 +3112,7 @@ const App = {
             <div class="text-slate-300 mt-0.5">${hasActiveSnapshot ? 'Squad stats snapshotted! Fallen units are stamped FALLEN until a 10F Boss Shrine.' : 'Stats snapshot when you enter Floor 1.'}</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-            <div class="font-bold text-cyan-300">â›º Camp Flares (${flareCount}/5)</div>
+            <div class="font-bold text-cyan-300">⛺ Camp Flares (${flareCount}/5)</div>
             <div class="text-slate-300 mt-0.5">Use a Camp Flare to resync newly upgraded gear/levels into your current floor snapshot!</div>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
@@ -3147,10 +3147,10 @@ const App = {
             🕳️ Enter ${stageCode} (Floor ${floor}) ▶
           </button>
           <button onclick="App.useAbyssCampFlare()" ${flareCount <= 0 || !hasActiveSnapshot ? 'disabled' : ''} class="btn-tactical px-3.5 py-2 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-200 font-bold text-xs">
-            â›º Use Camp Flare (${flareCount})
+            ⛺ Use Camp Flare (${flareCount})
           </button>
           <button onclick="App.retreatAbyssCheckpoint()" class="btn-tactical px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs">
-            â†º Retreat to Checkpoint (F${Math.max(1, Math.floor((floor - 1) / 10) * 10 || 1)})
+            ↺ Retreat to Checkpoint (F${Math.max(1, Math.floor((floor - 1) / 10) * 10 || 1)})
           </button>
         </div>
       </div>
@@ -3183,7 +3183,7 @@ const App = {
     });
     this.saveState();
     this.renderView();
-    this.toast('â›º Camp Flare ignited! Expedition snapshot updated!', 'success');
+    this.toast('⛺ Camp Flare ignited! Expedition snapshot updated!', 'success');
   },
 
   retreatAbyssCheckpoint() {
@@ -3318,7 +3318,7 @@ const App = {
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button onclick="App.undoLastAssetChange()" ${SpriteBakery.undoStack.length === 0 ? 'disabled' : ''} class="btn-tactical px-3 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-400/60 text-amber-200 font-extrabold">
-                â†º Undo Last (${SpriteBakery.undoStack.length})
+                ↺ Undo Last (${SpriteBakery.undoStack.length})
               </button>
               <label class="btn-tactical cursor-pointer px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-400 text-slate-950 font-extrabold">
                 📦 Auto-Match Folder / Files
@@ -3330,7 +3330,7 @@ const App = {
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="extPackUrlInput" type="text" value="${this.state.externalPackUrl || ''}" placeholder="Paste External GitHub/Web Asset Pack Root URL (e.g. https://user.github.io/my-pack/assets)" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
             <button onclick="App.applyExternalAssetPackUrl()" class="btn-tactical px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold">
-              ðŸŒ Stream External Pack
+              🌐 Stream External Pack
             </button>
           </div>
 
@@ -3823,7 +3823,7 @@ const App = {
           <div class="p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/80 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span class="font-bold text-cyan-300">â˜… Gear Profile Lean:</span>
+                <span class="font-bold text-cyan-300">★ Gear Profile Lean:</span>
                 <select onchange="App.setUnitPreferredGearProfile('${sel.id}', this.value)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-cyan-500/50 text-amber-200 font-bold text-[11px]" title="Correct or override auto-detected Gear Profile bias">
                   ${Object.values(GEAR_PROFILE_ARCHETYPES).map(gp => `<option value="${gp.id}" ${activeFocusKey === gp.id ? 'selected' : ''}>${gp.label}</option>`).join('')}
                 </select>
@@ -4129,13 +4129,13 @@ const App = {
               return `
               <div class="p-1.5 rounded-lg bg-slate-950/85 border border-slate-800 flex items-center justify-between gap-2 text-[11px]">
                 <div class="min-w-0">
-                  <div class="font-bold text-white truncate">${this.getUnitSkillName(sel.id, sk)} <span class="text-cyan-300 font-mono-num">${isMax ? 'Lv.10 â˜…' : `Lv.${skLv}/10`}</span></div>
+                  <div class="font-bold text-white truncate">${this.getUnitSkillName(sel.id, sk)} <span class="text-cyan-300 font-mono-num">${isMax ? 'Lv.10 ★' : `Lv.${skLv}/10`}</span></div>
                   <div class="font-mono-num text-[10px] text-slate-400">${(effMult / 100).toFixed(2)}× ${isMax ? '• MAXED' : `• ${hlCost} HL + ${soulCost} Souls`}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="px-1.5 py-0.5 rounded border font-mono-num text-[10px] font-extrabold ${gInfo.color}">${gInfo.grade}</span>
                   <button onclick="App.enhanceUnitSkill('${sel.id}', '${sk.id}')" ${isMax ? 'disabled' : ''} class="btn-tactical px-2 py-1 rounded ${isMax ? 'bg-slate-800 text-amber-300' : 'bg-purple-600 hover:bg-purple-500 text-white'} font-bold text-[10px]">
-                    ${isMax ? 'â˜… MAX' : 'Temper'}
+                    ${isMax ? '★ MAX' : 'Temper'}
                   </button>
                 </div>
               </div>`;
@@ -4263,7 +4263,7 @@ const App = {
     this.renderView();
     this.toast(
       leveled > 0
-        ? `Infused ${totalSpent.toLocaleString()} Souls into ${u.name} (+${leveled} Lv â†’ Lv.${u.level})!`
+        ? `Infused ${totalSpent.toLocaleString()} Souls into ${u.name} (+${leveled} Lv → Lv.${u.level})!`
         : `Infused ${totalSpent.toLocaleString()} Souls toward Lv.${u.level + 1}!`,
       'success'
     );
@@ -4272,7 +4272,7 @@ const App = {
   enhanceUnitSkill(unitId, skillId) {
     const skLv = this.getUnitSkillLevel(unitId, skillId);
     if (skLv >= 10) {
-      this.toast('This skill has already reached its Lv.10 â˜… MAX!', 'warn');
+      this.toast('This skill has already reached its Lv.10 ★ MAX!', 'warn');
       return;
     }
     const hlCost = skLv * 500;
@@ -4293,7 +4293,7 @@ const App = {
     this.saveState();
     this.renderView();
     const newLv = skLv + 1;
-    this.toast(newLv >= 10 ? 'Skill tempered to Lv.10 â˜… MAX (+1 Letter Grade)!' : `Skill tempered to Lv.${newLv}/10!`, 'success');
+    this.toast(newLv >= 10 ? 'Skill tempered to Lv.10 ★ MAX (+1 Letter Grade)!' : `Skill tempered to Lv.${newLv}/10!`, 'success');
   },
 
   selectChamberUnit(unitId) {
@@ -4412,7 +4412,7 @@ const App = {
             { id: 'all', label: 'All Gear' },
             { id: 'weapon', label: '⚔ Weapons' },
             { id: 'armor', label: '🛡 Armor' },
-            { id: 'accessory', label: 'ðŸ’ Accessories' }
+            { id: 'accessory', label: '💍 Accessories' }
           ].map(t => `
             <button onclick="App.armoryCatFilter='${t.id}'; App.armorySubFilter='all'; App.renderView();" class="btn-tactical px-2.5 py-1 rounded-xl font-extrabold border ${cat === t.id ? accentBg : 'bg-slate-900 text-slate-300 border-slate-700'}">
               ${t.label}
@@ -4421,13 +4421,13 @@ const App = {
         </div>
 
         <button onclick="App.gearFilterOpen = !App.gearFilterOpen; App.renderView();" class="btn-tactical px-3 py-1 rounded-xl border text-xs font-extrabold ${this.gearFilterOpen || this.gearSortStat !== 'default' ? 'bg-cyan-500 text-slate-950 border-cyan-200' : 'bg-slate-900 text-cyan-300 border-cyan-500/50'}">
-          ðŸŒªï¸ Filter ${this.gearSortStat !== 'default' ? `(${this.gearSortStat.toUpperCase()})` : ''}
+          🌪️ Filter ${this.gearSortStat !== 'default' ? `(${this.gearSortStat.toUpperCase()})` : ''}
         </button>
       </div>
 
       ${this.gearFilterOpen ? `
         <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800 text-[11px]">
-          <span class="text-slate-400 font-bold">Sort Highest â†’ Lowest:</span>
+          <span class="text-slate-400 font-bold">Sort Highest → Lowest:</span>
           ${['default', 'atk', 'def', 'hp', 'spd', 'crit', 'rarity'].map(st => `
             <button onclick="App.gearSortStat='${st}'; App.renderView();" class="btn-tactical px-2 py-0.5 rounded-lg font-mono-num font-bold border uppercase ${this.gearSortStat === st ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950 text-slate-300 border-slate-700'}">
               ${st === 'default' ? 'Default' : st}
@@ -4539,7 +4539,7 @@ const App = {
               ${['hp', 'atk', 'def', 'spd', 'crit', 'throw'].map(k => `
                 <div class="p-2 rounded-xl bg-slate-900/95 border border-slate-800">
                   <div class="text-[10px] uppercase text-slate-400">${k}</div>
-                  <div class="font-extrabold text-white">+${comp.final[k]}${k === 'crit' ? '%' : ''} <span class="text-[10px] text-emerald-400">(â†’ +${potComp.final[k]}${k === 'crit' ? '%' : ''})</span></div>
+                  <div class="font-extrabold text-white">+${comp.final[k]}${k === 'crit' ? '%' : ''} <span class="text-[10px] text-emerald-400">(→ +${potComp.final[k]}${k === 'crit' ? '%' : ''})</span></div>
                 </div>
               `).join('')}
             </div>
@@ -4648,7 +4648,7 @@ const App = {
           <div class="space-y-1">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Standard Recruitment Banner</span>
             <h2 class="font-display text-xl font-bold text-white">Vanguard Recruits, Souls, Camp Flares &amp; Lucid Incense</h2>
-            <p class="text-xs text-slate-300">Recruit generic <strong>Valkyries</strong>, <strong>Shadow Scavengers</strong>, <strong>Barbarians</strong>, <strong>Shinobi</strong>, and <strong>Arcane Mages</strong>, plus <strong>+250 Souls</strong>, <strong>â›º Camp Flares</strong> &amp; <strong>ðŸ•¯ï¸ Lucid Incense</strong>.</p>
+            <p class="text-xs text-slate-300">Recruit generic <strong>Valkyries</strong>, <strong>Shadow Scavengers</strong>, <strong>Barbarians</strong>, <strong>Shinobi</strong>, and <strong>Arcane Mages</strong>, plus <strong>+250 Souls</strong>, <strong>⛺ Camp Flares</strong> &amp; <strong>🕯️ Lucid Incense</strong>.</p>
           </div>
           <button onclick="App.doHlSummon()" class="btn-tactical shrink-0 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg">
             ✦ Summon ×1 (500 HL)
@@ -4709,7 +4709,7 @@ const App = {
 
     this.saveState();
     this.renderView();
-    this.toast('Acquired +250 Souls, +1 Gem, +1 Camp Flare & +1 ðŸ•¯ï¸ Lucid Incense!', 'success');
+    this.toast('Acquired +250 Souls, +1 Gem, +1 Camp Flare & +1 🕯️ Lucid Incense!', 'success');
   },
 
   /* ==========================================================================
@@ -4736,7 +4736,7 @@ const App = {
             ${RARITY_LADDER.map((r, idx) => `
               <div class="flex items-center gap-1 px-2 py-0.5 rounded border rarity-${r} font-mono-num text-[10px] font-bold">
                 <span>${r}: ${shards[r] || 0}</span>
-                ${idx < RARITY_LADDER.length - 1 ? `<button onclick="App.upcraftRarityShards('${r}')" ${(shards[r] || 0) < 10 ? 'disabled' : ''} class="px-1 rounded bg-slate-950/90 text-amber-300 hover:bg-slate-800" title="Up-craft 10 ${r} Shards â†’ 1 ${RARITY_LADDER[idx + 1]} Shard">10â†’1</button>` : ''}
+                ${idx < RARITY_LADDER.length - 1 ? `<button onclick="App.upcraftRarityShards('${r}')" ${(shards[r] || 0) < 10 ? 'disabled' : ''} class="px-1 rounded bg-slate-950/90 text-amber-300 hover:bg-slate-800" title="Up-craft 10 ${r} Shards → 1 ${RARITY_LADDER[idx + 1]} Shard">10→1</button>` : ''}
               </div>
             `).join('')}
           </div>
@@ -4798,17 +4798,17 @@ const App = {
               ${nextRarity ? `
                 <div class="p-3 rounded-xl bg-amber-950/35 border border-amber-500/50 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-amber-300">â›© Altar Rarity Ascension (${sel.rarity} â†’ ${nextRarity})</span>
+                    <span class="font-bold text-amber-300">⛩ Altar Rarity Ascension (${sel.rarity} → ${nextRarity})</span>
                     <span class="text-[10px] text-emerald-300">Keeps +${sel.plusLevel} &amp; F${sel.towerFloor || 1}!</span>
                   </div>
                   <div class="text-[11px] text-slate-300">
                     Requires <strong>5× unlocked, unequipped ${wArch.category} fodder</strong> (Have ${unequippedFodder.length}/5) + <strong>${reqShards} ${sel.rarity} Shards</strong> (Have ${shards[sel.rarity] || 0}).
                   </div>
                   <button onclick="App.ascendItemRarityOnAltar('${sel.id}')" ${unequippedFodder.length < 5 || (shards[sel.rarity] || 0) < reqShards ? 'disabled' : ''} class="btn-tactical w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-xs">
-                    â›© Ascend ${sel.name} to ${nextRarity}
+                    ⛩ Ascend ${sel.name} to ${nextRarity}
                   </button>
                 </div>
-              ` : `<div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 font-bold text-center">â˜… Maximum Gold Rarity Achieved!</div>`}
+              ` : `<div class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-xs text-amber-200 font-bold text-center">★ Maximum Gold Rarity Achieved!</div>`}
 
               <div class="space-y-2 pt-1">
                 <button onclick="App.refineItem('${sel.id}')" class="btn-tactical w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
@@ -4838,7 +4838,7 @@ const App = {
     this.state.rarityShards[toRarity] = (this.state.rarityShards[toRarity] || 0) + 1;
     this.saveState();
     this.renderView();
-    this.toast(`Up-crafted 10 ${fromRarity} Shards â†’ 1 ${toRarity} Shard!`, 'success');
+    this.toast(`Up-crafted 10 ${fromRarity} Shards → 1 ${toRarity} Shard!`, 'success');
   },
 
   ascendItemRarityOnAltar(itemId) {
@@ -4870,7 +4870,7 @@ const App = {
     target.rarity = nextRarity;
     this.saveState();
     this.renderView();
-    this.toast(`â›© ${target.name} ascended to ${nextRarity} Rarity!`, 'success');
+    this.toast(`⛩ ${target.name} ascended to ${nextRarity} Rarity!`, 'success');
   },
 
   mergeDuplicateGear(targetId) {
@@ -4942,7 +4942,7 @@ const App = {
               <h2 class="font-display text-base font-bold text-white">Items (${allInv.length}/200)</h2>
             </div>
             <div class="flex items-center gap-1.5 font-mono-num text-[11px]">
-              <span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-500/40 text-amber-300">ðŸ•¯ï¸ ${incenseCount}</span>
+              <span class="px-2 py-0.5 rounded bg-amber-950 border border-amber-500/40 text-amber-300">🕯️ ${incenseCount}</span>
               <span class="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-300">Pts: ${iw.itemPointsPool}</span>
             </div>
           </div>
@@ -4994,7 +4994,7 @@ const App = {
                 <div class="font-bold text-rose-200">Mimic Rescue Options for ${targetItem.name}:</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button onclick="App.enterCapturedMimicRescue('${targetItem.id}')" class="btn-tactical py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-extrabold">
-                    ðŸ•¯ï¸ Rescue Dive (${incenseCount > 0 ? '1 Lucid Incense' : '1,500 Souls'}) ▶
+                    🕯️ Rescue Dive (${incenseCount > 0 ? '1 Lucid Incense' : '1,500 Souls'}) ▶
                   </button>
                   <button onclick="App.openSosBeaconFriendModal('${targetItem.id}')" class="btn-tactical py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-extrabold">
                     📡 Send SOS Friend Beacon + Replay
@@ -5049,7 +5049,7 @@ const App = {
     if (!itm) return;
     if ((this.state.lucidIncense || 0) > 0) {
       this.state.lucidIncense -= 1;
-      this.toast('ðŸ•¯ï¸ Burned 1 Lucid Incense to breach the Mimic\'s Dream Lair!', 'info');
+      this.toast('🕯️ Burned 1 Lucid Incense to breach the Mimic\'s Dream Lair!', 'info');
     } else if ((this.state.juiceBarExp || 0) >= 1500) {
       this.state.juiceBarExp -= 1500;
       this.toast('👻 Spent 1,500 Souls to reawaken the Dream-Tether!', 'info');
@@ -5185,7 +5185,7 @@ const App = {
     const bodyHtml = `
     <div class="grid grid-cols-12 gap-3 items-stretch min-h-[260px]">
       <div class="col-span-4 rounded-2xl bg-gradient-to-b from-amber-500/20 via-slate-900 to-slate-950 border border-amber-400/50 p-2.5 flex flex-col items-center justify-between text-center relative overflow-hidden">
-        <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[9px] uppercase tracking-wider z-10">â˜… Match MVP â˜…</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[9px] uppercase tracking-wider z-10">★ Match MVP ★</span>
         <img src="${mvpPortrait}" alt="${mvp?.name || 'Hero'}" class="w-full h-44 object-cover rounded-xl border border-amber-300/40 shadow-xl my-1" />
         <div class="z-10">
           <div class="font-display font-extrabold text-sm text-white">${mvp?.name || 'Commander'}</div>
@@ -5257,7 +5257,7 @@ const App = {
             <button onclick="App.soulEmpowerDroppedItem('${itm.id}', '${nextRar}', ${soulBoostCost})" class="btn-tactical px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">
               👻 Empower → ${nextRar} (${soulBoostCost} Souls)
             </button>
-          ` : '<span class="text-amber-300 font-bold">â˜… Max Gold</span>'}
+          ` : '<span class="text-amber-300 font-bold">★ Max Gold</span>'}
         </div>
         <div class="grid grid-cols-3 gap-2 font-mono-num">
           ${['hp', 'atk', 'def', 'spd', 'crit', 'throw'].map(k => `
@@ -7040,7 +7040,7 @@ const BattleEngine = {
       <div class="arcade-cutin-banner w-full ${cutInImg?.src ? 'h-40 sm:h-52 py-0 pl-0 pr-6 sm:pr-12 justify-start' : 'py-3.5 px-5 justify-center'} bg-gradient-to-r from-slate-950/95 via-purple-900/95 to-amber-600/95 border-y-4 border-amber-300 shadow-[0_0_55px_rgba(251,191,36,0.85)] flex items-center gap-5 overflow-hidden">
         <img src="${portrait}" class="${cutInImg?.src ? 'w-72 sm:w-[480px] h-full border-r-4 border-amber-300 object-cover object-center shadow-2xl' : 'w-18 h-18 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-300 shadow-lg object-cover'} shrink-0" />
         <div>
-          <div class="text-[10px] font-mono-num font-extrabold uppercase tracking-widest text-cyan-300">â˜… SIGNATURE CUT-IN â˜…</div>
+          <div class="text-[10px] font-mono-num font-extrabold uppercase tracking-widest text-cyan-300">★ SIGNATURE CUT-IN ★</div>
           <div class="font-arcade text-2xl sm:text-4xl text-amber-300 tracking-wider">${title}</div>
           <div class="font-display font-bold text-xs sm:text-sm text-white">${unit.name} — "${quote || 'STRIKE!'}"</div>
         </div>
@@ -7363,7 +7363,7 @@ const BattleEngine = {
             } else {
               t.x = kx;
               t.y = ky;
-              this.spawnFloatingText(t.x, t.y - 0.45, 'ðŸŒªï¸ LIFTED & KNOCKED BACK!', '#fbbf24', 'disgaea_pop');
+              this.spawnFloatingText(t.x, t.y - 0.45, '🌪️ LIFTED & KNOCKED BACK!', '#fbbf24', 'disgaea_pop');
             }
           }
         }
@@ -7453,13 +7453,13 @@ const BattleEngine = {
           for (let h = 0; h < hits; h++) {
             setTimeout(() => {
               if (typeof this.spawnFloatingText === 'function') {
-                this.spawnFloatingNumber(target.x, target.y, `-${smallHit}`, '#fb7185', { offsetX: (Math.random() - 0.5) * 24, offsetY: -h * 4 });
+                this.spawnFloatingText(target.x + (Math.random() - 0.5) * 0.4, target.y - 0.2 - h * 0.08, `-${smallHit}`, '#fb7185', 'disgaea_pop');
               }
             }, h * 55);
           }
           setTimeout(() => {
             if (typeof this.spawnFloatingText === 'function') {
-              this.spawnFloatingNumber(target.x, target.y, `-${finisherHit}!`, '#f43f5e', { scale: 1.45, offsetY: -hits * 4 - 8 });
+              this.spawnFloatingText(target.x, target.y - 0.5 - hits * 0.08, `-${finisherHit}!`, '#f43f5e', 'disgaea_pop');
             }
           }, hits * 55 + 90);
         } else {
@@ -7845,12 +7845,12 @@ const BattleEngine = {
             lootDrops: this.battleLootDrops,
             mvpUnitId: mvpId,
             actions: [
-              { label: `â›© Rarity Breakthrough (${targetItm.rarity} â†’ ${nextRar})`, primary: true, onClick: () => {
+              { label: `⛩ Rarity Breakthrough (${targetItm.rarity} → ${nextRar})`, primary: true, onClick: () => {
                 targetItm.rarity = nextRar;
                 App.saveState();
                 App.closeModal();
                 App.navigate('item_world');
-                App.toast(`â›© ${targetItm.name} ascended to ${nextRar} Rarity!`, 'success');
+                App.toast(`⛩ ${targetItm.name} ascended to ${nextRar} Rarity!`, 'success');
               }},
               { label: '+10 Bonus Item Points', onClick: () => {
                 App.state.itemWorld.itemPointsPool += 10;
@@ -7998,7 +7998,7 @@ const BattleEngine = {
           App.navigate('item_world');
           App.showModal(
             '📦 SWALLOWED BY THE CHEST MIMIC!',
-            `<p class="text-xs text-rose-200">The Floor ${capItm.towerFloor || 100} Mimic clamped its fanged lid shut and swallowed <strong>${capItm.name}</strong>! It is now stamped <strong>ðŸš« CAPTURED</strong> across all non-snapshotted modes until you rescue it with <strong>ðŸ•¯ï¸ Lucid Incense</strong>, <strong>Souls</strong>, or an <strong>📐¡ SOS Friend Beacon</strong>!</p>`,
+            `<p class="text-xs text-rose-200">The Floor ${capItm.towerFloor || 100} Mimic clamped its fanged lid shut and swallowed <strong>${capItm.name}</strong>! It is now stamped <strong>ðŸš« CAPTURED</strong> across all non-snapshotted modes until you rescue it with <strong>🕯️ Lucid Incense</strong>, <strong>Souls</strong>, or an <strong>📐¡ SOS Friend Beacon</strong>!</p>`,
             [{ label: 'Go to Dreaming Spire Rescue', primary: true, onClick: () => App.closeModal() }]
           );
           return true;
@@ -8080,7 +8080,7 @@ const BattleEngine = {
           </button>
           ${this.squadQueue.length > 0 ? `
             <button onclick="BattleEngine.undoLastQueuedAction()" class="btn-tactical w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs">
-              â†º Undo Queued Action
+              ↺ Undo Queued Action
             </button>
           ` : ''}
         </div>`;
@@ -8178,12 +8178,12 @@ const BattleEngine = {
             </button>
             ${(sel.hasMoved && this.hasCommittedMoveThisTurn && !sel.hasActedThisTurn) || (this.movePreviewTile && !sel.hasMoved) ? `
               <button onclick="BattleEngine.undoLastMove('${sel.id}')" class="btn-tactical col-span-2 px-2 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-200 font-bold">
-                â†º ${this.movePreviewTile && !sel.hasMoved ? 'Clear Move Preview' : 'Undo Move'}
+                ↺ ${this.movePreviewTile && !sel.hasMoved ? 'Clear Move Preview' : 'Undo Move'}
               </button>
             ` : ''}
             ${this.squadQueue.length > 0 ? `
               <button onclick="BattleEngine.undoLastQueuedAction()" class="btn-tactical col-span-2 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold">
-                â†º Undo Queued Action (${this.squadQueue.length})
+                ↺ Undo Queued Action (${this.squadQueue.length})
               </button>
             ` : ''}
             <button onclick="BattleEngine.unitDefend('${sel.id}')" class="btn-tactical px-2 py-1.5 rounded-lg bg-sky-950 border border-sky-500/50 text-sky-200 font-bold">

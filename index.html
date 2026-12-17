@@ -2101,10 +2101,10 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`}`}`}`}`
+      </button>`}`}`}`}`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
         <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
@@ -7037,8 +7037,8 @@ const BattleEngine = {
     void overlay.offsetWidth;
 
     overlay.innerHTML = `
-      <div class="arcade-cutin-banner w-full py-3.5 px-5 bg-gradient-to-r from-slate-950/95 via-purple-900/95 to-amber-600/95 border-y-2 border-amber-300 shadow-[0_0_45px_rgba(251,191,36,0.75)] flex items-center justify-center gap-4">
-        <img src="${portrait}" class="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-300 shadow-lg object-cover shrink-0" />
+      <div class="arcade-cutin-banner w-full ${cutInImg?.src ? 'h-40 sm:h-52 py-0 pl-0 pr-6 sm:pr-12 justify-start' : 'py-3.5 px-5 justify-center'} bg-gradient-to-r from-slate-950/95 via-purple-900/95 to-amber-600/95 border-y-4 border-amber-300 shadow-[0_0_55px_rgba(251,191,36,0.85)] flex items-center gap-5 overflow-hidden">
+        <img src="${portrait}" class="${cutInImg?.src ? 'w-72 sm:w-[480px] h-full border-r-4 border-amber-300 object-cover object-center shadow-2xl' : 'w-18 h-18 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-300 shadow-lg object-cover'} shrink-0" />
         <div>
           <div class="text-[10px] font-mono-num font-extrabold uppercase tracking-widest text-cyan-300">★ SIGNATURE CUT-IN ★</div>
           <div class="font-arcade text-2xl sm:text-4xl text-amber-300 tracking-wider">${title}</div>
@@ -7423,25 +7423,29 @@ const BattleEngine = {
           }
         }, hits * 55 + 90);
       } else {
-        if (sk?.multiHit && typeof sk.multiHit.hits === 'number' && sk.multiHit.hits > 0) {
-        const { hits, perHitPct = 0.1, finisherPct = 1.0 } = sk.multiHit;
-        const smallHit = Math.max(1, Math.round(dmg * perHitPct));
-        const finisherHit = Math.max(1, Math.round(dmg * finisherPct));
-        const totalHitDmg = smallHit * hits + finisherHit;
-        target.hp = Math.max(0, target.hp - totalHitDmg);
-        for (let h = 0; h < hits; h++) {
+        try {
+        const _mhSkill = (typeof sk !== 'undefined' && sk) || (typeof skill !== 'undefined' && skill) || (typeof item !== 'undefined' && item?.skill) || null;
+        if (_mhSkill?.multiHit && typeof _mhSkill.multiHit.hits === 'number' && _mhSkill.multiHit.hits > 0) {
+          const { hits, perHitPct = 0.1, finisherPct = 1.0 } = _mhSkill.multiHit;
+          const smallHit = Math.max(1, Math.round(dmg * perHitPct));
+          const finisherHit = Math.max(1, Math.round(dmg * finisherPct));
+          target.hp = Math.max(0, target.hp - (smallHit * hits + finisherHit));
+          for (let h = 0; h < hits; h++) {
+            setTimeout(() => {
+              if (typeof this.spawnFloatingNumber === 'function') {
+                this.spawnFloatingNumber(target.x, target.y, `-${smallHit}`, '#fb7185', { offsetX: (Math.random() - 0.5) * 24, offsetY: -h * 4 });
+              }
+            }, h * 55);
+          }
           setTimeout(() => {
             if (typeof this.spawnFloatingNumber === 'function') {
-              this.spawnFloatingNumber(target.x, target.y, `-${smallHit}`, '#fb7185', { offsetX: (Math.random() - 0.5) * 24, offsetY: -h * 4 });
+              this.spawnFloatingNumber(target.x, target.y, `-${finisherHit}!`, '#f43f5e', { scale: 1.45, offsetY: -hits * 4 - 8 });
             }
-          }, h * 55);
+          }, hits * 55 + 90);
+        } else {
+          target.hp = Math.max(0, target.hp - dmg);
         }
-        setTimeout(() => {
-          if (typeof this.spawnFloatingNumber === 'function') {
-            this.spawnFloatingNumber(target.x, target.y, `-${finisherHit}!`, '#f43f5e', { scale: 1.45, offsetY: -hits * 4 - 8 });
-          }
-        }, hits * 55 + 90);
-      } else {
+      } catch (_mhErr) {
         target.hp = Math.max(0, target.hp - dmg);
       }
       }

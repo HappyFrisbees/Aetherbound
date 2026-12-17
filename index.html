@@ -406,8 +406,9 @@ const CLASS_TEMPLATES = {
       {
         id: 'ex_advent_destruction', name: '[Ex] Advent of Destruction', apCost: 1, range: 5, mult: 275,
         element: 'Crimson', aoeShape: 'diamond10', targetFilter: 'enemies', includeSelf: false,
+        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 },
         cutInQuote: 'TEN RINGS FALL — ALL THINGS END IN ASH!',
-        desc: '10-Ring Diamond (Rng 5): Cut-in + massive sovereign meteor execution.'
+        desc: '10-Ring Diamond (Rng 5): Cut-in + 11-hit execution (10×10% + 1×100% finisher).'
       }
     ]
   },

@@ -109,7 +109,7 @@
 <body class="h-[100dvh] w-screen overflow-hidden flex flex-col select-none bg-[#070a11] text-slate-100">
 
   <!-- Top Navigation & Canonical Shortest-Path Breadcrumb Header (Hidden on Home & Battle) -->
-  <header id="topBar" class="hidden shrink-0 z-30 glass-panel border-b border-slate-700/80 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+  <header id="topBar" class="hidden shrink-0 z-30 glass-panel border-b border-slate-700/80 px-2 sm:px-3 py-0.5 sm:py-1 flex items-center justify-between gap-1.5">
     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button id="btnGlobalBack" onclick="App.goBack()" class="btn-tactical hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1 text-amber-300 shadow shrink-0">
         <span>◀</span><span>Back</span>
@@ -153,7 +153,7 @@
   </div>
 
   <!-- Unified Bottom Dock (Identical across all non-battle screens; auto-recesses smoothly on Home) -->
-  <div id="unifiedBottomDock" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 max-w-full transition-all duration-300 ease-out"></div>
+  <div id="unifiedBottomDock" class="hidden fixed bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-0 px-1 max-w-full transition-all duration-300 ease-out"></div>
 
   <!-- Bottom Edge Hover/Tap Wake Zone when Home Dock is Recessed -->
   <div id="homeDockWakeZone" onmouseenter="App.wakeHomeDock()" ontouchstart="App.wakeHomeDock()" onclick="App.wakeHomeDock()" class="hidden fixed bottom-0 inset-x-0 h-12 z-20 cursor-pointer flex items-end justify-center pb-1">
@@ -183,7 +183,7 @@
  * 0. CORE DATA, RARITY LADDER, RESONANCE, TITLES, FRAMES & CLASSES
  * ============================================================================ */
 const BUILD_INFO = {
-  version: 'MY.CURRENT.8',
+  version: 'MY.CURRENT.9',
   snapshot: '2026-12-16T0100Z',
   license: 'MIT'
 };
@@ -1739,6 +1739,45 @@ const App = {
     }
   },
 
+  buildTapCount: 0,
+  sinUnlocked: false,
+  sinVariant: 'pale',
+
+  toggleSinVessel() {
+    const mc = this.state.roster[0];
+    if (!mc) return;
+    if ((mc.visualId || '').startsWith('sin')) {
+      mc.name = this.state.lockedVesselGender === 'male' ? 'Ursus' : 'Freya';
+      mc.visualId = this.state.lockedVesselGender === 'male' ? 'barbarian' : 'freya';
+      mc.classId = this.state.lockedVesselGender === 'male' ? 'Barbarian' : 'Valkyrie';
+      this.toast(`Reverted to ${mc.name}.`, 'info');
+    } else {
+      mc.name = 'Sin';
+      mc.visualId = this.sinVariant === 'tan' ? 'sin_tan' : 'sin_pale';
+      mc.classId = 'NetherDemon';
+      this.toast(`🩸 Advent of Destruction active: Playing as Sin (${this.sinVariant})!`, 'success');
+    }
+    this.saveState();
+    this.renderView();
+  },
+
+  handleAndroidBuildTap() {
+    if (this.sinUnlocked) {
+      this.toast('🩸 Sin (Advent of Destruction) is already unlocked!', 'info');
+      return;
+    }
+    this.buildTapCount = (this.buildTapCount || 0) + 1;
+    const rem = 10 - this.buildTapCount;
+    if (rem > 0) {
+      if (rem <= 5) this.toast(`You are ${rem} tap${rem === 1 ? '' : 's'} away from unlocking Destruction...`, 'warn');
+    } else {
+      this.sinUnlocked = true;
+      this.saveState();
+      this.renderView();
+      this.toast('🩸 Advent of Destruction Unlocked: SIN is now available!', 'success');
+    }
+  },
+
   toggleFullscreen() {
     try {
       const docEl = document.documentElement;
@@ -1957,9 +1996,9 @@ const App = {
         ${leftIds.map(renderDockSlot).join('')}
       </div>
 
-      <button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
-        <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
-        <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
+      <button onclick="App.navigate('${cur === 'home' ? 'quest' : 'home'}')" class="btn-tactical w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950 -mx-2 z-10">
+        <span class="text-base leading-none font-extrabold">${cur === 'home' ? '⚔' : '⌂'}</span>
+        <span class="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider">${cur === 'home' ? 'Quest' : 'Home'}</span>
       </button>
 
       <div class="glass-panel rounded-2xl p-1 border border-slate-700/85 shadow-2xl flex items-center gap-1 sm:gap-1.5">
@@ -3059,8 +3098,24 @@ const App = {
             📐 Stage Grid Architect
           </button>
         </div>
-        <span class="font-mono-num text-xs text-slate-400">Build ${BUILD_INFO.version}</span>
+        <button onclick="App.handleAndroidBuildTap()" class="btn-tactical font-mono-num text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 hover:border-rose-400">Build ${BUILD_INFO.version}</button>
       </div>
+
+      ${this.sinUnlocked ? `
+        <div class="glass-panel rounded-2xl p-2.5 border-2 border-rose-500/80 bg-gradient-to-r from-rose-950/80 via-slate-950 to-purple-950/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-display font-extrabold text-rose-200">🩸 Advent of Destruction — Sin</div>
+            <div class="text-[10px] text-slate-300">Secret vessel unlocked! Toggle Pale / Tan variant or switch active form.</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="App.sinVariant='pale'; App.saveState(); App.renderView();" class="btn-tactical px-2.5 py-1 rounded-lg text-[10px] font-bold border ${this.sinVariant === 'pale' ? 'bg-rose-500 text-white border-rose-200' : 'bg-slate-900 text-slate-300 border-slate-700'}">Pale</button>
+            <button onclick="App.sinVariant='tan'; App.saveState(); App.renderView();" class="btn-tactical px-2.5 py-1 rounded-lg text-[10px] font-bold border ${this.sinVariant === 'tan' ? 'bg-amber-500 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-300 border-slate-700'}">Tan</button>
+            <button onclick="App.toggleSinVessel()" class="btn-tactical px-3 py-1 rounded-xl font-extrabold text-[11px] bg-rose-600 hover:bg-rose-500 text-white">
+              ${(this.state.roster[0]?.visualId || '').startsWith('sin') ? '✓ Playing as Sin (Revert)' : '🩸 Switch to Sin'}
+            </button>
+          </div>
+        </div>
+      ` : ''}
 
       ${tab === 'profile' ? `
         <div class="glass-panel rounded-2xl p-4 border border-slate-700/80 space-y-4">
@@ -3629,13 +3684,13 @@ const App = {
 
           <div class="space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-1">
-              <div class="text-xs font-bold uppercase tracking-wider text-purple-300">Combat Skills &amp; Tactical D.I. Gambit</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-300">Combat Skills &amp; Soul Instinct (S.I.)</div>
               <div class="flex flex-wrap items-center gap-1 text-[10px]">
-                <select onchange="App.setUnitAiGambit('${sel.id}', this.value, null)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-cyan-500/50 text-cyan-200 font-bold" title="Disgaea-style Tactical D.I. Behavior">
-                  <option value="balanced" ${(sel.aiGambit?.mode || 'balanced') === 'balanced' ? 'selected' : ''}>🤖 D.I.: Balanced Tactical</option>
-                  <option value="offense" ${sel.aiGambit?.mode === 'offense' ? 'selected' : ''}>⚔️ D.I.: Pure Offense</option>
-                  <option value="guard" ${sel.aiGambit?.mode === 'guard' ? 'selected' : ''}>🛡️ D.I.: Guard &amp; Heal</option>
-                  <option value="lock_skill" ${sel.aiGambit?.mode === 'lock_skill' ? 'selected' : ''}>🎯 D.I.: Lock Specific Skill</option>
+                <select onchange="App.setUnitAiGambit('${sel.id}', this.value, null)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-cyan-500/50 text-cyan-200 font-bold" title="Soul Instinct (S.I.) Combat Behavior">
+                  <option value="balanced" ${(sel.aiGambit?.mode || 'balanced') === 'balanced' ? 'selected' : ''}>🤖 S.I.: Balanced Tactical</option>
+                  <option value="offense" ${sel.aiGambit?.mode === 'offense' ? 'selected' : ''}>⚔️ S.I.: Pure Offense</option>
+                  <option value="guard" ${sel.aiGambit?.mode === 'guard' ? 'selected' : ''}>🛡️ S.I.: Guard &amp; Heal</option>
+                  <option value="lock_skill" ${sel.aiGambit?.mode === 'lock_skill' ? 'selected' : ''}>🎯 S.I.: Lock Specific Skill</option>
                 </select>
                 ${sel.aiGambit?.mode === 'lock_skill' ? `
                   <select onchange="App.setUnitAiGambit('${sel.id}', 'lock_skill', this.value)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-amber-400/60 text-amber-200 font-bold">
@@ -3729,7 +3784,7 @@ const App = {
     };
     this.saveState();
     this.renderView();
-    this.toast(`Updated ${u.name}'s Tactical D.I. Gambit!`, 'success');
+    this.toast(`Updated ${u.name}'s Soul Instinct (S.I.)!`, 'success');
   },
 
   equipItemToSlot(unitId, slotKey, itemId) {
@@ -6441,6 +6496,11 @@ const BattleEngine = {
     this.refreshHud();
   },
 
+  setLineDirection(dx, dy) {
+    this.aoeManualDir = { dx, dy };
+    this.refreshHud();
+  },
+
   getLineDirection(ax, ay, originPos = null) {
     if (this.aoeManualDir) return this.aoeManualDir;
     if (originPos) {
@@ -7723,7 +7783,14 @@ const BattleEngine = {
               <span class="font-bold text-rose-200 truncate">
                 Aiming: ${this.actionMode === 'throw' ? 'Throw Prop' : App.getUnitSkillName(sel.id, this.selectedSkill || sel.basicSkill)}
               </span>
-              ${isLineSkill ? `<button onclick="BattleEngine.rotateLineDirection()" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]">↻ Rotate</button>` : ''}
+              ${isLineSkill ? `
+                <div class="flex items-center gap-0.5">
+                  <button onclick="BattleEngine.setLineDirection(0,-1)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Up">▲</button>
+                  <button onclick="BattleEngine.setLineDirection(0,1)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Down">▼</button>
+                  <button onclick="BattleEngine.setLineDirection(-1,0)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Left">◀</button>
+                  <button onclick="BattleEngine.setLineDirection(1,0)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Right">▶</button>
+                </div>
+              ` : ''}
             </div>
             <div class="text-[10px] text-slate-300">
               ${this.aoeAnchorTile

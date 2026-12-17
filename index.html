@@ -406,7 +406,7 @@ const CLASS_TEMPLATES = {
       {
         id: 'ex_advent_destruction', name: '[Ex] Advent of Destruction', apCost: 1, range: 5, mult: 275,
         element: 'Crimson', aoeShape: 'diamond10', targetFilter: 'enemies', includeSelf: false,
-        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
+        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
         cutInQuote: 'TEN RINGS FALL — ALL THINGS END IN ASH!',
         desc: '10-Ring Diamond (Rng 5): Cut-in + 11-hit execution (10×10% + 1×100% finisher).'
       }
@@ -1722,7 +1722,7 @@ const App = {
             <div class="text-[11px] text-sky-200">Locks in Female Valkyrie Sovereign vessel &amp; Storm Lance lineage.</div>
           </button>
           <button onclick="App.completePrologueVesselChoice('male')" class="btn-tactical p-3 rounded-xl bg-amber-950/80 hover:bg-amber-900 border-2 border-amber-400 text-left space-y-1">
-            <div class="font-display font-extrabold text-sm text-white">ðŸ»â€â„ï¸ Ursus — Polar Bear Barbarian</div>
+            <div class="font-display font-extrabold text-sm text-white">🐻‍❄️ Ursus — Polar Bear Barbarian</div>
             <div class="text-[11px] text-amber-200">Locks in Male Ursine Berserker vessel &amp; Glacier Maul lineage.</div>
           </button>
         </div>
@@ -1929,7 +1929,7 @@ const App = {
     if (!u || !sk) return;
     const cur = this.state?.skillReskins?.[`${unitId}:${skillId}`] || { customName: sk.name, quote: sk.cutInQuote || 'STRIKE!', style: 'default', color: '#38bdf8' };
     this.showModal(
-      `âœï¸ Rename & Reskin: ${sk.name}`,
+      `✏️ Rename & Reskin: ${sk.name}`,
       `<div class="space-y-2.5 text-xs">
         <div>
           <label class="font-bold text-amber-300 block mb-1">Custom Skill Name:</label>
@@ -2101,10 +2101,10 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`
+      </button>`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
         <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
@@ -3252,7 +3252,7 @@ const App = {
             <div class="flex-1 min-w-0 p-3 space-y-2.5">
               <div class="p-3 rounded-xl bg-slate-900/95 border border-amber-500/40 space-y-1.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase text-amber-300">Bound Soul Vessel: ${isMale ? 'ðŸ»â€â„ï¸ Ursus (Male)' : 'ðŸª½ Freya (Female)'}</span>
+                  <span class="text-xs font-bold uppercase text-amber-300">Bound Soul Vessel: ${isMale ? '🐻‍❄️ Ursus (Male)' : '🪽 Freya (Female)'}</span>
                   <span class="px-2 py-0.5 rounded bg-rose-950 border border-rose-500/50 text-[10px] font-bold text-rose-200">🔒 Vessel Locked</span>
                 </div>
                 <p class="text-[11px] text-slate-300">
@@ -3885,7 +3885,7 @@ const App = {
                   <div class="min-w-0">
                     <div class="flex items-center gap-1">
                       <span class="font-bold text-white truncate">${dispName}</span>
-                      <button onclick="App.openSkillReskinModal('${sel.id}', '${sk.id}')" class="px-1 py-0.2 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-amber-300" title="Rename & Reskin Skill">âœï¸</button>
+                      <button onclick="App.openSkillReskinModal('${sel.id}', '${sk.id}')" class="px-1 py-0.2 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-amber-300" title="Rename & Reskin Skill">✏️</button>
                       <span class="px-1.5 py-0.2 rounded border font-mono-num text-[10px] font-extrabold shrink-0 ${gInfo.color}">${gInfo.grade}</span>
                     </div>
                     <div class="text-[10px] text-slate-400">
@@ -5993,14 +5993,14 @@ const BattleEngine = {
     this.spawnFloatingText(
       chest.x,
       chest.y - 0.35,
-      isScavenger ? `ðŸ—ï¸ VEX LOCKPICKED ${loot.rarity.toUpperCase()} (${loot.rollPct}%)!` : `📦 OPENED ${loot.rarity.toUpperCase()} CHEST!`,
+      isScavenger ? `🗝️ VEX LOCKPICKED ${loot.rarity.toUpperCase()} (${loot.rollPct}%)!` : `📦 OPENED ${loot.rarity.toUpperCase()} CHEST!`,
       '#fde047',
       'disgaea_pop'
     );
     this.refreshHud();
     App.toast(
       isScavenger
-        ? `ðŸ—ï¸ Shadow Scavenger lockpicked the Alcove Chest for improved ${loot.rarity} gear (${loot.rollPct}% Roll Quality)!`
+        ? `🗝️ Shadow Scavenger lockpicked the Alcove Chest for improved ${loot.rarity} gear (${loot.rollPct}% Roll Quality)!`
         : `📦 Opened Alcove Chest: Found ${loot.name} (${loot.rarity})!`,
       'success'
     );
@@ -7998,7 +7998,7 @@ const BattleEngine = {
           App.navigate('item_world');
           App.showModal(
             '📦 SWALLOWED BY THE CHEST MIMIC!',
-            `<p class="text-xs text-rose-200">The Floor ${capItm.towerFloor || 100} Mimic clamped its fanged lid shut and swallowed <strong>${capItm.name}</strong>! It is now stamped <strong>ðŸš« CAPTURED</strong> across all non-snapshotted modes until you rescue it with <strong>🕯️ Lucid Incense</strong>, <strong>Souls</strong>, or an <strong>📐¡ SOS Friend Beacon</strong>!</p>`,
+            `<p class="text-xs text-rose-200">The Floor ${capItm.towerFloor || 100} Mimic clamped its fanged lid shut and swallowed <strong>${capItm.name}</strong>! It is now stamped <strong>🚫 CAPTURED</strong> across all non-snapshotted modes until you rescue it with <strong>🕯️ Lucid Incense</strong>, <strong>Souls</strong>, or an <strong>📡 SOS Friend Beacon</strong>!</p>`,
             [{ label: 'Go to Dreaming Spire Rescue', primary: true, onClick: () => App.closeModal() }]
           );
           return true;
@@ -8129,7 +8129,7 @@ const BattleEngine = {
         ` : ''}
         ${adjAlcoveChest && sel.ap >= 1 ? `
           <button onclick="BattleEngine.finalizePreviewMoveIfAny(BattleEngine.units.find(x=>x.id==='${sel.id}')); BattleEngine.openAlcoveChestWithUnit('${sel.id}');" class="btn-tactical w-full py-1.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">
-            ${sel.classId === 'Scavenger' ? 'ðŸ—ï¸ Lockpick Alcove Chest (+Rarity & Roll! 1 AP)' : '📦 Open Alcove Chest (1 AP)'}
+            ${sel.classId === 'Scavenger' ? '🗝️ Lockpick Alcove Chest (+Rarity & Roll! 1 AP)' : '📦 Open Alcove Chest (1 AP)'}
           </button>
         ` : ''}
         ${adjPayphone && sel.ap >= 1 ? `
@@ -8148,7 +8148,7 @@ const BattleEngine = {
               <span class="font-bold text-rose-200 truncate">
                 Aiming: ${this.actionMode === 'throw' ? 'Throw Prop' : App.getUnitSkillName(sel.id, this.selectedSkill || sel.basicSkill)}
               </span>
-              ${isLineSkill ? `<button onclick="BattleEngine.rotateLineDirection()" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]">â†» Rotate</button>` : ''}
+              ${isLineSkill ? `<button onclick="BattleEngine.rotateLineDirection()" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]">↻ Rotate</button>` : ''}
             </div>
             <div class="text-[10px] text-slate-300">
               ${this.aoeAnchorTile

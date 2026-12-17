@@ -2392,7 +2392,8 @@ const App = {
     if (!canvas) return;
     const cols = this.architectCols || 28;
     const rows = this.architectRows || 16;
-    const ts = Math.round(40 * (this.architectZoom || 1));
+    const ts = 40;
+    const zoom = this.architectZoom || 1;
     canvas.width = cols * ts;
     canvas.height = rows * ts;
     const ctx = canvas.getContext('2d');

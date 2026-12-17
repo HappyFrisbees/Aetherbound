@@ -527,6 +527,32 @@ const CLASS_TEMPLATES = {
       }
     ]
   },
+  SinSovereign: {
+    id: 'SinSovereign', name: 'Sin (Advent of Destruction)', isUnique: true, archetype: 'Berserker',
+    damageStyle: 'nether_glitch', baseAp: 3, move: 5, allAccessorySlots: true,
+    lv1:  { hp: 185, atk: 34, def: 20, spd: 20, crit: 8, throw: 6 },
+    lv100:{ hp: 3100, atk: 580, def: 340, spd: 280, crit: 30, throw: 10 },
+    palette: { primary: '#18181b', secondary: '#e11d48', hair: '#f8fafc', skin: '#e2e8f0', weapon: 'TwoHanded', crest: 'demon_wings', cape: '#4c0519' },
+    basicSkill: {
+      id: 'basic_sin_slash', name: 'Destruction Edge', apCost: 1, range: 2, mult: 145,
+      element: 'Umbral', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
+      desc: 'Range 2: Reality-shearing strike.'
+    },
+    skills: [
+      {
+        id: 'sk_apocalypse_meteor', name: 'Apocalypse Meteor', apCost: 1, range: 4, mult: 240,
+        element: 'Crimson', aoeShape: 'diamond5', targetFilter: 'enemies', includeSelf: false,
+        hits: 6, cutInQuote: 'WE ARE SIN — BURN TO CINDER!',
+        desc: '10-Ring Impact • 6-Hit AoE Meteor Storm.'
+      },
+      {
+        id: 'ex_reality_fracture', name: '[Ex] Reality Fracture Scythe', apCost: 2, range: 3, mult: 360,
+        element: 'Umbral', aoeShape: 'line', targetFilter: 'enemies', includeSelf: false,
+        ignoreDef: true, obliterateCorpse: true, cutInQuote: 'SEVERED FROM EXISTENCE.',
+        desc: 'Monochrome Screen-Split • Ignores DEF • Obliterates Corpses.'
+      }
+    ]
+  },
   NetherDemon: {
     id: 'NetherDemon', name: 'Nether Arch-Demon', isUnique: true, archetype: 'Berserker',
     damageStyle: 'nether_glitch', baseAp: 2, move: 4,
@@ -1611,6 +1637,7 @@ const App = {
   architectBgImg: null,
   architectSpriteImg: null,
   architectSpriteSliceFrame: 0,
+  architectZoom: 1,
 
   async init() {
     try {
@@ -1754,7 +1781,7 @@ const App = {
     } else {
       mc.name = 'Sin';
       mc.visualId = this.sinVariant === 'tan' ? 'sin_tan' : 'sin_pale';
-      mc.classId = 'NetherDemon';
+      mc.classId = 'SinSovereign';
       this.toast(`🩸 Advent of Destruction active: Playing as Sin (${this.sinVariant})!`, 'success');
     }
     this.saveState();
@@ -1932,13 +1959,13 @@ const App = {
 
   scheduleHomeDockRecess() {
     if (this.homeDockTimer) clearTimeout(this.homeDockTimer);
-    if (this.currentView !== 'home') return;
+    if (this.currentView === 'battle') return;
     this.homeDockTimer = setTimeout(() => {
-      if (this.currentView === 'home') {
+      if (this.currentView !== 'battle') {
         this.homeDockRecessed = true;
         this.syncBottomDockVisibility();
       }
-    }, 3600);
+    }, 3200);
   },
 
   wakeHomeDock() {
@@ -1959,7 +1986,7 @@ const App = {
     }
 
     dock.classList.remove('hidden');
-    if (this.currentView === 'home' && this.homeDockRecessed) {
+    if (this.currentView !== 'battle' && this.homeDockRecessed) {
       dock.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
       wake.classList.remove('hidden');
     } else {
@@ -2237,7 +2264,16 @@ const App = {
           </div>
 
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-            <div class="font-bold text-cyan-300">2. Test Background &amp; Sprite Scale</div>
+            <div class="font-bold text-cyan-300">2. Test Background, Zoom &amp; Sprite Scale</div>
+            <div class="flex flex-wrap gap-1">
+              <button onclick="App.loadArchitectBuiltinBg('C101_bg','Street')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-sky-500/50 text-[10px] text-sky-200 font-bold">C101</button>
+              <button onclick="App.loadArchitectBuiltinBg('tower_bg','Spire')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-purple-500/50 text-[10px] text-purple-200 font-bold">TW001</button>
+              <button onclick="App.loadArchitectBuiltinBg('abyss_bg','Abyss')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-emerald-500/50 text-[10px] text-emerald-200 font-bold">AN001</button>
+              <button onclick="App.loadArchitectBuiltinBg('nether_bg','Nether')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-rose-500/50 text-[10px] text-rose-200 font-bold">N101</button>
+              <button onclick="App.architectZoom=Math.max(0.5,+(App.architectZoom-0.25).toFixed(2)); App.redrawArchitectCanvas();" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold">−</button>
+              <button onclick="App.architectZoom=Math.min(2.5,+(App.architectZoom+0.25).toFixed(2)); App.redrawArchitectCanvas();" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold">+</button>
+              <button onclick="App.architectZoom=1; App.redrawArchitectCanvas();" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-amber-500/50 text-[10px] text-amber-300 font-bold">100%</button>
+            </div>
             <div class="grid grid-cols-2 gap-1.5">
               <label class="btn-tactical cursor-pointer py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/50 text-center text-cyan-200 font-bold">
                 🖼 Load Stage BG
@@ -2286,6 +2322,17 @@ const App = {
     this.architectRows = r;
     this.architectTiles = {};
     this.renderView();
+  },
+
+  loadArchitectBuiltinBg(bgKey, label) {
+    const img = SpriteBakery.externalBackgrounds?.[bgKey];
+    if (img && img.width > 0) {
+      this.architectBgImg = img;
+      this.redrawArchitectCanvas();
+      this.toast(`Loaded built-in ${label} background!`, 'success');
+    } else {
+      this.toast(`Built-in ${label} art not loaded yet — upload it in Profile > Assets or load a local file.`, 'warn');
+    }
   },
 
   loadArchitectTestBg(evt) {
@@ -2341,7 +2388,7 @@ const App = {
     if (!canvas) return;
     const cols = this.architectCols || 28;
     const rows = this.architectRows || 16;
-    const ts = 40;
+    const ts = Math.round(40 * (this.architectZoom || 1));
     canvas.width = cols * ts;
     canvas.height = rows * ts;
     const ctx = canvas.getContext('2d');
@@ -4556,11 +4603,10 @@ const App = {
 
     return `
     <div class="flex-1 min-h-0 flex flex-col gap-2.5 view-enter overflow-hidden">
-      <div class="shrink-0 glass-panel rounded-2xl p-3 border border-orange-500/40 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">Forge &amp; Altar Ascension</span>
-            <h2 class="font-display text-base font-bold text-white">Refine (+), Altar Rarity Ascension &amp; Shard Up-Craft</h2>
+      <div class="shrink-0 glass-panel rounded-xl px-2.5 py-1.5 border border-orange-500/40 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-xs sm:text-sm font-bold text-orange-300">⚒ Forge &amp; Altar</span>
           </div>
           <div class="flex flex-wrap items-center gap-1">
             ${RARITY_LADDER.map((r, idx) => `

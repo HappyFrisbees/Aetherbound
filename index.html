@@ -8591,5 +8591,371 @@ const BattleEngine = {
 
 window.addEventListener('DOMContentLoaded', () => App.init());
 </script>
+
+<script>
+/* === AETHERBOUND_ARCHITECT_HUB_V1 === */
+(function () {
+  const GRID_W = 30;
+  const GRID_H = 20;
+  const WALL_MAX_HP = 100;
+
+  const TILE = {
+    FLOOR: 0,
+    WALL: 1,
+    VOID: 2,
+    GOAL: 3,
+    SPAWN: 4,
+  };
+
+  function createDefaultMap() {
+    const tiles = [];
+    for (let y = 0; y < GRID_H; y++) {
+      const row = [];
+      for (let x = 0; x < GRID_W; x++) {
+        const isBorder = x === 0 || y === 0 || x === GRID_W - 1 || y === GRID_H - 1;
+        if (x === GRID_W - 2 && y === Math.floor(GRID_H / 2)) {
+          row.push({ type: TILE.GOAL, hp: 0 });
+        } else if (x === 2 && y === Math.floor(GRID_H / 2)) {
+          row.push({ type: TILE.SPAWN, hp: 0 });
+        } else if (isBorder) {
+          row.push({ type: TILE.WALL, hp: WALL_MAX_HP });
+        } else {
+          row.push({ type: TILE.FLOOR, hp: 0 });
+        }
+      }
+      tiles.push(row);
+    }
+    return tiles;
+  }
+
+  function createDefaultEntities() {
+    return {
+      player: { id: 'player', name: 'Sin', x: 2, y: Math.floor(GRID_H / 2), hp: 1000, maxHp: 1000 },
+      enemies: [
+        // Cluster 1: 2p
+        { id: 'e1', name: 'Sentinel A', cluster: '2p', x: 8, y: 8, hp: 300, maxHp: 300, alive: true },
+        { id: 'e2', name: 'Sentinel B', cluster: '2p', x: 8, y: 11, hp: 300, maxHp: 300, alive: true },
+        // Cluster 2: 3p
+        { id: 'e3', name: 'Raider A', cluster: '3p', x: 16, y: 6, hp: 300, maxHp: 300, alive: true },
+        { id: 'e4', name: 'Raider B', cluster: '3p', x: 16, y: 10, hp: 300, maxHp: 300, alive: true },
+        { id: 'e5', name: 'Raider C', cluster: '3p', x: 16, y: 14, hp: 300, maxHp: 300, alive: true },
+        // Cluster 3: 3p
+        { id: 'e6', name: 'Guard A', cluster: '3p', x: 24, y: 7, hp: 350, maxHp: 350, alive: true },
+        { id: 'e7', name: 'Guard B', cluster: '3p', x: 24, y: 10, hp: 350, maxHp: 350, alive: true },
+        { id: 'e8', name: 'Guard C', cluster: '3p', x: 24, y: 13, hp: 350, maxHp: 350, alive: true },
+      ],
+    };
+  }
+
+  window.ArchitectHub = {
+    isOpen: false,
+    activeTab: 'arena', // 'grid' | 'arena' | 'forge'
+    paintBrush: TILE.WALL,
+    knockbackPower: 2,
+    map: createDefaultMap(),
+    entities: createDefaultEntities(),
+    logLines: ['Ring-Out Arena ready (30×20). Click adjacent/near enemy to Knockback!'],
+    customSkills: JSON.parse(localStorage.getItem('aether_custom_skills') || '[]'),
+
+    open(tab) {
+      if (tab) this.activeTab = tab;
+      this.isOpen = true;
+      this.ensureModal();
+      this.render();
+      const el = document.getElementById('architectHubModal');
+      if (el) el.style.display = 'flex';
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('architectHubModal');
+      if (el) el.style.display = 'none';
+    },
+
+    resetArena() {
+      this.map = createDefaultMap();
+      this.entities = createDefaultEntities();
+      this.logLines = ['Arena reset! All 1-tile destructible border walls restored to 100 HP.'];
+      this.render();
+    },
+
+    addLog(msg) {
+      this.logLines.unshift(msg);
+      if (this.logLines.length > 6) this.logLines.pop();
+    },
+
+    paintTile(x, y) {
+      if (x < 0 || y < 0 || x >= GRID_W || y >= GRID_H) return;
+      const t = this.map[y][x];
+      if (this.paintBrush === TILE.WALL) {
+        t.type = TILE.WALL;
+        t.hp = WALL_MAX_HP;
+      } else {
+        t.type = this.paintBrush;
+        t.hp = 0;
+      }
+      this.render();
+    },
+
+    movePlayerTo(x, y) {
+      if (x < 0 || y < 0 || x >= GRID_W || y >= GRID_H) return;
+      const t = this.map[y][x];
+      const enemy = this.entities.enemies.find((e) => e.alive && e.x === x && e.y === y);
+      if (enemy) {
+        this.knockbackEnemy(enemy);
+        return;
+      }
+      if (t.type === TILE.WALL || t.type === TILE.VOID) {
+        this.addLog(t.type === TILE.VOID ? 'Cannot walk into an open Ring-Out Void tile.' : 'Blocked by destructible border wall.');
+        this.render();
+        return;
+      }
+      this.entities.player.x = x;
+      this.entities.player.y = y;
+      if (t.type === TILE.GOAL) {
+        this.addLog('★ Reached Clear Flag / Portal! Arena Cleared!');
+      }
+      this.render();
+    },
+
+    knockbackEnemy(enemy) {
+      const p = this.entities.player;
+      let dx = Math.sign(enemy.x - p.x);
+      let dy = Math.sign(enemy.y - p.y);
+      if (dx === 0 && dy === 0) dx = 1;
+
+      const dist = Number(this.knockbackPower) || 2;
+      let knockedOut = false;
+      for (let step = 0; step < dist; step++) {
+        const nx = enemy.x + dx;
+        const ny = enemy.y + dy;
+        if (nx < 0 || ny < 0 || nx >= GRID_W || ny >= GRID_H) {
+          enemy.alive = false;
+          knockedOut = true;
+          this.addLog(`💥 RING-OUT KO! ${enemy.name} was launched off the arena!`);
+          break;
+        }
+        const nextTile = this.map[ny][nx];
+        if (nextTile.type === TILE.VOID) {
+          enemy.alive = false;
+          knockedOut = true;
+          this.addLog(`💥 RING-OUT INSTANT KO! ${enemy.name} fell into the broken wall gap!`);
+          break;
+        }
+        if (nextTile.type === TILE.WALL) {
+          const wallDmg = 50;
+          const slamDmg = 60;
+          nextTile.hp = Math.max(0, nextTile.hp - wallDmg);
+          enemy.hp = Math.max(0, enemy.hp - slamDmg);
+          if (nextTile.hp === 0) {
+            nextTile.type = TILE.VOID;
+            this.addLog(`🧱 Wall at (${nx},${ny}) SHATTERED into a Ring-Out Void! ${enemy.name} took ${slamDmg} slam dmg.`);
+          } else {
+            this.addLog(`Wall at (${nx},${ny}) took ${wallDmg} dmg (${nextTile.hp} HP left). ${enemy.name} took ${slamDmg} slam dmg.`);
+          }
+          if (enemy.hp === 0) {
+            enemy.alive = false;
+            this.addLog(`☠️ ${enemy.name} was KO'd by wall slam!`);
+          }
+          break;
+        }
+        const blocker = this.entities.enemies.find((e) => e.alive && e.x === nx && e.y === ny);
+        if (blocker) {
+          enemy.hp = Math.max(0, enemy.hp - 35);
+          blocker.hp = Math.max(0, blocker.hp - 35);
+          this.addLog(`${enemy.name} slammed into ${blocker.name} (35 dmg each).`);
+          if (enemy.hp === 0) enemy.alive = false;
+          if (blocker.hp === 0) blocker.alive = false;
+          break;
+        }
+        enemy.x = nx;
+        enemy.y = ny;
+      }
+      if (!knockedOut && enemy.alive) {
+        this.addLog(`Knockback pushed ${enemy.name} to (${enemy.x},${enemy.y}).`);
+      }
+      this.render();
+    },
+
+    saveCustomSkill() {
+      const name = (document.getElementById('sfName')?.value || '').trim();
+      if (!name) return;
+      const skill = {
+        id: 'custom_' + Date.now(),
+        name,
+        mult: parseFloat(document.getElementById('sfMult')?.value || '2.0'),
+        range: parseInt(document.getElementById('sfRange')?.value || '3', 10),
+        knockbackDist: parseInt(document.getElementById('sfKnockback')?.value || '2', 10),
+        hits: parseInt(document.getElementById('sfHits')?.value || '1', 10),
+        shape: document.getElementById('sfShape')?.value || 'single',
+      };
+      this.customSkills.push(skill);
+      localStorage.setItem('aether_custom_skills', JSON.stringify(this.customSkills));
+      this.render();
+    },
+
+    deleteCustomSkill(id) {
+      this.customSkills = this.customSkills.filter((s) => s.id !== id);
+      localStorage.setItem('aether_custom_skills', JSON.stringify(this.customSkills));
+      this.render();
+    },
+
+    ensureModal() {
+      if (document.getElementById('architectHubModal')) return;
+      const modal = document.createElement('div');
+      modal.id = 'architectHubModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:none;align-items:center;justify-content:center;padding:12px;font-family:Inter,system-ui,sans-serif;color:#f8fafc;';
+      modal.innerHTML = `<div id="architectHubInner" style="width:100%;max-width:1180px;max-height:94vh;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px;box-shadow:0 25px 60px rgba(0,0,0,0.65);"></div>`;
+      document.body.appendChild(modal);
+    },
+
+    render() {
+      const inner = document.getElementById('architectHubInner');
+      if (!inner) return;
+      const aliveCount = this.entities.enemies.filter((e) => e.alive).length;
+
+      const tabsHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:10px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:16px;color:#fbbf24;margin-right:8px;">📐 Architect Hub</span>
+            <button onclick="ArchitectHub.activeTab='grid';ArchitectHub.render();" style="padding:6px 12px;border-radius:8px;border:1px solid #475569;cursor:pointer;background:${this.activeTab === 'grid' ? '#7c3aed' : '#1e293b'};color:#fff;font-weight:600;">1. Grid Architect</button>
+            <button onclick="ArchitectHub.activeTab='arena';ArchitectHub.render();" style="padding:6px 12px;border-radius:8px;border:1px solid #475569;cursor:pointer;background:${this.activeTab === 'arena' ? '#7c3aed' : '#1e293b'};color:#fff;font-weight:600;">2. Ring-Out Arena (30×20)</button>
+            <button onclick="ArchitectHub.activeTab='forge';ArchitectHub.render();" style="padding:6px 12px;border-radius:8px;border:1px solid #475569;cursor:pointer;background:${this.activeTab === 'forge' ? '#7c3aed' : '#1e293b'};color:#fff;font-weight:600;">3. Skill Forge</button>
+          </div>
+          <button onclick="ArchitectHub.close();" style="padding:6px 12px;border-radius:8px;border:1px solid #475569;background:#334155;color:#fff;cursor:pointer;font-weight:700;">✕ Close</button>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      if (this.activeTab === 'grid' || this.activeTab === 'arena') {
+        const gridCells = [];
+        for (let y = 0; y < GRID_H; y++) {
+          for (let x = 0; x < GRID_W; x++) {
+            const t = this.map[y][x];
+            const isPlayer = this.entities.player.x === x && this.entities.player.y === y;
+            const enemy = this.entities.enemies.find((e) => e.alive && e.x === x && e.y === y);
+
+            let bg = '#1e293b';
+            let label = '';
+            let title = `(${x},${y})`;
+            if (t.type === TILE.WALL) {
+              bg = t.hp > 50 ? '#64748b' : '#b45309';
+              label = t.hp === WALL_MAX_HP ? '■' : String(t.hp);
+              title = `Wall (${x},${y}) HP: ${t.hp}/${WALL_MAX_HP}`;
+            } else if (t.type === TILE.VOID) {
+              bg = '#020617';
+              label = '·';
+              title = `RING-OUT VOID (${x},${y})`;
+            } else if (t.type === TILE.GOAL) {
+              bg = '#065f46';
+              label = '★';
+              title = `Clear Flag / Portal (${x},${y})`;
+            } else if (t.type === TILE.SPAWN) {
+              bg = '#1e3a8a';
+            }
+
+            if (isPlayer) {
+              bg = '#7c3aed';
+              label = 'S';
+              title = `Sin (${x},${y})`;
+            } else if (enemy) {
+              bg = '#be123c';
+              label = 'E';
+              title = `${enemy.name} (${enemy.cluster}) HP: ${enemy.hp}/${enemy.maxHp} — click to Knockback!`;
+            }
+
+            const clickHandler = this.activeTab === 'grid'
+              ? `ArchitectHub.paintTile(${x},${y})`
+              : `ArchitectHub.movePlayerTo(${x},${y})`;
+
+            gridCells.push(
+              `<button title="${title}" onclick="${clickHandler}" style="width:100%;aspect-ratio:1/1;border:1px solid rgba(148,163,184,0.18);background:${bg};color:#fff;font-size:10px;font-weight:700;padding:0;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">${label}</button>`
+            );
+          }
+        }
+
+        const controls = this.activeTab === 'grid'
+          ? `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+              <span style="font-size:12px;color:#cbd5e1;">Brush:</span>
+              <button onclick="ArchitectHub.paintBrush=${TILE.FLOOR};ArchitectHub.render();" style="padding:4px 10px;border-radius:6px;background:${this.paintBrush === TILE.FLOOR ? '#0ea5e9' : '#334155'};color:#fff;border:none;cursor:pointer;">Floor</button>
+              <button onclick="ArchitectHub.paintBrush=${TILE.WALL};ArchitectHub.render();" style="padding:4px 10px;border-radius:6px;background:${this.paintBrush === TILE.WALL ? '#0ea5e9' : '#334155'};color:#fff;border:none;cursor:pointer;">Destructible Wall (100 HP)</button>
+              <button onclick="ArchitectHub.paintBrush=${TILE.VOID};ArchitectHub.render();" style="padding:4px 10px;border-radius:6px;background:${this.paintBrush === TILE.VOID ? '#0ea5e9' : '#334155'};color:#fff;border:none;cursor:pointer;">Ring-Out Void</button>
+              <button onclick="ArchitectHub.resetArena();" style="padding:4px 10px;border-radius:6px;background:#dc2626;color:#fff;border:none;cursor:pointer;margin-left:auto;">Reset 30×20 Map</button>
+            </div>
+          `
+          : `
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+              <span style="font-size:12px;color:#cbd5e1;">Click any tile to move <strong>Sin (S)</strong> • Click any <strong>Enemy (E)</strong> to knock back!</span>
+              <label style="font-size:12px;color:#fbbf24;">Knockback Tiles:
+                <select onchange="ArchitectHub.knockbackPower=Number(this.value);" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:2px 6px;">
+                  ${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${this.knockbackPower === n ? 'selected' : ''}>${n}</option>`).join('')}
+                </select>
+              </label>
+              <span style="font-size:12px;color:#94a3b8;">Enemies Alive: <strong>${aliveCount}/8</strong></span>
+              <button onclick="ArchitectHub.resetArena();" style="padding:4px 10px;border-radius:6px;background:#dc2626;color:#fff;border:none;cursor:pointer;margin-left:auto;">Reset Arena</button>
+            </div>
+          `;
+
+        bodyHtml = `
+          ${controls}
+          <div style="display:grid;grid-template-columns:repeat(${GRID_W}, minmax(0, 1fr));gap:1px;background:#0f172a;border:2px solid #475569;border-radius:8px;overflow:hidden;margin-bottom:10px;">
+            ${gridCells.join('')}
+          </div>
+          <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px 10px;font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:2px;">
+            ${this.logLines.map((ln) => `<div>• ${ln}</div>`).join('')}
+          </div>
+        `;
+      } else {
+        const list = this.customSkills.length
+          ? this.customSkills.map((s) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:8px 12px;border-radius:8px;border:1px solid #334155;">
+                <div><strong>${s.name}</strong> • ${s.mult}× • Rng ${s.range} • ${s.shape} • KB ${s.knockbackDist} • ${s.hits} hit(s)</div>
+                <button onclick="ArchitectHub.deleteCustomSkill('${s.id}')" style="background:#be123c;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;">Delete</button>
+              </div>
+            `).join('')
+          : `<div style="color:#94a3b8;font-size:13px;">No forged skills yet. Draft one above!</div>`;
+
+        bodyHtml = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
+            <input id="sfName" placeholder="Skill Name" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
+            <input id="sfMult" type="number" step="0.1" value="2.5" placeholder="Multiplier" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
+            <input id="sfRange" type="number" value="3" placeholder="Range" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
+            <input id="sfKnockback" type="number" value="2" placeholder="Knockback" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
+            <input id="sfHits" type="number" value="1" placeholder="Hits" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
+            <select id="sfShape" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;">
+              <option value="single">single</option>
+              <option value="line">line</option>
+              <option value="cross">cross</option>
+              <option value="diamond10">diamond10</option>
+            </select>
+          </div>
+          <button onclick="ArchitectHub.saveCustomSkill();" style="padding:8px 16px;border-radius:8px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;margin-bottom:14px;">+ Save Forged Skill</button>
+          <div style="display:flex;flex-direction:column;gap:8px;">${list}</div>
+        `;
+      }
+
+      inner.innerHTML = tabsHtml + bodyHtml;
+    },
+  };
+
+  function mountButton() {
+    if (document.getElementById('architectLauncherBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'architectLauncherBtn';
+    btn.textContent = '📐 Architect';
+    btn.onclick = () => window.ArchitectHub.open('arena');
+    btn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9990;padding:8px 14px;border-radius:999px;border:1px solid #fbbf24;background:linear-gradient(135deg,#1e1b4b,#581c87);color:#fef3c7;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.45);';
+    document.body.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountButton);
+  } else {
+    mountButton();
+  }
+})();
+</script>
+
 </body>
 </html>

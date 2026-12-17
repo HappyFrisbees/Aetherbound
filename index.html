@@ -388,14 +388,28 @@ const CLASS_TEMPLATES = {
   },
   SinSovereign: {
     id: 'SinSovereign', name: 'Sin Sovereign', isUnique: true, archetype: 'SinSovereign',
-    lv1:   { hp: 210, atk: 42, def: 18, spd: 15, crit: 18, throw: 4 },
-    lv100: { hp: 3200, atk: 620, def: 280, spd: 95, crit: 38, throw: 6 },
-    baseStats: { hp: 210, atk: 42, def: 18, spd: 15, crit: 18, throw: 4 },
-    stats: { hp: 210, atk: 42, def: 18, spd: 15, crit: 18, throw: 4 },
-    moveRange: 4, jump: 2,
-    weaponType: 'TwoHanded',
+    damageStyle: 'nether_glitch', baseAp: 2, move: 4,
+    lv1:   { hp: 165, atk: 29, def: 17, spd: 16, crit: 8,  throw: 4 },
+    lv100: { hp: 2850, atk: 520, def: 295, spd: 215, crit: 32, throw: 7 },
     palette: { primary: '#9f1239', secondary: '#fb7185', hair: '#f8fafc', skin: '#f5d0c5', weapon: 'TwoHanded', crest: 'crown', cape: '#1e1b4b' },
-    skills: ['Severance Scythe', '10-Ring Meteor', 'Reality Fracture']
+    basicSkill: {
+      id: 'basic_scythe', name: 'Severance Scythe', apCost: 1, range: 2, mult: 135,
+      element: 'Umbral', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
+      desc: 'Range 2: Sweeping scythe cleave laced with umbral destruction.'
+    },
+    skills: [
+      {
+        id: 'sk_reality_fracture', name: 'Reality Fracture', apCost: 1, range: 3, mult: 185,
+        element: 'Umbral', aoeShape: 'line', targetFilter: 'enemies', includeSelf: false,
+        desc: 'Line (3T): Splits the battlefield along a fracture line.'
+      },
+      {
+        id: 'ex_advent_destruction', name: '[Ex] Advent of Destruction', apCost: 1, range: 5, mult: 275,
+        element: 'Crimson', aoeShape: 'diamond10', targetFilter: 'enemies', includeSelf: false,
+        cutInQuote: 'TEN RINGS FALL — ALL THINGS END IN ASH!',
+        desc: '10-Ring Diamond (Rng 5): Cut-in + massive sovereign meteor execution.'
+      }
+    ]
   },
   Valkyrie: {
     id: 'Valkyrie', name: 'Valkyrie', isUnique: false, archetype: 'Valkyrie',
@@ -784,7 +798,8 @@ const PROP_ASSET_KEYS = {
   Ballista:   ['prop_ballista'],
   Chest:      ['prop_chest'],
   MimicBoss:  ['prop_mimic_boss'],
-  WaterMain:  ['prop_watermain']
+  WaterMain:       ['prop_watermain'],
+  sin_scythe_prop: ['sin_scythe_prop']
 };
 
 const GENERIC_VALKYRIE_PALETTE = {
@@ -1784,6 +1799,79 @@ const App = {
     }
   },
 
+  buildTapCount: 0,
+  sinUnlocked: false,
+  sinVariant: 'pale',
+  assetCatFilter: 'all',
+  assetStatusFilter: 'all',
+
+  openSinSwitchModal() {
+    const mc = this.state.roster[0];
+    if (!mc) return;
+    if ((mc.visualId || '').startsWith('sin')) {
+      this.toggleSinVessel();
+      return;
+    }
+    const genderLabel = this.state.lockedVesselGender === 'male' ? 'Male' : 'Female';
+    this.showModal(
+      '🩸 Advent of Destruction — Switch to Sin',
+      `<div class="space-y-3 text-xs">
+        <p class="text-slate-300">Choose your <strong>Sin (${genderLabel})</strong> vessel variant before confirming:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="App.confirmSinVessel('pale')" class="btn-tactical p-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border-2 border-rose-400 text-white font-extrabold text-xs">
+            ⚪ Pale (${genderLabel})
+          </button>
+          <button onclick="App.confirmSinVessel('tan')" class="btn-tactical p-3 rounded-xl bg-amber-950/80 hover:bg-amber-900 border-2 border-amber-400 text-amber-100 font-extrabold text-xs">
+            🟤 Tan (${genderLabel})
+          </button>
+        </div>
+      </div>`,
+      [{ label: 'Cancel', onClick: () => this.closeModal() }]
+    );
+  },
+
+  confirmSinVessel(variant) {
+    this.sinVariant = variant === 'tan' ? 'tan' : 'pale';
+    this.closeModal();
+    this.toggleSinVessel();
+  },
+
+  toggleSinVessel() {
+    const mc = this.state.roster[0];
+    if (!mc) return;
+    const isMale = this.state.lockedVesselGender === 'male';
+    if ((mc.visualId || '').startsWith('sin')) {
+      mc.name = isMale ? 'Ursus' : 'Freya';
+      mc.visualId = isMale ? 'barbarian' : 'freya';
+      mc.classId = isMale ? 'Barbarian' : 'Valkyrie';
+      this.toast(`Reverted to ${mc.name}.`, 'info');
+    } else {
+      mc.name = 'Sin';
+      mc.visualId = `sin_${this.sinVariant}_${isMale ? 'male' : 'female'}`;
+      mc.classId = 'SinSovereign';
+      this.toast(`🩸 Advent of Destruction active: Playing as Sin (${this.sinVariant} ${isMale ? 'male' : 'female'})!`, 'success');
+    }
+    this.saveState();
+    this.renderView();
+  },
+
+  handleAndroidBuildTap() {
+    if (this.sinUnlocked) {
+      this.toast('🩸 Sin (Advent of Destruction) is already unlocked!', 'info');
+      return;
+    }
+    this.buildTapCount = (this.buildTapCount || 0) + 1;
+    const rem = 10 - this.buildTapCount;
+    if (rem > 0) {
+      if (rem <= 5) this.toast(`You are ${rem} tap${rem === 1 ? '' : 's'} away from unlocking Destruction...`, 'warn');
+    } else {
+      this.sinUnlocked = true;
+      this.saveState();
+      this.renderView();
+      this.toast('🩸 Advent of Destruction Unlocked: SIN is now available!', 'success');
+    }
+  },
+
   toggleFullscreen() {
     try {
       const docEl = document.documentElement;
@@ -1944,7 +2032,7 @@ const App = {
         this.homeDockRecessed = true;
         this.syncBottomDockVisibility();
       }
-    }, 2600);
+    }, 2200);
   },
 
   wakeHomeDock() {
@@ -2003,10 +2091,10 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`
+      </button>`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
         <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
@@ -3138,20 +3226,20 @@ const App = {
             📐 Stage Grid Architect
           </button>
         </div>
-        <span class="font-mono-num text-xs text-slate-400">Build ${BUILD_INFO.version}</span>
+        <button onclick="App.handleAndroidBuildTap()" class="btn-tactical font-mono-num text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 hover:border-rose-400">Build ${BUILD_INFO.version}</button>
       </div>
 
       ${tab === 'profile' ? `
         <div class="glass-panel rounded-2xl p-4 border border-slate-700/80 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <div class="md:col-span-4 flex flex-col items-center gap-2">
-              <div class="relative w-32 h-32 ${shapeCls} ${frameObj.borderCls} overflow-hidden bg-slate-950 shadow-xl">
+          <div class="flex flex-col sm:flex-row items-stretch gap-0 rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950/60">
+            <div class="sm:w-40 shrink-0 flex flex-col items-center justify-center p-3 bg-slate-950/90 border-b sm:border-b-0 sm:border-r border-slate-700/80 gap-1.5">
+              <div class="relative w-28 h-28 ${shapeCls} ${frameObj.borderCls} overflow-hidden bg-slate-950 shadow-xl">
                 <img src="${portraitUrl}" class="w-full h-full object-cover" />
-                <img src="${chibiUrl}" class="w-14 h-14 object-contain absolute bottom-0 right-0" />
+                <img src="${chibiUrl}" class="w-12 h-12 object-contain absolute bottom-0 right-0" />
               </div>
               <div class="text-xs font-mono-num text-amber-300 font-bold">${mc.name} • Lv.${mc.level}</div>
             </div>
-            <div class="md:col-span-8 space-y-2.5">
+            <div class="flex-1 min-w-0 p-3 space-y-2.5">
               <div class="p-3 rounded-xl bg-slate-900/95 border border-amber-500/40 space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold uppercase text-amber-300">Bound Soul Vessel: ${isMale ? '🐻‍❄️ Ursus (Male)' : '🪽 Freya (Female)'}</span>
@@ -3160,9 +3248,16 @@ const App = {
                 <p class="text-[11px] text-slate-300">
                   Your vessel was bound at game start. Switch vessels for free at the <strong>Act 1 (1-5) Crossroads of the Soul</strong>—or perform an emergency <strong>Total Soul Severance</strong> below (costs <strong>ALL HL, Souls, Shards &amp; unequipped items</strong>).
                 </p>
-                <button onclick="App.promptTotalSoulSeverance()" class="btn-tactical px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-500/70 text-rose-100 font-extrabold text-xs">
-                  🩸 Total Soul Severance → Switch to ${isMale ? 'Freya (Female)' : 'Ursus (Male)'}
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="App.promptTotalSoulSeverance()" class="btn-tactical px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-500/70 text-rose-100 font-extrabold text-xs">
+                    🩸 Total Soul Severance → Switch to ${isMale ? 'Freya (Female)' : 'Ursus (Male)'}
+                  </button>
+                  ${this.sinUnlocked ? `
+                    <button onclick="App.openSinSwitchModal()" class="btn-tactical px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-500/70 text-rose-100 font-extrabold text-xs">
+                      ${(this.state.roster[0]?.visualId || '').startsWith('sin') ? '✓ Playing as Sin (Revert)' : '🩸 Switch to Sin'}
+                    </button>
+                  ` : ''}
+                </div>
               </div>
 
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 font-mono-num text-xs text-center">
@@ -3229,31 +3324,71 @@ const App = {
             </button>
           </div>
 
+          <div class="flex flex-wrap gap-1 items-center pb-1">
+            ${[{id:'all',l:'All'},{id:'bg',l:'BG'},{id:'port',l:'Portraits'},{id:'spr',l:'Sprites'},{id:'prop',l:'Props'}].map(c => `<button onclick="App.assetCatFilter='${c.id}'; App.renderView();" class="btn-tactical px-2 py-0.5 rounded font-bold border ${this.assetCatFilter === c.id ? 'bg-cyan-500 text-slate-950 border-cyan-200' : 'bg-slate-900 text-slate-300 border-slate-700'}">${c.l}</button>`).join('')}
+            <select onchange="App.assetStatusFilter=this.value; App.renderView();" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 font-bold text-[11px]">
+              <option value="all" ${this.assetStatusFilter === 'all' ? 'selected' : ''}>All Status</option>
+              <option value="loaded" ${this.assetStatusFilter === 'loaded' ? 'selected' : ''}>✓ Loaded</option>
+              <option value="fallback" ${this.assetStatusFilter === 'fallback' ? 'selected' : ''}>Procedural</option>
+            </select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             ${[
-              { type: 'bg',   key: 'lobby_bg',     label: 'Home Lounge (lobby_bg.jpeg)' },
-              { type: 'bg',   key: 'C101_bg',      label: 'Story 1-1 Street (stage1_street_tile.jpg)' },
-              { type: 'bg',   key: 'tower_bg',     label: 'Dreaming Spire (tower_bg.jpg)' },
-              { type: 'bg',   key: 'abyss_bg',     label: 'The Abyss (abyss_bg.jpg)' },
-              { type: 'bg',   key: 'nether_bg',    label: 'The Nether (nether_bg.jpg)' },
-              { type: 'port', key: 'freya',        label: 'Freya Portrait (freya.jpg)' },
-              { type: 'spr',  key: 'freya',        label: 'Freya Idle Sprite (freya_idle.png)' },
-              { type: 'port', key: 'barbarian',    label: 'Barbarian Portrait (barbarian_mc.jpg)' },
-              { type: 'spr',  key: 'barbarian',    label: 'Barbarian Sprite (barbarian_idle.jpeg)' },
-              { type: 'port', key: 'vex',          label: 'Vex Portrait (vex.jpeg)' },
-              { type: 'spr',  key: 'vex',          label: 'Vex Idle Sprite (vex_idle.png)' },
-              { type: 'spr',  key: 'Husband',      label: 'Marcus Idle Sprite (marcus_idle.png)' },
-              { type: 'spr',  key: 'Wife',         label: 'Elena Idle Sprite (elena_idle.png)' },
-              { type: 'spr',  key: 'Shinobi',      label: 'Kage Idle Sprite (kage_idle.png)' },
-              { type: 'spr',  key: 'DragonSeraph', label: 'Dragon Seraph (dragonseraph_idle.png)' },
-              { type: 'spr',  key: 'NetherDemon',  label: 'Nether Demon (netherdemon_idle.png)' }
-            ].map(slot => {
+              { type: 'bg',   key: 'lobby_bg',        label: 'Home Lounge (lobby_bg.jpeg)' },
+              { type: 'bg',   key: 'C101_bg',         label: 'Story 1-1 Street (stage1_street_tile.jpg)' },
+              { type: 'bg',   key: 'tower_bg',        label: 'Dreaming Spire (tower_bg.jpg)' },
+              { type: 'bg',   key: 'abyss_bg',        label: 'The Abyss (abyss_bg.jpg)' },
+              { type: 'bg',   key: 'nether_bg',       label: 'The Nether (nether_bg.jpg)' },
+              { type: 'port', key: 'freya',           label: 'Freya Portrait (freya.jpg)' },
+              { type: 'spr',  key: 'freya',           label: 'Freya Idle Sprite (freya_idle.png)' },
+              { type: 'port', key: 'barbarian',       label: 'Barbarian Portrait (barbarian_mc.jpg)' },
+              { type: 'spr',  key: 'barbarian',       label: 'Barbarian Sprite (barbarian_idle.jpeg)' },
+              { type: 'port', key: 'vex',             label: 'Vex Portrait (vex.jpeg)' },
+              { type: 'spr',  key: 'vex',             label: 'Vex Idle Sprite (vex_idle.png)' },
+              { type: 'spr',  key: 'Husband',         label: 'Marcus Idle Sprite (marcus_idle.png)' },
+              { type: 'spr',  key: 'Wife',            label: 'Elena Idle Sprite (elena_idle.png)' },
+              { type: 'spr',  key: 'Shinobi',         label: 'Kage Idle Sprite (kage_idle.png)' },
+              { type: 'spr',  key: 'DragonSeraph',    label: 'Dragon Seraph (dragonseraph_idle.png)' },
+              { type: 'spr',  key: 'NetherDemon',     label: 'Nether Demon (netherdemon_idle.png)' },
+              { type: 'port', key: 'sin_pale_male',   label: 'Sin Pale Male Portrait (sin_pale_male.jpg)' },
+              { type: 'spr',  key: 'sin_pale_male',   label: 'Sin Pale Male Sprite (sin_pale_male_idle.png)' },
+              { type: 'port', key: 'sin_pale_female', label: 'Sin Pale Female Portrait (sin_pale_female.jpg)' },
+              { type: 'spr',  key: 'sin_pale_female', label: 'Sin Pale Female Sprite (sin_pale_female_idle.png)' },
+              { type: 'port', key: 'sin_tan_male',    label: 'Sin Tan Male Portrait (sin_tan_male.jpg)' },
+              { type: 'spr',  key: 'sin_tan_male',    label: 'Sin Tan Male Sprite (sin_tan_male_idle.png)' },
+              { type: 'port', key: 'sin_tan_female',  label: 'Sin Tan Female Portrait (sin_tan_female.jpg)' },
+              { type: 'spr',  key: 'sin_tan_female',  label: 'Sin Tan Female Sprite (sin_tan_female_idle.png)' },
+              { type: 'prop', key: 'Payphone',        label: 'Prop: Payphone (prop_payphone.png)' },
+              { type: 'prop', key: 'Hydrant',         label: 'Prop: Hydrant (prop_hydrant.png)' },
+              { type: 'prop', key: 'Sedan',           label: 'Prop: Sedan (prop_sedan.png)' },
+              { type: 'prop', key: 'CargoVan',        label: 'Prop: Cargo Van (prop_cargovan.png)' },
+              { type: 'prop', key: 'APC',             label: 'Prop: APC (prop_apc.png)' },
+              { type: 'prop', key: 'Ballista',        label: 'Prop: Ballista (prop_ballista.png)' },
+              { type: 'prop', key: 'Chest',           label: 'Prop: Chest (prop_chest.png)' },
+              { type: 'prop', key: 'MimicBoss',       label: 'Prop: Mimic Boss (prop_mimic_boss.png)' },
+              { type: 'prop', key: 'WaterMain',       label: 'Prop: Water Main (prop_watermain.png)' },
+              { type: 'prop', key: 'sin_scythe_prop', label: 'Prop: Sin Scythe (sin_scythe_prop.png)' }
+            ].filter(slot => {
               const hasCustom = Boolean(SpriteBakery.getSavedDataUrl(slot.type, slot.key));
               const loaded = hasCustom || (slot.type === 'bg'
                 ? Boolean(SpriteBakery.externalBackgrounds[slot.key])
                 : slot.type === 'port'
                   ? Boolean(SpriteBakery.externalPortraits[slot.key])
-                  : Boolean(SpriteBakery.externalBattleSprites[slot.key]));
+                  : slot.type === 'prop'
+                    ? Boolean(SpriteBakery.externalProps[slot.key])
+                    : Boolean(SpriteBakery.externalBattleSprites[slot.key]));
+              const catOk = (this.assetCatFilter || 'all') === 'all' || slot.type === this.assetCatFilter;
+              const stOk = (this.assetStatusFilter || 'all') === 'all' || (this.assetStatusFilter === 'loaded' ? loaded : !loaded);
+              return catOk && stOk;
+            }).map(slot => {
+              const hasCustom = Boolean(SpriteBakery.getSavedDataUrl(slot.type, slot.key));
+              const loaded = hasCustom || (slot.type === 'bg'
+                ? Boolean(SpriteBakery.externalBackgrounds[slot.key])
+                : slot.type === 'port'
+                  ? Boolean(SpriteBakery.externalPortraits[slot.key])
+                  : slot.type === 'prop'
+                    ? Boolean(SpriteBakery.externalProps[slot.key])
+                    : Boolean(SpriteBakery.externalBattleSprites[slot.key]));
               return `
               <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
                 <div class="min-w-0">
@@ -6057,12 +6192,26 @@ const BattleEngine = {
       if (foes.length === 0) return;
       foes.sort((a, b) => (Math.abs(a.x - u.x) + Math.abs(a.y - u.y)) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y)));
       const target = foes[0];
-      const sk = this.pickBestSkillForUnit(u, true);
+      let sk = this.pickBestSkillForUnit(u, true);
       if (sk?.isHeal) {
         this.queueAttack(u, sk, u.x, u.y);
         return;
       }
+      if (u.classId === 'Wife') {
+        const allWifeSk = [u.basicSkill, ...(u.skills || [])].filter(s => s && !s.isHeal && !s.isReanimate && !s.isSteal && (u.ap === undefined || u.ap >= (s.apCost || 0)));
+        if (allWifeSk.length > 0) {
+          sk = allWifeSk.sort((a, b) => (b.range || u.range || 1) - (a.range || u.range || 1))[0];
+        }
+      }
+      if (u.classId === 'SinSovereign') {
+        const exSk = (u.skills || []).find(s => s.id === 'ex_advent_destruction');
+        if (exSk && (u.ap === undefined || u.ap >= (exSk.apCost || 1))) {
+          sk = exSk;
+        }
+      }
       const rng = Math.max(1, sk?.range || 1);
+      const aoeBonus = sk?.aoeShape === 'diamond10' ? 10 : sk?.aoeShape === 'diamond5' ? 5 : sk?.aoeShape === 'line' ? 2 : sk?.aoeShape === 'cross' ? 1 : 0;
+      const effReach = rng + aoeBonus;
       for (let step = 0; step < u.move; step++) {
         if (Math.abs(target.x - u.x) + Math.abs(target.y - u.y) <= rng) break;
         const nextStep = this.findNextStepPath(u, target.x, target.y, rng, false);
@@ -6072,8 +6221,43 @@ const BattleEngine = {
         u.y = nextStep.y;
         u.hasMoved = true;
       }
-      if (Math.abs(target.x - u.x) + Math.abs(target.y - u.y) <= rng && u.ap >= (sk?.apCost || 1)) {
-        this.queueAttack(u, sk, target.x, target.y);
+      const autoFinalDist = Math.abs(target.x - u.x) + Math.abs(target.y - u.y);
+      if (autoFinalDist <= effReach && u.ap >= (sk?.apCost || 1)) {
+        let tx = target.x, ty = target.y;
+        if (aoeBonus > 0) {
+          let bestHits = -1, bestDistSum = Infinity;
+          for (let cy = Math.max(0, u.y - rng); cy <= Math.min(this.rows - 1, u.y + rng); cy++) {
+            for (let cx = Math.max(0, u.x - rng); cx <= Math.min(this.cols - 1, u.x + rng); cx++) {
+              if (Math.abs(cx - u.x) + Math.abs(cy - u.y) > rng) continue;
+              const aoeTiles = this.getAoeTiles(u, cx, cy, sk?.aoeShape || 'single');
+              let hits = 0, dSum = 0;
+              for (const e of foes) {
+                dSum += Math.abs(e.x - cx) + Math.abs(e.y - cy);
+                if (aoeTiles.some(t => t.x === e.x && t.y === e.y)) hits++;
+              }
+              if (hits > bestHits || (hits === bestHits && dSum < bestDistSum)) {
+                bestHits = hits;
+                bestDistSum = dSum;
+                tx = cx;
+                ty = cy;
+              }
+            }
+          }
+        } else if (autoFinalDist > rng) {
+          let rem = rng;
+          let cx = u.x, cy = u.y;
+          while (rem > 0 && (cx !== target.x || cy !== target.y)) {
+            if (Math.abs(target.x - cx) >= Math.abs(target.y - cy) && cx !== target.x) {
+              cx += Math.sign(target.x - cx);
+            } else if (cy !== target.y) {
+              cy += Math.sign(target.y - cy);
+            }
+            rem--;
+          }
+          tx = Math.max(0, Math.min(this.cols - 1, cx));
+          ty = Math.max(0, Math.min(this.rows - 1, cy));
+        }
+        this.queueAttack(u, sk, tx, ty);
       } else {
         u.turnCompleted = true;
       }
@@ -6857,6 +7041,18 @@ const BattleEngine = {
   },
 
   getAoeTiles(ax, ay, shape, originPos = null, explicitDir = null) {
+    if (shape === 'diamond10') {
+      const tiles = [];
+      for (let dy = -10; dy <= 10; dy++) {
+        for (let dx = -10; dx <= 10; dx++) {
+          if (Math.abs(dx) + Math.abs(dy) <= 10) {
+            const tx = ax + dx, ty = ay + dy;
+            if (tx >= 0 && tx < this.cols && ty >= 0 && ty < this.rows) tiles.push({ x: tx, y: ty });
+          }
+        }
+      }
+      return tiles;
+    }
     if (shape === 'diamond5') {
       const out = [];
       for (let dx = -2; dx <= 2; dx++) {
@@ -7232,7 +7428,7 @@ const BattleEngine = {
       const aiAllySteps = [];
       this.units.filter(u => u.faction === 'PLAYER' && u.isAiAlly && u.hp > 0).forEach(ai => {
         const gambit = (App.state?.roster || []).find(r => r.id === ai.id)?.aiGambit || { mode: 'balanced', lockedSkillId: null };
-        const sk = this.pickBestSkillForUnit(ai, gambit.mode === 'offense');
+        let sk = this.pickBestSkillForUnit(ai, gambit.mode === 'offense');
         if (sk?.isHeal) {
           aiAllySteps.push({ type: 'attack', actorId: ai.id, skill: sk, targetX: ai.x, targetY: ai.y });
           return;
@@ -7241,7 +7437,21 @@ const BattleEngine = {
         if (foes.length === 0) return;
         foes.sort((a, b) => (Math.abs(a.x - ai.x) + Math.abs(a.y - ai.y)) - (Math.abs(b.x - ai.x) + Math.abs(b.y - ai.y)));
         const foe = foes[0];
+        if (ai.classId === 'Wife') {
+          const allWifeSk = [ai.basicSkill, ...(ai.skills || [])].filter(s => s && !s.isHeal && !s.isReanimate && !s.isSteal && (ai.ap === undefined || ai.ap >= (s.apCost || 0)));
+          if (allWifeSk.length > 0) {
+            sk = allWifeSk.sort((a, b) => (b.range || ai.range || 1) - (a.range || ai.range || 1))[0];
+          }
+        }
+        if (ai.classId === 'SinSovereign') {
+          const exSk = (ai.skills || []).find(s => s.id === 'ex_advent_destruction');
+          if (exSk && (ai.ap === undefined || ai.ap >= (exSk.apCost || 1))) {
+            sk = exSk;
+          }
+        }
         const rng = Math.max(1, sk?.range || ai.range || 1);
+        const aoeBonus = sk?.aoeShape === 'diamond10' ? 10 : sk?.aoeShape === 'diamond5' ? 5 : sk?.aoeShape === 'line' ? 2 : sk?.aoeShape === 'cross' ? 1 : 0;
+        const effReach = rng + aoeBonus;
         const avoidHazards = gambit.mode !== 'offense';
         for (let s = 0; s < ai.move; s++) {
           if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= rng) break;
@@ -7251,8 +7461,43 @@ const BattleEngine = {
           ai.x = nextStep.x;
           ai.y = nextStep.y;
         }
-        if (Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y) <= rng) {
-          aiAllySteps.push({ type: 'attack', actorId: ai.id, skill: sk, targetX: foe.x, targetY: foe.y });
+        const finalDist = Math.abs(foe.x - ai.x) + Math.abs(foe.y - ai.y);
+        if (finalDist <= effReach) {
+          let tx = foe.x, ty = foe.y;
+          if (aoeBonus > 0) {
+            let bestHits = -1, bestDistSum = Infinity;
+            for (let cy = Math.max(0, ai.y - rng); cy <= Math.min(this.rows - 1, ai.y + rng); cy++) {
+              for (let cx = Math.max(0, ai.x - rng); cx <= Math.min(this.cols - 1, ai.x + rng); cx++) {
+                if (Math.abs(cx - ai.x) + Math.abs(cy - ai.y) > rng) continue;
+                const aoeTiles = this.getAoeTiles(ai, cx, cy, sk?.aoeShape || 'single');
+                let hits = 0, dSum = 0;
+                for (const e of foes) {
+                  dSum += Math.abs(e.x - cx) + Math.abs(e.y - cy);
+                  if (aoeTiles.some(t => t.x === e.x && t.y === e.y)) hits++;
+                }
+                if (hits > bestHits || (hits === bestHits && dSum < bestDistSum)) {
+                  bestHits = hits;
+                  bestDistSum = dSum;
+                  tx = cx;
+                  ty = cy;
+                }
+              }
+            }
+          } else if (finalDist > rng) {
+            let rem = rng;
+            let cx = ai.x, cy = ai.y;
+            while (rem > 0 && (cx !== foe.x || cy !== foe.y)) {
+              if (Math.abs(foe.x - cx) >= Math.abs(foe.y - cy) && cx !== foe.x) {
+                cx += Math.sign(foe.x - cx);
+              } else if (cy !== foe.y) {
+                cy += Math.sign(foe.y - cy);
+              }
+              rem--;
+            }
+            tx = Math.max(0, Math.min(this.cols - 1, cx));
+            ty = Math.max(0, Math.min(this.rows - 1, cy));
+          }
+          aiAllySteps.push({ type: 'attack', actorId: ai.id, skill: sk, targetX: tx, targetY: ty });
         }
       });
 

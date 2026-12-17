@@ -752,6 +752,15 @@ const AssetVaultDB = {
 };
 
 const PORTRAIT_ASSET_KEYS = {
+  sin_pale_male:        ['sin_pale_male'],
+  sin_pale_female:      ['sin_pale_female'],
+  sin_tan_male:         ['sin_tan_male'],
+  sin_tan_female:       ['sin_tan_female'],
+  sin_pale_male_cutin:  ['sin_pale_male_cutin', 'sin_pale_male'],
+  sin_pale_female_cutin:['sin_pale_female_cutin', 'sin_pale_female'],
+  sin_tan_male_cutin:   ['sin_tan_male_cutin', 'sin_tan_male'],
+  sin_tan_female_cutin: ['sin_tan_female_cutin', 'sin_tan_female'],
+  SinSovereign:         ['sin_pale_male', 'sin_pale_female', 'sin_tan_male', 'sin_tan_female'],
   Husband:      ['marcus'],
   Wife:         ['elena'],
   Valkyrie:     ['freya'],
@@ -2092,10 +2101,10 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`}`
+      </button>`}`}`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
         <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
@@ -3357,8 +3366,9 @@ const App = {
               { type: 'spr',  key: 'sin_pale_female', label: 'Sin Pale Female Sprite (sin_pale_female_idle.png)' },
               { type: 'port', key: 'sin_tan_male',    label: 'Sin Tan Male Portrait (sin_tan_male.jpg)' },
               { type: 'spr',  key: 'sin_tan_male',    label: 'Sin Tan Male Sprite (sin_tan_male_idle.png)' },
-              { type: 'port', key: 'sin_tan_female',  label: 'Sin Tan Female Portrait (sin_tan_female.jpg)' },
-              { type: 'spr',  key: 'sin_tan_female',  label: 'Sin Tan Female Sprite (sin_tan_female_idle.png)' },
+              { type: 'port', key: 'sin_tan_female',       label: 'Sin Tan Female Portrait (sin_tan_female.jpg)' },
+              { type: 'port', key: 'sin_tan_female_cutin', label: 'Sin Tan Female EX Cut-In (sin_tan_female_cutin.jpg)' },
+              { type: 'spr',  key: 'sin_tan_female',       label: 'Sin Tan Female Sprite (sin_tan_female_idle.png)' },
               { type: 'prop', key: 'Payphone',        label: 'Prop: Payphone (prop_payphone.png)' },
               { type: 'prop', key: 'Hydrant',         label: 'Prop: Hydrant (prop_hydrant.png)' },
               { type: 'prop', key: 'Sedan',           label: 'Prop: Sedan (prop_sedan.png)' },
@@ -6230,7 +6240,7 @@ const BattleEngine = {
           for (let cy = Math.max(0, u.y - rng); cy <= Math.min(this.rows - 1, u.y + rng); cy++) {
             for (let cx = Math.max(0, u.x - rng); cx <= Math.min(this.cols - 1, u.x + rng); cx++) {
               if (Math.abs(cx - u.x) + Math.abs(cy - u.y) > rng) continue;
-              const aoeTiles = this.getAoeTiles(u, cx, cy, sk?.aoeShape || 'single');
+              const aoeTiles = this.getAoeTiles(cx, cy, sk?.aoeShape || 'single', { x: u.x, y: u.y });
               let hits = 0, dSum = 0;
               for (const e of foes) {
                 dSum += Math.abs(e.x - cx) + Math.abs(e.y - cy);
@@ -7373,7 +7383,47 @@ const BattleEngine = {
   },
 
   damageUnit(attacker, target, dmg, obliterate) {
-    target.hp = Math.max(0, target.hp - dmg);
+    if (sk?.multiHit && typeof sk.multiHit.hits === 'number' && sk.multiHit.hits > 0) {
+        const { hits, perHitPct = 0.1, finisherPct = 1.0 } = sk.multiHit;
+        const smallHit = Math.max(1, Math.round(dmg * perHitPct));
+        const finisherHit = Math.max(1, Math.round(dmg * finisherPct));
+        const totalHitDmg = smallHit * hits + finisherHit;
+        target.hp = Math.max(0, target.hp - totalHitDmg);
+        for (let h = 0; h < hits; h++) {
+          setTimeout(() => {
+            if (typeof this.spawnFloatingNumber === 'function') {
+              this.spawnFloatingNumber(target.x, target.y, `-${smallHit}`, '#fb7185', { offsetX: (Math.random() - 0.5) * 24, offsetY: -h * 4 });
+            }
+          }, h * 55);
+        }
+        setTimeout(() => {
+          if (typeof this.spawnFloatingNumber === 'function') {
+            this.spawnFloatingNumber(target.x, target.y, `-${finisherHit}!`, '#f43f5e', { scale: 1.45, offsetY: -hits * 4 - 8 });
+          }
+        }, hits * 55 + 90);
+      } else {
+        if (sk?.multiHit && typeof sk.multiHit.hits === 'number' && sk.multiHit.hits > 0) {
+        const { hits, perHitPct = 0.1, finisherPct = 1.0 } = sk.multiHit;
+        const smallHit = Math.max(1, Math.round(dmg * perHitPct));
+        const finisherHit = Math.max(1, Math.round(dmg * finisherPct));
+        const totalHitDmg = smallHit * hits + finisherHit;
+        target.hp = Math.max(0, target.hp - totalHitDmg);
+        for (let h = 0; h < hits; h++) {
+          setTimeout(() => {
+            if (typeof this.spawnFloatingNumber === 'function') {
+              this.spawnFloatingNumber(target.x, target.y, `-${smallHit}`, '#fb7185', { offsetX: (Math.random() - 0.5) * 24, offsetY: -h * 4 });
+            }
+          }, h * 55);
+        }
+        setTimeout(() => {
+          if (typeof this.spawnFloatingNumber === 'function') {
+            this.spawnFloatingNumber(target.x, target.y, `-${finisherHit}!`, '#f43f5e', { scale: 1.45, offsetY: -hits * 4 - 8 });
+          }
+        }, hits * 55 + 90);
+      } else {
+        target.hp = Math.max(0, target.hp - dmg);
+      }
+      }
     if (App.state?.stats) {
       if (attacker?.faction === 'PLAYER') {
         this.damageContribMap[attacker.id] = (this.damageContribMap[attacker.id] || 0) + dmg;
@@ -7470,7 +7520,7 @@ const BattleEngine = {
             for (let cy = Math.max(0, ai.y - rng); cy <= Math.min(this.rows - 1, ai.y + rng); cy++) {
               for (let cx = Math.max(0, ai.x - rng); cx <= Math.min(this.cols - 1, ai.x + rng); cx++) {
                 if (Math.abs(cx - ai.x) + Math.abs(cy - ai.y) > rng) continue;
-                const aoeTiles = this.getAoeTiles(ai, cx, cy, sk?.aoeShape || 'single');
+                const aoeTiles = this.getAoeTiles(cx, cy, sk?.aoeShape || 'single', { x: ai.x, y: ai.y });
                 let hits = 0, dSum = 0;
                 for (const e of foes) {
                   dSum += Math.abs(e.x - cx) + Math.abs(e.y - cy);

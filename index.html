@@ -406,7 +406,7 @@ const CLASS_TEMPLATES = {
       {
         id: 'ex_advent_destruction', name: '[Ex] Advent of Destruction', apCost: 1, range: 5, mult: 275,
         element: 'Crimson', aoeShape: 'diamond10', targetFilter: 'enemies', includeSelf: false,
-        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
+        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
         cutInQuote: 'TEN RINGS FALL — ALL THINGS END IN ASH!',
         desc: '10-Ring Diamond (Rng 5): Cut-in + 11-hit execution (10×10% + 1×100% finisher).'
       }
@@ -2101,10 +2101,10 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`}`}`}`}`}`}`}`}`}`}`}`
+      </button>`}`}`}`}`}`}`}`}`}`}`}`}`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
         <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
@@ -5246,7 +5246,7 @@ const App = {
     const soulBoostCost = 350 * (rIdx + 1);
 
     this.showModal(
-      `ðŸ” Relic Inspection — ${itm.name}`,
+      `🔍 Relic Inspection — ${itm.name}`,
       `<div class="space-y-2.5 text-xs">
         <div class="p-3 rounded-xl border rarity-${itm.rarity} flex items-center justify-between">
           <div>
@@ -5993,7 +5993,7 @@ const BattleEngine = {
     this.spawnFloatingText(
       chest.x,
       chest.y - 0.35,
-      isScavenger ? `ðŸ—ï¸ VEX LOCKPICKED ${loot.rarity.toUpperCase()} (${loot.rollPct}%)!` : `📐¦ OPENED ${loot.rarity.toUpperCase()} CHEST!`,
+      isScavenger ? `ðŸ—ï¸ VEX LOCKPICKED ${loot.rarity.toUpperCase()} (${loot.rollPct}%)!` : `📦 OPENED ${loot.rarity.toUpperCase()} CHEST!`,
       '#fde047',
       'disgaea_pop'
     );
@@ -6035,7 +6035,7 @@ const BattleEngine = {
           <button onclick="BattleEngine.confirmPayphoneFriendCall('${caller.id}', '${fr.id}')" ${callsLeft <= 0 && (App.state.callingCards || 0) <= 0 ? 'disabled' : ''} class="btn-tactical w-full p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/50 text-left flex items-center justify-between">
             <div>
               <div class="font-bold text-white">${fr.name} (Lv.${fr.level})</div>
-              <div class="text-[10px] text-amber-300">â± Battlefield Stay: ${stayTurns} Turns â€¢ Free Calls Today: ${callsLeft}/3</div>
+              <div class="text-[10px] text-amber-300">â± Battlefield Stay: ${stayTurns} Turns • Free Calls Today: ${callsLeft}/3</div>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Dial Friend ▶</span>
           </button>`;
@@ -6109,7 +6109,7 @@ const BattleEngine = {
     this.screenShakeFrames = 14;
     this.spawnEffectBurst(mimicUnit.x, mimicUnit.y, 'Umbral', 'blast');
     this.spawnFloatingText(mimicUnit.x, mimicUnit.y - 0.5, 'ðŸ™ MIMIC AWAKENED — TENTACLES & TEETH!', '#f43f5e', 'disgaea_pop');
-    App.toast('âš ï¸ You attacked the Chest Mimic without stealing first—it sprouted tentacles & teeth!', 'warn');
+    App.toast('⚠️ You attacked the Chest Mimic without stealing first—it sprouted tentacles & teeth!', 'warn');
   },
 
   openBattlePauseModal() {
@@ -6304,7 +6304,7 @@ const BattleEngine = {
 
   renderBattleLayout() {
     const useOverlay = App.state?.battleOverlayHud !== false;
-    const autoLabels = ['ðŸ¤– Auto: OFF', 'ðŸ¤– Auto Battle', 'â© Auto Climb'];
+    const autoLabels = ['🤖 Auto: OFF', '🤖 Auto Battle', 'â© Auto Climb'];
     const spdMult = App.state?.battleSpeedMult || 1;
     return `
     <div class="flex-1 min-h-0 flex flex-col gap-1 view-enter">
@@ -8044,7 +8044,7 @@ const BattleEngine = {
     const qBtn = document.getElementById('btnExecQueue');
     if (qBtn) qBtn.textContent = `▶ Execute (${this.squadQueue.length})`;
     const autoBtn = document.getElementById('btnAutoBattle');
-    const autoLabels = ['ðŸ¤– Auto: OFF', 'ðŸ¤– Auto Battle', 'â© Auto Climb'];
+    const autoLabels = ['🤖 Auto: OFF', '🤖 Auto Battle', 'â© Auto Climb'];
     if (autoBtn) {
       autoBtn.textContent = !this.autoAllowed ? '🔒 Auto Locked' : (autoLabels[this.autoMode] || autoLabels[0]);
       autoBtn.className = `btn-tactical px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${!this.autoAllowed ? 'bg-slate-900 text-slate-500 border-slate-800' : (this.autoMode === 2 ? 'bg-purple-600 text-white border-purple-300' : (this.autoMode === 1 ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-slate-300 border-slate-600'))}`;
@@ -8129,7 +8129,7 @@ const BattleEngine = {
         ` : ''}
         ${adjAlcoveChest && sel.ap >= 1 ? `
           <button onclick="BattleEngine.finalizePreviewMoveIfAny(BattleEngine.units.find(x=>x.id==='${sel.id}')); BattleEngine.openAlcoveChestWithUnit('${sel.id}');" class="btn-tactical w-full py-1.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">
-            ${sel.classId === 'Scavenger' ? 'ðŸ—ï¸ Lockpick Alcove Chest (+Rarity & Roll! 1 AP)' : '📐¦ Open Alcove Chest (1 AP)'}
+            ${sel.classId === 'Scavenger' ? 'ðŸ—ï¸ Lockpick Alcove Chest (+Rarity & Roll! 1 AP)' : '📦 Open Alcove Chest (1 AP)'}
           </button>
         ` : ''}
         ${adjPayphone && sel.ap >= 1 ? `

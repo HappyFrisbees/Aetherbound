@@ -112,14 +112,14 @@
   <header id="topBar" class="hidden shrink-0 z-30 glass-panel border-b border-slate-700/80 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2">
     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button id="btnGlobalBack" onclick="App.goBack()" class="btn-tactical hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1 text-amber-300 shadow shrink-0">
-        <span>â—€</span><span>Back</span>
+        <span>◀</span><span>Back</span>
       </button>
       <div id="navBreadcrumbs" class="flex items-center gap-1 text-[11px] sm:text-xs text-slate-400 truncate font-medium"></div>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 text-[11px] sm:text-xs font-mono-num">
       <button onclick="App.toggleFullscreen()" class="btn-tactical px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-[10px] text-cyan-300 font-sans font-bold" title="Toggle Fullscreen">
-        â›¶
+        ⛶
       </button>
       <div class="hidden md:flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/90 border border-cyan-500/40">
         <span class="text-cyan-400 font-bold">NRG</span>
@@ -148,7 +148,7 @@
     <h2 class="font-display text-xl font-extrabold text-amber-300">Rotate to Widescreen (Landscape)</h2>
     <p class="text-xs text-slate-300 max-w-xs">Project Aetherbound is designed for widescreen tactical play. Turn your device sideways or tap Fullscreen below.</p>
     <button onclick="App.toggleFullscreen()" class="btn-tactical px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shadow-lg">
-      â›¶ Enter Widescreen Fullscreen
+      ⛶ Enter Widescreen Fullscreen
     </button>
   </div>
 
@@ -157,7 +157,7 @@
 
   <!-- Bottom Edge Hover/Tap Wake Zone when Home Dock is Recessed -->
   <div id="homeDockWakeZone" onmouseenter="App.wakeHomeDock()" ontouchstart="App.wakeHomeDock()" onclick="App.wakeHomeDock()" class="hidden fixed bottom-0 inset-x-0 h-12 z-20 cursor-pointer flex items-end justify-center pb-1">
-    <div class="px-3 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/40 text-[10px] text-amber-300/90 font-bold backdrop-blur-sm">â–² Tap or Hover for Dock</div>
+    <div class="px-3 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/40 text-[10px] text-amber-300/90 font-bold backdrop-blur-sm">▲ Tap or Hover for Dock</div>
   </div>
 
   <!-- Global Illustrated Arcade Portrait Cut-In Banner -->
@@ -298,7 +298,7 @@ const ELEMENTS = {
 
 const WEAPON_ARCHETYPES = {
   Fists:      { id: 'Fists',      category: 'weapon',    subType: 'Knuckles',    label: 'Knuckles / Claws',  icon: '🥊', throwMult: 2.0, range: 1, baseStats: { hp: 35, atk: 18, def: 8,  spd: 14, crit: 4, throw: 2 } },
-  OneHanded:  { id: 'OneHanded',  category: 'weapon',    subType: 'Swords',      label: 'Sword / Blade',     icon: 'âš”ï¸', throwMult: 1.0, range: 1, baseStats: { hp: 45, atk: 24, def: 12, spd: 10, crit: 2, throw: 1 } },
+  OneHanded:  { id: 'OneHanded',  category: 'weapon',    subType: 'Swords',      label: 'Sword / Blade',     icon: '⚔️', throwMult: 1.0, range: 1, baseStats: { hp: 45, atk: 24, def: 12, spd: 10, crit: 2, throw: 1 } },
   Staff:      { id: 'Staff',      category: 'weapon',    subType: 'Rods',        label: 'Arcane Rod',        icon: '🪄', throwMult: 1.0, range: 2, baseStats: { hp: 30, atk: 26, def: 7,  spd: 9,  crit: 2, throw: 1 } },
   TwoHanded:  { id: 'TwoHanded',  category: 'weapon',    subType: 'Heavy',       label: 'Heavy Greatsword',  icon: '🪓', throwMult: 0.5, range: 1, baseStats: { hp: 70, atk: 34, def: 15, spd: 5,  crit: 3, throw: 0 } },
   Helmet:     { id: 'Helmet',     category: 'armor',     subType: 'Helmets',     label: 'Tactical Helmet',   icon: '🪖', throwMult: 1.0, range: 1, baseStats: { hp: 60, atk: 4,  def: 16, spd: 4,  crit: 0, throw: 0 } },
@@ -406,7 +406,7 @@ const CLASS_TEMPLATES = {
       {
         id: 'ex_advent_destruction', name: '[Ex] Advent of Destruction', apCost: 1, range: 5, mult: 275,
         element: 'Crimson', aoeShape: 'diamond10', targetFilter: 'enemies', includeSelf: false,
-        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2,
+        multiHit: { hits: 10, perHitPct: 0.1, finisherPct: 1.0 }, knockbackDist: 2, knockbackDist: 2, knockbackDist: 2,
         cutInQuote: 'TEN RINGS FALL — ALL THINGS END IN ASH!',
         desc: '10-Ring Diamond (Rng 5): Cut-in + 11-hit execution (10×10% + 1×100% finisher).'
       }
@@ -591,7 +591,7 @@ const ALL_SHORTCUT_DEFS = {
   summon:      { id: 'summon',      label: 'Summon',  icon: '✦', view: 'summon',     accent: 'text-teal-300 border-teal-500/50' },
   forge:       { id: 'forge',       label: 'Forge',   icon: '⚒', view: 'forge',      accent: 'text-orange-300 border-orange-500/50' },
   item_world:  { id: 'item_world',  label: 'Spire',   icon: '🗼', view: 'item_world', accent: 'text-purple-300 border-purple-500/50' },
-  abyss:       { id: 'abyss',       label: 'Abyss',   icon: 'ðŸ•³ï¸', view: 'abyss',      accent: 'text-rose-300 border-rose-500/50' }
+  abyss:       { id: 'abyss',       label: 'Abyss',   icon: '🕳️', view: 'abyss',      accent: 'text-rose-300 border-rose-500/50' }
 };
 
 const SOUL_VESSEL_TIERS = [
@@ -1722,7 +1722,7 @@ const App = {
             <div class="text-[11px] text-sky-200">Locks in Female Valkyrie Sovereign vessel &amp; Storm Lance lineage.</div>
           </button>
           <button onclick="App.completePrologueVesselChoice('male')" class="btn-tactical p-3 rounded-xl bg-amber-950/80 hover:bg-amber-900 border-2 border-amber-400 text-left space-y-1">
-            <div class="font-display font-extrabold text-sm text-white">ðŸ»â€â„ï¸ Ursus â€” Polar Bear Barbarian</div>
+            <div class="font-display font-extrabold text-sm text-white">ðŸ»â€â„ï¸ Ursus — Polar Bear Barbarian</div>
             <div class="text-[11px] text-amber-200">Locks in Male Ursine Berserker vessel &amp; Glacier Maul lineage.</div>
           </button>
         </div>
@@ -2101,12 +2101,12 @@ const App = {
       </div>
 
       ${cur === 'home'
-        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
+        ? `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `${cur === 'home' ? '' : `<button onclick="App.navigate('quest')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 border-2 border-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.45)] flex flex-col items-center justify-center shrink-0 text-white">
         <span class="text-base sm:text-lg leading-none font-extrabold">⚔</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Quest</span>
-      </button>`}`}`}`}`}`}`}`}`}`
+      </button>`}`}`}`}`}`}`}`}`}`}`
         : `<button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
-        <span class="text-base sm:text-lg leading-none font-extrabold">âŒ‚</span>
+        <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
         <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
       </button>`}
 
@@ -2253,7 +2253,7 @@ const App = {
 
       <div class="absolute top-2.5 right-3 z-20 flex items-center gap-1.5 sm:gap-2 font-mono-num text-[11px] sm:text-xs">
         <button onclick="App.toggleFullscreen()" class="btn-tactical glass-panel px-2.5 py-1 rounded-full border border-cyan-500/50 text-cyan-300 font-sans font-bold shadow-lg" title="Toggle Fullscreen">
-          â›¶
+          ⛶
         </button>
         <div class="glass-panel px-2.5 py-1 rounded-full border border-amber-500/50 shadow-lg flex items-center gap-1">
           <span class="text-amber-400 font-extrabold">HL</span>
@@ -2268,7 +2268,7 @@ const App = {
       <!-- Right-Edge Expanding Quick Drawer (Spire, Hourglass, Phone Book, Abyss, Sanctum & Grid Architect!) -->
       <div class="absolute top-16 right-3 z-20 flex flex-col items-end gap-1.5">
         <button onclick="App.toggleRightDrawer()" class="btn-tactical w-9 h-9 rounded-xl glass-panel border border-amber-400/60 shadow-xl flex items-center justify-center text-amber-300 hover:bg-slate-800/90" title="Expand Quick Shortcuts">
-          <span class="text-sm transition-transform duration-150 ${drawerOpen ? 'rotate-180' : ''}">â–¼</span>
+          <span class="text-sm transition-transform duration-150 ${drawerOpen ? 'rotate-180' : ''}">▼</span>
         </button>
         <div id="rightShortcutDrawer" class="${drawerOpen ? 'flex' : 'hidden'} flex-col gap-1.5 glass-panel rounded-2xl p-1.5 border border-slate-700/90 shadow-2xl min-w-[174px]">
           <button onclick="App.navigate('hourglass')" class="btn-tactical px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/60 text-left flex items-center justify-between gap-2 text-xs font-bold text-amber-300">
@@ -2276,19 +2276,19 @@ const App = {
             <span class="text-[9px] font-mono-num text-emerald-300">+${Math.floor(hg.storedSouls || 0)}</span>
           </button>
           <button onclick="App.navigate('phonebook')" class="btn-tactical px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/50 text-left flex items-center gap-2 text-xs font-bold text-cyan-300">
-            <span>â˜Žï¸</span><span>Phone Book</span>
+            <span>☎️</span><span>Phone Book</span>
           </button>
           <button onclick="App.navigate('item_world')" class="btn-tactical px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-purple-500/50 text-left flex items-center gap-2 text-xs font-bold text-purple-300">
             <span>🗼</span><span>Dreaming Spire</span>
           </button>
           <button onclick="App.navigate('abyss')" class="btn-tactical px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/50 text-left flex items-center gap-2 text-xs font-bold text-rose-300">
-            <span>ðŸ•³ï¸</span><span>The Abyss</span>
+            <span>🕳️</span><span>The Abyss</span>
           </button>
           <button onclick="App.navigate('chamber')" class="btn-tactical px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/50 text-left flex items-center gap-2 text-xs font-bold text-emerald-300">
             <span>⚗</span><span>Soul Sanctum</span>
           </button>
           <button onclick="App.navigate('grid_architect')" class="btn-tactical px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/60 text-left flex items-center gap-2 text-xs font-bold text-sky-300">
-            <span>ðŸ“</span><span>Grid Architect</span>
+            <span>📐</span><span>Grid Architect</span>
           </button>
         </div>
       </div>
@@ -2312,8 +2312,8 @@ const App = {
       { id: 'water',  label: '🌊 Impassable Water', color: 'border-cyan-400 bg-cyan-950 text-cyan-200' },
       { id: 'portal', label: '🌀 Next-Floor Portal', color: 'border-amber-400 bg-amber-950 text-amber-200' },
       { id: 'chest',  label: '📦 Treasure Chest', color: 'border-yellow-400 bg-yellow-950 text-yellow-200' },
-      { id: 'spawn',  label: 'ðŸ›¡ï¸ Ally Spawn', color: 'border-emerald-400 bg-emerald-950 text-emerald-200' },
-      { id: 'enemy',  label: 'âš”ï¸ Enemy Spawn', color: 'border-rose-400 bg-rose-950 text-rose-200' },
+      { id: 'spawn',  label: '🛡️ Ally Spawn', color: 'border-emerald-400 bg-emerald-950 text-emerald-200' },
+      { id: 'enemy',  label: '⚔️ Enemy Spawn', color: 'border-rose-400 bg-rose-950 text-rose-200' },
       { id: 'erase',  label: '🧹 Erase Tile', color: 'border-zinc-500 bg-zinc-900 text-zinc-300' }
     ];
 
@@ -2322,7 +2322,7 @@ const App = {
       <div class="glass-panel rounded-2xl p-4 border border-sky-400/50 flex flex-wrap items-center justify-between gap-2">
         <div>
           <span class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-sky-300">1:1 Pixel-Accurate 64×64px Stage &amp; Sprite Scale Designer</span>
-          <h2 class="font-display text-xl font-extrabold text-white">ðŸ“ Stage &amp; Sprite Grid Architect</h2>
+          <h2 class="font-display text-xl font-extrabold text-white">📐 Stage &amp; Sprite Grid Architect</h2>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
           ${presets.map(p => `
@@ -2360,7 +2360,7 @@ const App = {
                 <input type="file" accept="image/*" onchange="App.loadArchitectTestBg(event)" class="hidden" />
               </label>
               <label class="btn-tactical cursor-pointer py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-emerald-500/50 text-center text-emerald-200 font-bold">
-                ðŸ§ Test Sprite (112px)
+                🧪 Test Sprite (112px)
                 <input type="file" accept="image/*" onchange="App.loadArchitectTestSprite(event)" class="hidden" />
               </label>
             </div>
@@ -2658,7 +2658,7 @@ const App = {
             </button>
           </div>
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-            <div class="font-bold text-amber-300">ðŸ‰ Dragon Conduit Multiplier (1.5Ã—)</div>
+            <div class="font-bold text-amber-300">ðŸ‰ Dragon Conduit Multiplier (1.5×)</div>
             <select onchange="App.state.hourglass.dragonSlotUnitId=this.value||null; App.saveState(); App.renderView();" class="w-full p-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <option value="">-- Assign Dragon-Clan / Lv.15+ Warden --</option>
               ${dragonCandidates.map(u => `<option value="${u.id}" ${hg.dragonSlotUnitId === u.id ? 'selected' : ''}>${u.name} (Lv.${u.level})</option>`).join('')}
@@ -2670,7 +2670,7 @@ const App = {
           <div class="space-y-1.5">
             <div class="font-bold uppercase text-rose-300">Dominion Governance Policy</div>
             ${[
-              { id: 'order',    name: 'âš–ï¸ Civic Order', desc: '+55% HL Taxes & Shard Purity, -25% Soul Harvest' },
+              { id: 'order',    name: '⚖️ Civic Order', desc: '+55% HL Taxes & Shard Purity, -25% Soul Harvest' },
               { id: 'balanced', name: 'ðŸ›ï¸ Balanced Realm', desc: '100% Standard Souls, HL & Shards' },
               { id: 'turmoil',  name: '🔥 Underworld Turmoil', desc: '+65% Soul Harvest from Skirmishes & Strife, -15% HL' }
             ].map(p => `
@@ -2756,7 +2756,7 @@ const App = {
       <div class="glass-panel rounded-2xl p-4 border border-cyan-400/50 flex flex-wrap items-center justify-between gap-2">
         <div>
           <span class="text-[10px] font-mono-num font-bold uppercase tracking-wider text-cyan-300">Tactical Payphone Booth Directory</span>
-          <h2 class="font-display text-xl font-extrabold text-white">â˜Žï¸ Phone Book &amp; Friend Bonds</h2>
+          <h2 class="font-display text-xl font-extrabold text-white">☎️ Phone Book &amp; Friend Bonds</h2>
         </div>
         <span class="px-3 py-1 rounded-xl bg-slate-900 border border-amber-400/40 font-mono-num text-xs text-amber-300">
           Calling Cards: ${this.state.callingCards || 0}
@@ -2784,7 +2784,7 @@ const App = {
               <div>📞 Calls Today: <strong class="text-cyan-300">${fr.callsToday || 0}/3</strong></div>
             </div>
             <button onclick="App.sendDailyFriendGift('${fr.id}')" ${fr.dailyGiftSent ? 'disabled' : ''} class="btn-tactical w-full py-2 rounded-xl font-extrabold ${fr.dailyGiftSent ? 'bg-slate-800 text-emerald-300 border border-emerald-500/40' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'}">
-              ${fr.dailyGiftSent ? 'âœ“ Daily Gift Sent (+15 Bond)' : 'ðŸŽ Send Daily Care Package (+15 Bond & +1 Calling Card)'}
+              ${fr.dailyGiftSent ? '✓ Daily Gift Sent (+15 Bond)' : '🎁 Send Daily Care Package (+15 Bond & +1 Calling Card)'}
             </button>
           </div>`;
         }).join('')}
@@ -2897,7 +2897,7 @@ const App = {
             <p class="text-xs text-slate-400 mt-1">Chapters 1 &amp; 2 (C101–C201)</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-sky-300 pt-2 border-t border-slate-800">
-            <span>Open Chapters</span><span>â–¶</span>
+            <span>Open Chapters</span><span>▶</span>
           </div>
         </button>
 
@@ -2908,7 +2908,7 @@ const App = {
             <p class="text-xs text-slate-400 mt-1">Floor ${iw.currentFloor} • Exit Portal &amp; Mimic F100</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-purple-300 pt-2 border-t border-slate-800">
-            <span>Enter Spire</span><span>â–¶</span>
+            <span>Enter Spire</span><span>▶</span>
           </div>
         </button>
 
@@ -2919,7 +2919,7 @@ const App = {
             <p class="text-xs text-slate-400 mt-1">${ab.difficulty === 'hard' ? 'AH' : 'AN'}${String(abFloor).padStart(3, '0')} • Floor ${abFloor}/100</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-emerald-300 pt-2 border-t border-slate-800">
-            <span>Enter Abyss</span><span>â–¶</span>
+            <span>Enter Abyss</span><span>▶</span>
           </div>
         </button>
 
@@ -2930,7 +2930,7 @@ const App = {
             <p class="text-xs text-slate-400 mt-1">Rifts N101 &amp; N201</p>
           </div>
           <div class="flex items-center justify-between text-xs font-extrabold text-rose-300 pt-2 border-t border-slate-800">
-            <span>Open Realm</span><span>â–¶</span>
+            <span>Open Realm</span><span>▶</span>
           </div>
         </button>
       </div>
@@ -2951,7 +2951,7 @@ const App = {
             <span class="text-[10px] font-mono-num font-bold uppercase text-sky-300">Chapter 1</span>
             <h3 class="font-display text-base font-bold text-white">Storm Over Suburbia</h3>
           </div>
-          <span class="text-sky-300 font-bold text-sm">${ch1Open ? 'â–²' : 'â–¼'}</span>
+          <span class="text-sky-300 font-bold text-sm">${ch1Open ? '▲' : '▼'}</span>
         </button>
         ${ch1Open ? `
           <div class="p-3 space-y-2 border-t border-slate-800">
@@ -2965,7 +2965,7 @@ const App = {
                 <p class="text-xs text-slate-300">Payphone Booth at start, Water Main Source at Row 5 (pushes 2T down/round!), Sedans &amp; Cargo Van.</p>
               </div>
               <button onclick="App.launchStageWithOptionalSquadSelect('C101')" class="btn-tactical shrink-0 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs shadow">
-                Deploy 1-1 â–¶
+                Deploy 1-1 ▶
               </button>
             </div>
 
@@ -2979,7 +2979,7 @@ const App = {
                 <p class="text-xs text-slate-300">Armored 3×1 APCs at dusk against Commander Vane. Clearing triggers the Crossroads of the Soul!</p>
               </div>
               <button onclick="App.launchStageWithOptionalSquadSelect('C105')" class="btn-tactical shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">
-                Deploy 1-5 â–¶
+                Deploy 1-5 ▶
               </button>
             </div>
           </div>
@@ -2992,7 +2992,7 @@ const App = {
             <span class="text-[10px] font-mono-num font-bold uppercase text-indigo-300">Chapter 2</span>
             <h3 class="font-display text-base font-bold text-white">Citadel of the Dragon-Clan</h3>
           </div>
-          <span class="text-indigo-300 font-bold text-sm">${ch2Open ? 'â–²' : 'â–¼'}</span>
+          <span class="text-indigo-300 font-bold text-sm">${ch2Open ? '▲' : '▼'}</span>
         </button>
         ${ch2Open ? `
           <div class="p-3 border-t border-slate-800">
@@ -3005,7 +3005,7 @@ const App = {
                 <p class="text-xs text-slate-300">Fortified 4-tile stone bridge with Siege Ballista alcoves and Dragon-Clan sentinels.</p>
               </div>
               <button onclick="App.launchStageWithOptionalSquadSelect('C201')" class="btn-tactical shrink-0 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs shadow">
-                Deploy 2-1 â–¶
+                Deploy 2-1 ▶
               </button>
             </div>
           </div>
@@ -3027,7 +3027,7 @@ const App = {
             <span class="text-[10px] font-mono-num font-bold uppercase text-amber-300">Rift Chapter 1</span>
             <h3 class="font-display text-base font-bold text-white">Draconic Overlords vs. Demons</h3>
           </div>
-          <span class="text-amber-300 font-bold text-sm">${ch1Open ? 'â–²' : 'â–¼'}</span>
+          <span class="text-amber-300 font-bold text-sm">${ch1Open ? '▲' : '▼'}</span>
         </button>
         ${ch1Open ? `
           <div class="p-3 border-t border-slate-800">
@@ -3037,7 +3037,7 @@ const App = {
                 <p class="text-xs text-slate-300">Strict No-Auto Zone! Golden Dragon Panels reflect &gt;1 Range attacks.</p>
               </div>
               <button onclick="App.launchStageWithOptionalSquadSelect('N101')" class="btn-tactical shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">
-                Enter N101 â–¶
+                Enter N101 ▶
               </button>
             </div>
           </div>
@@ -3050,7 +3050,7 @@ const App = {
             <span class="text-[10px] font-mono-num font-bold uppercase text-purple-300">Rift Chapter 2</span>
             <h3 class="font-display text-base font-bold text-white">Eclipse of the Arch-Fiends</h3>
           </div>
-          <span class="text-purple-300 font-bold text-sm">${ch2Open ? 'â–²' : 'â–¼'}</span>
+          <span class="text-purple-300 font-bold text-sm">${ch2Open ? '▲' : '▼'}</span>
         </button>
         ${ch2Open ? `
           <div class="p-3 border-t border-slate-800">
@@ -3060,7 +3060,7 @@ const App = {
                 <p class="text-xs text-slate-300">High-tier Nether rift encounter against dual Arch-Demons.</p>
               </div>
               <button onclick="App.launchStageWithOptionalSquadSelect('N201')" class="btn-tactical shrink-0 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs shadow">
-                Enter N201 â–¶
+                Enter N201 ▶
               </button>
             </div>
           </div>
@@ -3117,7 +3117,7 @@ const App = {
           </div>
           <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
             <div class="font-bold text-rose-300">${isBossMilestone ? '👑 10-Floor Boss Shrine!' : `Next Boss Shrine: Floor ${Math.ceil(floor / 10) * 10}`}</div>
-            <div class="text-slate-300 mt-0.5">${isFloorClaimed ? 'âœ“ Milestone Claimed (Auto Enabled)' : 'ðŸŽ 1-Time Milestone Chest & Gems Available!'}</div>
+            <div class="text-slate-300 mt-0.5">${isFloorClaimed ? '✓ Milestone Claimed (Auto Enabled)' : '🎁 1-Time Milestone Chest & Gems Available!'}</div>
           </div>
         </div>
 
@@ -3144,7 +3144,7 @@ const App = {
 
         <div class="flex flex-wrap gap-2 pt-1">
           <button onclick="App.launchStageWithOptionalSquadSelect('${stageCode}')" class="btn-tactical px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs shadow-lg">
-            ðŸ•³ï¸ Enter ${stageCode} (Floor ${floor}) â–¶
+            🕳️ Enter ${stageCode} (Floor ${floor}) ▶
           </button>
           <button onclick="App.useAbyssCampFlare()" ${flareCount <= 0 || !hasActiveSnapshot ? 'disabled' : ''} class="btn-tactical px-3.5 py-2 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-200 font-bold text-xs">
             â›º Use Camp Flare (${flareCount})
@@ -3233,7 +3233,7 @@ const App = {
             </button>
           `).join('')}
           <button onclick="App.navigate('grid_architect')" class="btn-tactical px-3 py-1.5 rounded-xl text-xs font-extrabold border border-sky-400/60 bg-sky-950/70 hover:bg-sky-900 text-sky-200">
-            ðŸ“ Stage Grid Architect
+            📐 Stage Grid Architect
           </button>
         </div>
         <button onclick="App.handleAndroidBuildTap()" class="btn-tactical font-mono-num text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 hover:border-rose-400">Build ${BUILD_INFO.version}</button>
@@ -3750,7 +3750,7 @@ const App = {
               <h3 class="font-display text-lg font-bold text-white">Select ${isWeaponSlot ? 'Weapon' : 'Armor / Accessory'}</h3>
             </div>
             <button onclick="App.unitEquipSlotMode=null; App.renderView();" class="btn-tactical px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">
-              â—€ Back to Unit
+              ◀ Back to Unit
             </button>
           </div>
 
@@ -3858,8 +3858,8 @@ const App = {
               <div class="flex flex-wrap items-center gap-1 text-[10px]">
                 <select onchange="App.setUnitAiGambit('${sel.id}', this.value, null)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-cyan-500/50 text-cyan-200 font-bold" title="Disgaea-style Tactical D.I. Behavior">
                   <option value="balanced" ${(sel.aiGambit?.mode || 'balanced') === 'balanced' ? 'selected' : ''}>🤖 D.I.: Balanced Tactical</option>
-                  <option value="offense" ${sel.aiGambit?.mode === 'offense' ? 'selected' : ''}>âš”ï¸ D.I.: Pure Offense</option>
-                  <option value="guard" ${sel.aiGambit?.mode === 'guard' ? 'selected' : ''}>ðŸ›¡ï¸ D.I.: Guard &amp; Heal</option>
+                  <option value="offense" ${sel.aiGambit?.mode === 'offense' ? 'selected' : ''}>⚔️ D.I.: Pure Offense</option>
+                  <option value="guard" ${sel.aiGambit?.mode === 'guard' ? 'selected' : ''}>🛡️ D.I.: Guard &amp; Heal</option>
                   <option value="lock_skill" ${sel.aiGambit?.mode === 'lock_skill' ? 'selected' : ''}>🎯 D.I.: Lock Specific Skill</option>
                 </select>
                 ${sel.aiGambit?.mode === 'lock_skill' ? `
@@ -4994,7 +4994,7 @@ const App = {
                 <div class="font-bold text-rose-200">Mimic Rescue Options for ${targetItem.name}:</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button onclick="App.enterCapturedMimicRescue('${targetItem.id}')" class="btn-tactical py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-extrabold">
-                    ðŸ•¯ï¸ Rescue Dive (${incenseCount > 0 ? '1 Lucid Incense' : '1,500 Souls'}) â–¶
+                    ðŸ•¯ï¸ Rescue Dive (${incenseCount > 0 ? '1 Lucid Incense' : '1,500 Souls'}) ▶
                   </button>
                   <button onclick="App.openSosBeaconFriendModal('${targetItem.id}')" class="btn-tactical py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-extrabold">
                     📡 Send SOS Friend Beacon + Replay
@@ -5076,7 +5076,7 @@ const App = {
               <div class="font-bold text-white">${fr.name} (Lv.${fr.level})</div>
               <div class="text-[10px] text-cyan-300">Bond Duration: ${this.getFriendBondTurns(fr)} Turns</div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold">Dispatch SOS â–¶</span>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold">Dispatch SOS ▶</span>
           </button>
         `).join('')}
       </div>`,
@@ -5246,7 +5246,7 @@ const App = {
     const soulBoostCost = 350 * (rIdx + 1);
 
     this.showModal(
-      `ðŸ” Relic Inspection â€” ${itm.name}`,
+      `ðŸ” Relic Inspection — ${itm.name}`,
       `<div class="space-y-2.5 text-xs">
         <div class="p-3 rounded-xl border rarity-${itm.rarity} flex items-center justify-between">
           <div>
@@ -5993,7 +5993,7 @@ const BattleEngine = {
     this.spawnFloatingText(
       chest.x,
       chest.y - 0.35,
-      isScavenger ? `ðŸ—ï¸ VEX LOCKPICKED ${loot.rarity.toUpperCase()} (${loot.rollPct}%)!` : `ðŸ“¦ OPENED ${loot.rarity.toUpperCase()} CHEST!`,
+      isScavenger ? `ðŸ—ï¸ VEX LOCKPICKED ${loot.rarity.toUpperCase()} (${loot.rollPct}%)!` : `📐¦ OPENED ${loot.rarity.toUpperCase()} CHEST!`,
       '#fde047',
       'disgaea_pop'
     );
@@ -6025,7 +6025,7 @@ const BattleEngine = {
     }
     const friends = App.state.friends || [];
     App.showModal(
-      'â˜Žï¸ Tactical Payphone â€” Phone a Friend!',
+      '☎️ Tactical Payphone — Phone a Friend!',
       `<div class="space-y-2 text-xs">
         <p class="text-slate-300">Dial a friend from your Phone Book! They will warp in next to the booth on <strong>Turn 2</strong> and fight alongside you based on your Bond duration:</p>
         ${friends.map(fr => {
@@ -6037,7 +6037,7 @@ const BattleEngine = {
               <div class="font-bold text-white">${fr.name} (Lv.${fr.level})</div>
               <div class="text-[10px] text-amber-300">â± Battlefield Stay: ${stayTurns} Turns â€¢ Free Calls Today: ${callsLeft}/3</div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Dial Friend â–¶</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Dial Friend ▶</span>
           </button>`;
         }).join('')}
       </div>`,
@@ -6075,7 +6075,7 @@ const BattleEngine = {
 
     App.saveState();
     App.closeModal();
-    this.spawnFloatingText(booth.x, booth.y - 0.4, `â˜Žï¸ RINGING ${fr.name.toUpperCase()}...`, '#38bdf8', 'disgaea_pop');
+    this.spawnFloatingText(booth.x, booth.y - 0.4, `☎️ RINGING ${fr.name.toUpperCase()}...`, '#38bdf8', 'disgaea_pop');
     this.refreshHud();
     App.toast(`${fr.name} answered! Arriving next to the Payphone on Turn 2 for ${this.pendingFriendArrival.stayTurns} turns (+10 Bond)!`, 'success');
   },
@@ -6108,8 +6108,8 @@ const BattleEngine = {
     mimicUnit.atk = Math.round(mimicUnit.atk * 1.45);
     this.screenShakeFrames = 14;
     this.spawnEffectBurst(mimicUnit.x, mimicUnit.y, 'Umbral', 'blast');
-    this.spawnFloatingText(mimicUnit.x, mimicUnit.y - 0.5, 'ðŸ™ MIMIC AWAKENED â€” TENTACLES & TEETH!', '#f43f5e', 'disgaea_pop');
-    App.toast('âš ï¸ You attacked the Chest Mimic without stealing firstâ€”it sprouted tentacles & teeth!', 'warn');
+    this.spawnFloatingText(mimicUnit.x, mimicUnit.y - 0.5, 'ðŸ™ MIMIC AWAKENED — TENTACLES & TEETH!', '#f43f5e', 'disgaea_pop');
+    App.toast('âš ï¸ You attacked the Chest Mimic without stealing first—it sprouted tentacles & teeth!', 'warn');
   },
 
   openBattlePauseModal() {
@@ -6149,7 +6149,7 @@ const BattleEngine = {
       </div>`,
       [
         { label: 'Retreat to Quest', danger: true, onClick: () => { App.closeModal(); BattleEngine.stop(); App.navigate('quest'); } },
-        { label: 'â–¶ Resume Battle', primary: true, onClick: () => App.closeModal() }
+        { label: '▶ Resume Battle', primary: true, onClick: () => App.closeModal() }
       ]
     );
   },
@@ -6321,19 +6321,19 @@ const BattleEngine = {
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btnBattleSpeed" onclick="BattleEngine.toggleBattleSpeed()" class="btn-tactical px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/50 text-cyan-300 text-[11px] font-mono-num font-extrabold" title="Cycle Combat Speed">
-            â± ${spdMult}Ã—
+            â± ${spdMult}×
           </button>
           <button onclick="App.toggleFullscreen()" class="btn-tactical px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 text-[11px] font-bold" title="Fullscreen">
-            â›¶
+            ⛶
           </button>
           <button id="btnAutoBattle" onclick="BattleEngine.toggleAutoBattle()" class="btn-tactical px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${!this.autoAllowed ? 'bg-slate-900 text-slate-500 border-slate-800' : (this.autoMode === 2 ? 'bg-purple-600 text-white border-purple-300' : (this.autoMode === 1 ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-800 text-slate-300 border-slate-600'))}">
             ${!this.autoAllowed ? '🔒 Auto Locked' : (autoLabels[this.autoMode] || autoLabels[0])}
           </button>
           <button id="btnExecQueue" onclick="BattleEngine.executeSquadQueue()" class="btn-tactical px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-extrabold shadow">
-            â–¶ Execute (0)
+            ▶ Execute (0)
           </button>
           <button id="btnEndTurn" onclick="BattleEngine.endPlayerPhase()" class="btn-tactical px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow">
-            End Turn â–¶
+            End Turn ▶
           </button>
         </div>
       </div>
@@ -7334,7 +7334,7 @@ const BattleEngine = {
 
       if (t.hp > 0 && (sk.knockbackDist || 0) > 0 && cycloneDir) {
         if (!this.canUnitBeDisplaced(t)) {
-          this.spawnFloatingText(t.x, t.y - 0.55, 'ðŸ›¡ï¸ IMMOVABLE (BOSS)!', '#94a3b8');
+          this.spawnFloatingText(t.x, t.y - 0.55, '🛡️ IMMOVABLE (BOSS)!', '#94a3b8');
         } else {
           const kx = t.x + cycloneDir.dx;
           const ky = t.y + cycloneDir.dy;
@@ -7433,13 +7433,13 @@ const BattleEngine = {
           for (let h = 0; h < hits; h++) {
             setTimeout(() => {
               if (typeof this.spawnFloatingText === 'function') {
-                this.spawnFloatingNumber(target.x, target.y, `-${smallHit}`, '#fb7185', { offsetX: (Math.random() - 0.5) * 24, offsetY: -h * 4 });
+                this.spawnFloatingText(target.x + (Math.random() - 0.5) * 0.4, target.y - 0.2 - h * 0.08, `-${smallHit}`, '#fb7185', 'disgaea_pop');
               }
             }, h * 55);
           }
           setTimeout(() => {
             if (typeof this.spawnFloatingText === 'function') {
-              this.spawnFloatingNumber(target.x, target.y, `-${finisherHit}!`, '#f43f5e', { scale: 1.45, offsetY: -hits * 4 - 8 });
+              this.spawnFloatingText(target.x, target.y - 0.5 - hits * 0.08, `-${finisherHit}!`, '#f43f5e', 'disgaea_pop');
             }
           }, hits * 55 + 90);
         } else {
@@ -7750,7 +7750,7 @@ const BattleEngine = {
           guest.guestTurnsRemaining = stayTurns;
         }
         this.spawnEffectBurst(x, y, 'Radiant', 'blast');
-        this.spawnFloatingText(x, y - 0.5, `â˜Žï¸ ${friend.name.toUpperCase()} ARRIVED (${stayTurns}T)!`, '#38bdf8', 'disgaea_pop');
+        this.spawnFloatingText(x, y - 0.5, `☎️ ${friend.name.toUpperCase()} ARRIVED (${stayTurns}T)!`, '#38bdf8', 'disgaea_pop');
       }
 
       if (this.turnNumber === 4 && this.stageConfig?.theme === 'tower' && !this.leftDoorwayFlankersSpawned) {
@@ -7765,7 +7765,7 @@ const BattleEngine = {
           u.guestTurnsRemaining -= 1;
           if (u.guestTurnsRemaining <= 0) {
             u.hp = 0;
-            this.spawnFloatingText(u.x, u.y - 0.3, `â˜Žï¸ ${u.name} DEPARTED!`, '#94a3b8');
+            this.spawnFloatingText(u.x, u.y - 0.3, `☎️ ${u.name} DEPARTED!`, '#94a3b8');
             return;
           }
         }
@@ -7785,7 +7785,7 @@ const BattleEngine = {
           ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
           ally.auraDefBonusPct = 15;
           this.spawnEffectBurst(ally.x, ally.y, 'Radiant', 'blast');
-          this.spawnFloatingText(ally.x, ally.y - 0.35, `ðŸ›¡ï¸ +${healAmt} HP & +15% DEF!`, '#34d399', 'disgaea_pop');
+          this.spawnFloatingText(ally.x, ally.y - 0.35, `🛡️ +${healAmt} HP & +15% DEF!`, '#34d399', 'disgaea_pop');
         });
       }
 
@@ -7873,7 +7873,7 @@ const BattleEngine = {
           mvpUnitId: mvpId,
           actions: [
             { label: 'Spire Menu', onClick: () => { this.stop(); App.closeModal(); App.navigate('item_world'); } },
-            { label: `Fight ${nextCode} Now â–¶`, primary: true, onClick: () => { App.closeModal(); BattleEngine.startStage(nextCode); } }
+            { label: `Fight ${nextCode} Now ▶`, primary: true, onClick: () => { App.closeModal(); BattleEngine.startStage(nextCode); } }
           ]
         });
 
@@ -7906,7 +7906,7 @@ const BattleEngine = {
           ab.unitHpMap[u.id] = u.hp > 0 ? Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.15)) : 0;
         });
 
-        let milestoneText = firstTimeClear ? 'ðŸŽ First-Clear Milestone: +1 Gem, +300 Souls & Auto Unlocked!' : 'âœ“ Floor already claimed.';
+        let milestoneText = firstTimeClear ? '🎁 First-Clear Milestone: +1 Gem, +300 Souls & Auto Unlocked!' : '✓ Floor already claimed.';
         if (firstTimeClear) {
           App.state.reincarnationGems = (App.state.reincarnationGems || 0) + 1;
           App.state.juiceBarExp = (App.state.juiceBarExp || 0) + 300;
@@ -7971,7 +7971,7 @@ const BattleEngine = {
           summaryHtml: `<p>Earned <strong>+1,200 HL</strong>, <strong>+${expPerUnit} EXP</strong> &amp; <strong>+${soulsAdded} Souls</strong> — but a fatal ambush awaits your Main Character!</p>`,
           lootDrops: this.battleLootDrops,
           mvpUnitId: mvpId,
-          actions: [{ label: 'Face Your Fate â–¶', primary: true, onClick: () => { App.closeModal(); App.triggerAct1CrossroadsModal(); } }]
+          actions: [{ label: 'Face Your Fate ▶', primary: true, onClick: () => { App.closeModal(); App.triggerAct1CrossroadsModal(); } }]
         });
         return true;
       }
@@ -7998,7 +7998,7 @@ const BattleEngine = {
           App.navigate('item_world');
           App.showModal(
             '📦 SWALLOWED BY THE CHEST MIMIC!',
-            `<p class="text-xs text-rose-200">The Floor ${capItm.towerFloor || 100} Mimic clamped its fanged lid shut and swallowed <strong>${capItm.name}</strong>! It is now stamped <strong>ðŸš« CAPTURED</strong> across all non-snapshotted modes until you rescue it with <strong>ðŸ•¯ï¸ Lucid Incense</strong>, <strong>Souls</strong>, or an <strong>ðŸ“¡ SOS Friend Beacon</strong>!</p>`,
+            `<p class="text-xs text-rose-200">The Floor ${capItm.towerFloor || 100} Mimic clamped its fanged lid shut and swallowed <strong>${capItm.name}</strong>! It is now stamped <strong>ðŸš« CAPTURED</strong> across all non-snapshotted modes until you rescue it with <strong>ðŸ•¯ï¸ Lucid Incense</strong>, <strong>Souls</strong>, or an <strong>📐¡ SOS Friend Beacon</strong>!</p>`,
             [{ label: 'Go to Dreaming Spire Rescue', primary: true, onClick: () => App.closeModal() }]
           );
           return true;
@@ -8040,9 +8040,9 @@ const BattleEngine = {
       }
     }
     const spdBtn = document.getElementById('btnBattleSpeed');
-    if (spdBtn) spdBtn.textContent = `â± ${App.state?.battleSpeedMult || 1}Ã—`;
+    if (spdBtn) spdBtn.textContent = `â± ${App.state?.battleSpeedMult || 1}×`;
     const qBtn = document.getElementById('btnExecQueue');
-    if (qBtn) qBtn.textContent = `â–¶ Execute (${this.squadQueue.length})`;
+    if (qBtn) qBtn.textContent = `▶ Execute (${this.squadQueue.length})`;
     const autoBtn = document.getElementById('btnAutoBattle');
     const autoLabels = ['ðŸ¤– Auto: OFF', 'ðŸ¤– Auto Battle', 'â© Auto Climb'];
     if (autoBtn) {
@@ -8076,7 +8076,7 @@ const BattleEngine = {
           <p class="text-[11px] text-slate-300">Tap any unit on the grid to inspect or issue commands.</p>
           <div class="text-[11px] font-mono-num text-cyan-300 pt-1">Queued Actions: ${this.squadQueue.length}</div>
           <button onclick="BattleEngine.executeSquadQueue()" ${this.squadQueue.length === 0 ? 'disabled' : ''} class="btn-tactical w-full py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs">
-            â–¶ Execute (${this.squadQueue.length})
+            ▶ Execute (${this.squadQueue.length})
           </button>
           ${this.squadQueue.length > 0 ? `
             <button onclick="BattleEngine.undoLastQueuedAction()" class="btn-tactical w-full py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs">
@@ -8129,12 +8129,12 @@ const BattleEngine = {
         ` : ''}
         ${adjAlcoveChest && sel.ap >= 1 ? `
           <button onclick="BattleEngine.finalizePreviewMoveIfAny(BattleEngine.units.find(x=>x.id==='${sel.id}')); BattleEngine.openAlcoveChestWithUnit('${sel.id}');" class="btn-tactical w-full py-1.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow">
-            ${sel.classId === 'Scavenger' ? 'ðŸ—ï¸ Lockpick Alcove Chest (+Rarity & Roll! 1 AP)' : 'ðŸ“¦ Open Alcove Chest (1 AP)'}
+            ${sel.classId === 'Scavenger' ? 'ðŸ—ï¸ Lockpick Alcove Chest (+Rarity & Roll! 1 AP)' : '📐¦ Open Alcove Chest (1 AP)'}
           </button>
         ` : ''}
         ${adjPayphone && sel.ap >= 1 ? `
           <button onclick="BattleEngine.finalizePreviewMoveIfAny(BattleEngine.units.find(x=>x.id==='${sel.id}')); BattleEngine.openPayphoneCallModal('${sel.id}');" class="btn-tactical w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-400 text-slate-950 font-extrabold text-xs shadow">
-            â˜Žï¸ Dial Payphone â€” Phone a Friend (1 AP)
+            ☎️ Dial Payphone — Phone a Friend (1 AP)
           </button>
         ` : ''}
         ${adjBallista && sel.ap >= 1 ? `
@@ -8193,7 +8193,7 @@ const BattleEngine = {
               â³ Wait
             </button>
             <button onclick="BattleEngine.executeSquadQueue()" ${this.squadQueue.length === 0 ? 'disabled' : ''} class="btn-tactical col-span-2 px-2 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold">
-              â–¶ Execute (${this.squadQueue.length})
+              ▶ Execute (${this.squadQueue.length})
             </button>
           </div>
         ` : `<div class="text-[11px] text-slate-400 italic pt-1">${sel.isAiAlly ? (sel.guestTurnsRemaining > 0 ? `Friend Ally (${sel.guestTurnsRemaining}T left)` : 'AI-Controlled Story Ally') : (sel.faction === 'ENEMY' ? 'Enemy Unit' : 'Turn Completed')}</div>`}
@@ -8279,7 +8279,7 @@ const BattleEngine = {
           ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
           ctx.font = 'bold 11px JetBrains Mono, monospace';
           ctx.textAlign = 'center';
-          ctx.fillText('â–¼', px + ts * 0.5, py + ts * 0.58);
+          ctx.fillText('▼', px + ts * 0.5, py + ts * 0.58);
         } else if (!hasCustomBg) {
           if (this.stageConfig.theme === 'nether') {
             ctx.fillStyle = (x + y) % 2 === 0 ? '#271242' : '#190a2c';

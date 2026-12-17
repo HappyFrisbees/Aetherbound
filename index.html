@@ -1919,6 +1919,10 @@ const App = {
   },
 
   navigate(viewName) {
+    if (viewName !== 'battle') {
+      this.homeDockRecessed = false;
+      this.scheduleHomeDockRecess?.();
+    }
     if (this.currentView === 'battle' && viewName !== 'battle') {
       BattleEngine.stop();
     }
@@ -4436,11 +4440,10 @@ const App = {
 
     return `
     <div class="flex-1 min-h-0 flex flex-col gap-2.5 view-enter overflow-hidden">
-      <div class="shrink-0 glass-panel rounded-2xl p-3 border border-emerald-500/40 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Items &amp; Armory (${allInv.length}/200 Slots)</span>
-            <h2 class="font-display text-base font-bold text-white">Weapons, Armor &amp; Accessories</h2>
+      <div class="shrink-0 glass-panel rounded-xl px-2.5 py-1.5 border border-emerald-500/40 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-xs sm:text-sm font-bold text-emerald-300">🎒 Items (${allInv.length}/200)</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${RARITY_LADDER.map(r => `<span class="px-2 py-0.5 rounded border rarity-${r} font-mono-num text-[10px] font-bold">${r[0]}:${shards[r] || 0}</span>`).join('')}
@@ -7140,7 +7143,16 @@ const BattleEngine = {
       const isCrit = Math.random() * 100 < (actor.crit || 5);
       if (isCrit) mult *= 1.5;
 
-      const dmg = Math.max(1, Math.round((actor.atk * mult) - t.def * 0.35));
+      const effDef = sk.ignoreDef ? 0 : t.def * 0.35;
+      const hitCount = Math.max(1, sk.hits || 1);
+      const dmg = Math.max(1, Math.round((actor.atk * mult) - effDef));
+      if (sk.id === 'ex_reality_fracture') {
+        const cv = document.getElementById('battleCanvas');
+        if (cv) {
+          cv.style.filter = 'grayscale(1) contrast(1.8)';
+          setTimeout(() => { cv.style.filter = ''; }, 380);
+        }
+      }
       if (isCrit) {
         this.spawnFloatingText(t.x, t.y - 0.55, 'CRIT!', '#f43f5e', 'disgaea_pop');
       }
@@ -7148,7 +7160,11 @@ const BattleEngine = {
         this.spawnFloatingText(t.x, t.y - 0.35, `${comboNum}× CHAIN!`, '#c084fc', 'disgaea_pop');
       }
       this.screenShakeFrames = 7;
-      this.damageUnit(actor, t, dmg, Boolean(sk.obliterateCorpse));
+      const perHit = Math.max(1, Math.round(dmg / hitCount));
+      for (let h = 0; h < hitCount; h++) {
+        if (t.hp <= 0) break;
+        this.damageUnit(actor, t, perHit, Boolean(sk.obliterateCorpse));
+      }
 
       if (t.hp > 0 && (sk.knockbackDist || 0) > 0 && cycloneDir) {
         if (!this.canUnitBeDisplaced(t)) {

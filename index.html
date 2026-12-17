@@ -109,7 +109,7 @@
 <body class="h-[100dvh] w-screen overflow-hidden flex flex-col select-none bg-[#070a11] text-slate-100">
 
   <!-- Top Navigation & Canonical Shortest-Path Breadcrumb Header (Hidden on Home & Battle) -->
-  <header id="topBar" class="hidden shrink-0 z-30 glass-panel border-b border-slate-700/80 px-2 sm:px-3 py-0.5 sm:py-1 flex items-center justify-between gap-1.5">
+  <header id="topBar" class="hidden shrink-0 z-30 glass-panel border-b border-slate-700/80 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2">
     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
       <button id="btnGlobalBack" onclick="App.goBack()" class="btn-tactical hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1 text-amber-300 shadow shrink-0">
         <span>◀</span><span>Back</span>
@@ -153,7 +153,7 @@
   </div>
 
   <!-- Unified Bottom Dock (Identical across all non-battle screens; auto-recesses smoothly on Home) -->
-  <div id="unifiedBottomDock" class="hidden fixed bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-0 px-1 max-w-full transition-all duration-300 ease-out"></div>
+  <div id="unifiedBottomDock" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 max-w-full transition-all duration-300 ease-out"></div>
 
   <!-- Bottom Edge Hover/Tap Wake Zone when Home Dock is Recessed -->
   <div id="homeDockWakeZone" onmouseenter="App.wakeHomeDock()" ontouchstart="App.wakeHomeDock()" onclick="App.wakeHomeDock()" class="hidden fixed bottom-0 inset-x-0 h-12 z-20 cursor-pointer flex items-end justify-center pb-1">
@@ -183,7 +183,7 @@
  * 0. CORE DATA, RARITY LADDER, RESONANCE, TITLES, FRAMES & CLASSES
  * ============================================================================ */
 const BUILD_INFO = {
-  version: 'MY.CURRENT.9',
+  version: 'MY.CURRENT.8',
   snapshot: '2026-12-16T0100Z',
   license: 'MIT'
 };
@@ -527,32 +527,6 @@ const CLASS_TEMPLATES = {
       }
     ]
   },
-  SinSovereign: {
-    id: 'SinSovereign', name: 'Sin (Advent of Destruction)', isUnique: true, archetype: 'Berserker',
-    damageStyle: 'nether_glitch', baseAp: 3, move: 5, allAccessorySlots: true,
-    lv1:  { hp: 185, atk: 34, def: 20, spd: 20, crit: 8, throw: 6 },
-    lv100:{ hp: 3100, atk: 580, def: 340, spd: 280, crit: 30, throw: 10 },
-    palette: { primary: '#18181b', secondary: '#e11d48', hair: '#f8fafc', skin: '#e2e8f0', weapon: 'TwoHanded', crest: 'demon_wings', cape: '#4c0519' },
-    basicSkill: {
-      id: 'basic_sin_slash', name: 'Destruction Edge', apCost: 1, range: 2, mult: 145,
-      element: 'Umbral', aoeShape: 'single', targetFilter: 'enemies', includeSelf: false,
-      desc: 'Range 2: Reality-shearing strike.'
-    },
-    skills: [
-      {
-        id: 'sk_apocalypse_meteor', name: 'Apocalypse Meteor', apCost: 1, range: 4, mult: 240,
-        element: 'Crimson', aoeShape: 'diamond5', targetFilter: 'enemies', includeSelf: false,
-        hits: 6, cutInQuote: 'WE ARE SIN — BURN TO CINDER!',
-        desc: '10-Ring Impact • 6-Hit AoE Meteor Storm.'
-      },
-      {
-        id: 'ex_reality_fracture', name: '[Ex] Reality Fracture Scythe', apCost: 2, range: 3, mult: 360,
-        element: 'Umbral', aoeShape: 'line', targetFilter: 'enemies', includeSelf: false,
-        ignoreDef: true, obliterateCorpse: true, cutInQuote: 'SEVERED FROM EXISTENCE.',
-        desc: 'Monochrome Screen-Split • Ignores DEF • Obliterates Corpses.'
-      }
-    ]
-  },
   NetherDemon: {
     id: 'NetherDemon', name: 'Nether Arch-Demon', isUnique: true, archetype: 'Berserker',
     damageStyle: 'nether_glitch', baseAp: 2, move: 4,
@@ -763,7 +737,12 @@ const PORTRAIT_ASSET_KEYS = {
   Shinobi:      ['kage'],
   DragonSeraph: ['dragonseraph'],
   NetherDemon:  ['netherdemon'],
-  Caster:       ['caster']
+  Caster:          ['caster'],
+  sin_pale_male:   ['sin_pale_male'],
+  sin_pale_female: ['sin_pale_female'],
+  sin_tan_male:    ['sin_tan_male'],
+  sin_tan_female:  ['sin_tan_female'],
+  SinSovereign:    ['sin_pale_male', 'sin_pale_female', 'sin_tan_male', 'sin_tan_female']
 };
 
 const BATTLE_SPRITE_ASSET_KEYS = {
@@ -777,7 +756,12 @@ const BATTLE_SPRITE_ASSET_KEYS = {
   vex:          ['vex_idle'],
   Shinobi:      ['kage_idle'],
   DragonSeraph: ['dragonseraph_idle'],
-  NetherDemon:  ['netherdemon_idle']
+  NetherDemon:     ['netherdemon_idle'],
+  sin_pale_male:   ['sin_pale_male_idle', 'sin_pale_male'],
+  sin_pale_female: ['sin_pale_female_idle', 'sin_pale_female'],
+  sin_tan_male:    ['sin_tan_male_idle', 'sin_tan_male'],
+  sin_tan_female:  ['sin_tan_female_idle', 'sin_tan_female'],
+  SinSovereign:    ['sin_pale_male_idle', 'sin_pale_female_idle', 'sin_tan_male_idle', 'sin_tan_female_idle']
 };
 
 const PROP_ASSET_KEYS = {
@@ -789,7 +773,8 @@ const PROP_ASSET_KEYS = {
   Ballista:   ['prop_ballista'],
   Chest:      ['prop_chest'],
   MimicBoss:  ['prop_mimic_boss'],
-  WaterMain:  ['prop_watermain']
+  WaterMain:       ['prop_watermain'],
+  sin_scythe_prop: ['sin_scythe_prop']
 };
 
 const GENERIC_VALKYRIE_PALETTE = {
@@ -1637,7 +1622,6 @@ const App = {
   architectBgImg: null,
   architectSpriteImg: null,
   architectSpriteSliceFrame: 0,
-  architectZoom: 1,
 
   async init() {
     try {
@@ -1769,20 +1753,54 @@ const App = {
   buildTapCount: 0,
   sinUnlocked: false,
   sinVariant: 'pale',
+  assetCatFilter: 'all',
+  assetStatusFilter: 'all',
+
+  openSinSwitchModal() {
+    const mc = this.state.roster[0];
+    if (!mc) return;
+    if ((mc.visualId || '').startsWith('sin')) {
+      this.toggleSinVessel();
+      return;
+    }
+    const genderLabel = this.state.lockedVesselGender === 'male' ? 'Male' : 'Female';
+    this.showModal(
+      '🩸 Advent of Destruction — Switch to Sin',
+      `<div class="space-y-3 text-xs">
+        <p class="text-slate-300">Choose your <strong>Sin (${genderLabel})</strong> vessel variant before confirming:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="App.confirmSinVessel('pale')" class="btn-tactical p-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border-2 border-rose-400 text-white font-extrabold text-xs">
+            ⚪ Pale (${genderLabel})
+          </button>
+          <button onclick="App.confirmSinVessel('tan')" class="btn-tactical p-3 rounded-xl bg-amber-950/80 hover:bg-amber-900 border-2 border-amber-400 text-amber-100 font-extrabold text-xs">
+            🟤 Tan (${genderLabel})
+          </button>
+        </div>
+      </div>`,
+      [{ label: 'Cancel', onClick: () => this.closeModal() }]
+    );
+  },
+
+  confirmSinVessel(variant) {
+    this.sinVariant = variant === 'tan' ? 'tan' : 'pale';
+    this.closeModal();
+    this.toggleSinVessel();
+  },
 
   toggleSinVessel() {
     const mc = this.state.roster[0];
     if (!mc) return;
+    const isMale = this.state.lockedVesselGender === 'male';
     if ((mc.visualId || '').startsWith('sin')) {
-      mc.name = this.state.lockedVesselGender === 'male' ? 'Ursus' : 'Freya';
-      mc.visualId = this.state.lockedVesselGender === 'male' ? 'barbarian' : 'freya';
-      mc.classId = this.state.lockedVesselGender === 'male' ? 'Barbarian' : 'Valkyrie';
+      mc.name = isMale ? 'Ursus' : 'Freya';
+      mc.visualId = isMale ? 'barbarian' : 'freya';
+      mc.classId = isMale ? 'Barbarian' : 'Valkyrie';
       this.toast(`Reverted to ${mc.name}.`, 'info');
     } else {
       mc.name = 'Sin';
-      mc.visualId = this.sinVariant === 'tan' ? 'sin_tan' : 'sin_pale';
+      mc.visualId = `sin_${this.sinVariant}_${isMale ? 'male' : 'female'}`;
       mc.classId = 'SinSovereign';
-      this.toast(`🩸 Advent of Destruction active: Playing as Sin (${this.sinVariant})!`, 'success');
+      this.toast(`🩸 Advent of Destruction active: Playing as Sin (${this.sinVariant} ${isMale ? 'male' : 'female'})!`, 'success');
     }
     this.saveState();
     this.renderView();
@@ -1919,10 +1937,6 @@ const App = {
   },
 
   navigate(viewName) {
-    if (viewName !== 'battle') {
-      this.homeDockRecessed = false;
-      this.scheduleHomeDockRecess?.();
-    }
     if (this.currentView === 'battle' && viewName !== 'battle') {
       BattleEngine.stop();
     }
@@ -1963,13 +1977,13 @@ const App = {
 
   scheduleHomeDockRecess() {
     if (this.homeDockTimer) clearTimeout(this.homeDockTimer);
-    if (this.currentView === 'battle') return;
+    if (this.currentView !== 'home') return;
     this.homeDockTimer = setTimeout(() => {
-      if (this.currentView !== 'battle') {
+      if (this.currentView === 'home') {
         this.homeDockRecessed = true;
         this.syncBottomDockVisibility();
       }
-    }, 3200);
+    }, 3600);
   },
 
   wakeHomeDock() {
@@ -1990,7 +2004,7 @@ const App = {
     }
 
     dock.classList.remove('hidden');
-    if (this.currentView !== 'battle' && this.homeDockRecessed) {
+    if (this.currentView === 'home' && this.homeDockRecessed) {
       dock.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
       wake.classList.remove('hidden');
     } else {
@@ -2027,9 +2041,9 @@ const App = {
         ${leftIds.map(renderDockSlot).join('')}
       </div>
 
-      <button onclick="App.navigate('${cur === 'home' ? 'quest' : 'home'}')" class="btn-tactical w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950 -mx-2 z-10">
-        <span class="text-base leading-none font-extrabold">${cur === 'home' ? '⚔' : '⌂'}</span>
-        <span class="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider">${cur === 'home' ? 'Quest' : 'Home'}</span>
+      <button onclick="App.navigate('home')" class="btn-tactical w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.45)] flex flex-col items-center justify-center shrink-0 text-slate-950">
+        <span class="text-base sm:text-lg leading-none font-extrabold">⌂</span>
+        <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">Home</span>
       </button>
 
       <div class="glass-panel rounded-2xl p-1 border border-slate-700/85 shadow-2xl flex items-center gap-1 sm:gap-1.5">
@@ -2268,16 +2282,7 @@ const App = {
           </div>
 
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-            <div class="font-bold text-cyan-300">2. Test Background, Zoom &amp; Sprite Scale</div>
-            <div class="flex flex-wrap gap-1">
-              <button onclick="App.loadArchitectBuiltinBg('C101_bg','Street')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-sky-500/50 text-[10px] text-sky-200 font-bold">C101</button>
-              <button onclick="App.loadArchitectBuiltinBg('tower_bg','Spire')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-purple-500/50 text-[10px] text-purple-200 font-bold">TW001</button>
-              <button onclick="App.loadArchitectBuiltinBg('abyss_bg','Abyss')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-emerald-500/50 text-[10px] text-emerald-200 font-bold">AN001</button>
-              <button onclick="App.loadArchitectBuiltinBg('nether_bg','Nether')" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-rose-500/50 text-[10px] text-rose-200 font-bold">N101</button>
-              <button onclick="App.architectZoom=Math.max(0.5,+(App.architectZoom-0.25).toFixed(2)); App.redrawArchitectCanvas();" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold">−</button>
-              <button onclick="App.architectZoom=Math.min(2.5,+(App.architectZoom+0.25).toFixed(2)); App.redrawArchitectCanvas();" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-[10px] font-bold">+</button>
-              <button onclick="App.architectZoom=1; App.redrawArchitectCanvas();" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 border border-amber-500/50 text-[10px] text-amber-300 font-bold">100%</button>
-            </div>
+            <div class="font-bold text-cyan-300">2. Test Background &amp; Sprite Scale</div>
             <div class="grid grid-cols-2 gap-1.5">
               <label class="btn-tactical cursor-pointer py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-cyan-500/50 text-center text-cyan-200 font-bold">
                 🖼 Load Stage BG
@@ -2326,17 +2331,6 @@ const App = {
     this.architectRows = r;
     this.architectTiles = {};
     this.renderView();
-  },
-
-  loadArchitectBuiltinBg(bgKey, label) {
-    const img = SpriteBakery.externalBackgrounds?.[bgKey];
-    if (img && img.width > 0) {
-      this.architectBgImg = img;
-      this.redrawArchitectCanvas();
-      this.toast(`Loaded built-in ${label} background!`, 'success');
-    } else {
-      this.toast(`Built-in ${label} art not loaded yet — upload it in Profile > Assets or load a local file.`, 'warn');
-    }
   },
 
   loadArchitectTestBg(evt) {
@@ -2393,7 +2387,6 @@ const App = {
     const cols = this.architectCols || 28;
     const rows = this.architectRows || 16;
     const ts = 40;
-    const zoom = this.architectZoom || 1;
     canvas.width = cols * ts;
     canvas.height = rows * ts;
     const ctx = canvas.getContext('2d');
@@ -3153,33 +3146,17 @@ const App = {
         <button onclick="App.handleAndroidBuildTap()" class="btn-tactical font-mono-num text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 hover:border-rose-400">Build ${BUILD_INFO.version}</button>
       </div>
 
-      ${this.sinUnlocked ? `
-        <div class="glass-panel rounded-2xl p-2.5 border-2 border-rose-500/80 bg-gradient-to-r from-rose-950/80 via-slate-950 to-purple-950/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>
-            <div class="font-display font-extrabold text-rose-200">🩸 Advent of Destruction — Sin</div>
-            <div class="text-[10px] text-slate-300">Secret vessel unlocked! Toggle Pale / Tan variant or switch active form.</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="App.sinVariant='pale'; App.saveState(); App.renderView();" class="btn-tactical px-2.5 py-1 rounded-lg text-[10px] font-bold border ${this.sinVariant === 'pale' ? 'bg-rose-500 text-white border-rose-200' : 'bg-slate-900 text-slate-300 border-slate-700'}">Pale</button>
-            <button onclick="App.sinVariant='tan'; App.saveState(); App.renderView();" class="btn-tactical px-2.5 py-1 rounded-lg text-[10px] font-bold border ${this.sinVariant === 'tan' ? 'bg-amber-500 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-300 border-slate-700'}">Tan</button>
-            <button onclick="App.toggleSinVessel()" class="btn-tactical px-3 py-1 rounded-xl font-extrabold text-[11px] bg-rose-600 hover:bg-rose-500 text-white">
-              ${(this.state.roster[0]?.visualId || '').startsWith('sin') ? '✓ Playing as Sin (Revert)' : '🩸 Switch to Sin'}
-            </button>
-          </div>
-        </div>
-      ` : ''}
-
       ${tab === 'profile' ? `
         <div class="glass-panel rounded-2xl p-4 border border-slate-700/80 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            <div class="md:col-span-4 flex flex-col items-center gap-2">
-              <div class="relative w-32 h-32 ${shapeCls} ${frameObj.borderCls} overflow-hidden bg-slate-950 shadow-xl">
+          <div class="flex flex-col sm:flex-row items-stretch gap-0 rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950/60">
+            <div class="sm:w-40 shrink-0 flex flex-col items-center justify-center p-3 bg-slate-950/90 border-b sm:border-b-0 sm:border-r border-slate-700/80 gap-1.5">
+              <div class="relative w-28 h-28 ${shapeCls} ${frameObj.borderCls} overflow-hidden bg-slate-950 shadow-xl">
                 <img src="${portraitUrl}" class="w-full h-full object-cover" />
-                <img src="${chibiUrl}" class="w-14 h-14 object-contain absolute bottom-0 right-0" />
+                <img src="${chibiUrl}" class="w-12 h-12 object-contain absolute bottom-0 right-0" />
               </div>
               <div class="text-xs font-mono-num text-amber-300 font-bold">${mc.name} • Lv.${mc.level}</div>
             </div>
-            <div class="md:col-span-8 space-y-2.5">
+            <div class="flex-1 min-w-0 p-3 space-y-2.5">
               <div class="p-3 rounded-xl bg-slate-900/95 border border-amber-500/40 space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold uppercase text-amber-300">Bound Soul Vessel: ${isMale ? '🐻‍❄️ Ursus (Male)' : '🪽 Freya (Female)'}</span>
@@ -3188,9 +3165,16 @@ const App = {
                 <p class="text-[11px] text-slate-300">
                   Your vessel was bound at game start. Switch vessels for free at the <strong>Act 1 (1-5) Crossroads of the Soul</strong>—or perform an emergency <strong>Total Soul Severance</strong> below (costs <strong>ALL HL, Souls, Shards &amp; unequipped items</strong>).
                 </p>
-                <button onclick="App.promptTotalSoulSeverance()" class="btn-tactical px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-500/70 text-rose-100 font-extrabold text-xs">
-                  🩸 Total Soul Severance → Switch to ${isMale ? 'Freya (Female)' : 'Ursus (Male)'}
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="App.promptTotalSoulSeverance()" class="btn-tactical px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-500/70 text-rose-100 font-extrabold text-xs">
+                    🩸 Total Soul Severance → Switch to ${isMale ? 'Freya (Female)' : 'Ursus (Male)'}
+                  </button>
+                  ${this.sinUnlocked ? `
+                    <button onclick="App.openSinSwitchModal()" class="btn-tactical px-3 py-1.5 rounded-xl bg-rose-900/80 hover:bg-rose-800 border border-rose-500/70 text-rose-100 font-extrabold text-xs">
+                      ${(this.state.roster[0]?.visualId || '').startsWith('sin') ? '✓ Playing as Sin (Revert)' : '🩸 Switch to Sin'}
+                    </button>
+                  ` : ''}
+                </div>
               </div>
 
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 font-mono-num text-xs text-center">
@@ -3257,31 +3241,71 @@ const App = {
             </button>
           </div>
 
+          <div class="flex flex-wrap gap-1 items-center pb-1">
+            ${[{id:'all',l:'All'},{id:'bg',l:'BG'},{id:'port',l:'Portraits'},{id:'spr',l:'Sprites'},{id:'prop',l:'Props'}].map(c => `<button onclick="App.assetCatFilter='${c.id}'; App.renderView();" class="btn-tactical px-2 py-0.5 rounded font-bold border ${this.assetCatFilter === c.id ? 'bg-cyan-500 text-slate-950 border-cyan-200' : 'bg-slate-900 text-slate-300 border-slate-700'}">${c.l}</button>`).join('')}
+            <select onchange="App.assetStatusFilter=this.value; App.renderView();" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 font-bold text-[11px]">
+              <option value="all" ${this.assetStatusFilter === 'all' ? 'selected' : ''}>All Status</option>
+              <option value="loaded" ${this.assetStatusFilter === 'loaded' ? 'selected' : ''}>✓ Loaded</option>
+              <option value="fallback" ${this.assetStatusFilter === 'fallback' ? 'selected' : ''}>Procedural</option>
+            </select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             ${[
-              { type: 'bg',   key: 'lobby_bg',     label: 'Home Lounge (lobby_bg.jpeg)' },
-              { type: 'bg',   key: 'C101_bg',      label: 'Story 1-1 Street (stage1_street_tile.jpg)' },
-              { type: 'bg',   key: 'tower_bg',     label: 'Dreaming Spire (tower_bg.jpg)' },
-              { type: 'bg',   key: 'abyss_bg',     label: 'The Abyss (abyss_bg.jpg)' },
-              { type: 'bg',   key: 'nether_bg',    label: 'The Nether (nether_bg.jpg)' },
-              { type: 'port', key: 'freya',        label: 'Freya Portrait (freya.jpg)' },
-              { type: 'spr',  key: 'freya',        label: 'Freya Idle Sprite (freya_idle.png)' },
-              { type: 'port', key: 'barbarian',    label: 'Barbarian Portrait (barbarian_mc.jpg)' },
-              { type: 'spr',  key: 'barbarian',    label: 'Barbarian Sprite (barbarian_idle.jpeg)' },
-              { type: 'port', key: 'vex',          label: 'Vex Portrait (vex.jpeg)' },
-              { type: 'spr',  key: 'vex',          label: 'Vex Idle Sprite (vex_idle.png)' },
-              { type: 'spr',  key: 'Husband',      label: 'Marcus Idle Sprite (marcus_idle.png)' },
-              { type: 'spr',  key: 'Wife',         label: 'Elena Idle Sprite (elena_idle.png)' },
-              { type: 'spr',  key: 'Shinobi',      label: 'Kage Idle Sprite (kage_idle.png)' },
-              { type: 'spr',  key: 'DragonSeraph', label: 'Dragon Seraph (dragonseraph_idle.png)' },
-              { type: 'spr',  key: 'NetherDemon',  label: 'Nether Demon (netherdemon_idle.png)' }
-            ].map(slot => {
+              { type: 'bg',   key: 'lobby_bg',        label: 'Home Lounge (lobby_bg.jpeg)' },
+              { type: 'bg',   key: 'C101_bg',         label: 'Story 1-1 Street (stage1_street_tile.jpg)' },
+              { type: 'bg',   key: 'tower_bg',        label: 'Dreaming Spire (tower_bg.jpg)' },
+              { type: 'bg',   key: 'abyss_bg',        label: 'The Abyss (abyss_bg.jpg)' },
+              { type: 'bg',   key: 'nether_bg',       label: 'The Nether (nether_bg.jpg)' },
+              { type: 'port', key: 'freya',           label: 'Freya Portrait (freya.jpg)' },
+              { type: 'spr',  key: 'freya',           label: 'Freya Idle Sprite (freya_idle.png)' },
+              { type: 'port', key: 'barbarian',       label: 'Barbarian Portrait (barbarian_mc.jpg)' },
+              { type: 'spr',  key: 'barbarian',       label: 'Barbarian Sprite (barbarian_idle.jpeg)' },
+              { type: 'port', key: 'vex',             label: 'Vex Portrait (vex.jpeg)' },
+              { type: 'spr',  key: 'vex',             label: 'Vex Idle Sprite (vex_idle.png)' },
+              { type: 'spr',  key: 'Husband',         label: 'Marcus Idle Sprite (marcus_idle.png)' },
+              { type: 'spr',  key: 'Wife',            label: 'Elena Idle Sprite (elena_idle.png)' },
+              { type: 'spr',  key: 'Shinobi',         label: 'Kage Idle Sprite (kage_idle.png)' },
+              { type: 'spr',  key: 'DragonSeraph',    label: 'Dragon Seraph (dragonseraph_idle.png)' },
+              { type: 'spr',  key: 'NetherDemon',     label: 'Nether Demon (netherdemon_idle.png)' },
+              { type: 'port', key: 'sin_pale_male',   label: 'Sin Pale Male Portrait (sin_pale_male.jpg)' },
+              { type: 'spr',  key: 'sin_pale_male',   label: 'Sin Pale Male Sprite (sin_pale_male_idle.png)' },
+              { type: 'port', key: 'sin_pale_female', label: 'Sin Pale Female Portrait (sin_pale_female.jpg)' },
+              { type: 'spr',  key: 'sin_pale_female', label: 'Sin Pale Female Sprite (sin_pale_female_idle.png)' },
+              { type: 'port', key: 'sin_tan_male',    label: 'Sin Tan Male Portrait (sin_tan_male.jpg)' },
+              { type: 'spr',  key: 'sin_tan_male',    label: 'Sin Tan Male Sprite (sin_tan_male_idle.png)' },
+              { type: 'port', key: 'sin_tan_female',  label: 'Sin Tan Female Portrait (sin_tan_female.jpg)' },
+              { type: 'spr',  key: 'sin_tan_female',  label: 'Sin Tan Female Sprite (sin_tan_female_idle.png)' },
+              { type: 'prop', key: 'Payphone',        label: 'Prop: Payphone (prop_payphone.png)' },
+              { type: 'prop', key: 'Hydrant',         label: 'Prop: Hydrant (prop_hydrant.png)' },
+              { type: 'prop', key: 'Sedan',           label: 'Prop: Sedan (prop_sedan.png)' },
+              { type: 'prop', key: 'CargoVan',        label: 'Prop: Cargo Van (prop_cargovan.png)' },
+              { type: 'prop', key: 'APC',             label: 'Prop: APC (prop_apc.png)' },
+              { type: 'prop', key: 'Ballista',        label: 'Prop: Ballista (prop_ballista.png)' },
+              { type: 'prop', key: 'Chest',           label: 'Prop: Chest (prop_chest.png)' },
+              { type: 'prop', key: 'MimicBoss',       label: 'Prop: Mimic Boss (prop_mimic_boss.png)' },
+              { type: 'prop', key: 'WaterMain',       label: 'Prop: Water Main (prop_watermain.png)' },
+              { type: 'prop', key: 'sin_scythe_prop', label: 'Prop: Sin Scythe (sin_scythe_prop.png)' }
+            ].filter(slot => {
               const hasCustom = Boolean(SpriteBakery.getSavedDataUrl(slot.type, slot.key));
               const loaded = hasCustom || (slot.type === 'bg'
                 ? Boolean(SpriteBakery.externalBackgrounds[slot.key])
                 : slot.type === 'port'
                   ? Boolean(SpriteBakery.externalPortraits[slot.key])
-                  : Boolean(SpriteBakery.externalBattleSprites[slot.key]));
+                  : slot.type === 'prop'
+                    ? Boolean(SpriteBakery.externalProps[slot.key])
+                    : Boolean(SpriteBakery.externalBattleSprites[slot.key]));
+              const catOk = (this.assetCatFilter || 'all') === 'all' || slot.type === this.assetCatFilter;
+              const stOk = (this.assetStatusFilter || 'all') === 'all' || (this.assetStatusFilter === 'loaded' ? loaded : !loaded);
+              return catOk && stOk;
+            }).map(slot => {
+              const hasCustom = Boolean(SpriteBakery.getSavedDataUrl(slot.type, slot.key));
+              const loaded = hasCustom || (slot.type === 'bg'
+                ? Boolean(SpriteBakery.externalBackgrounds[slot.key])
+                : slot.type === 'port'
+                  ? Boolean(SpriteBakery.externalPortraits[slot.key])
+                  : slot.type === 'prop'
+                    ? Boolean(SpriteBakery.externalProps[slot.key])
+                    : Boolean(SpriteBakery.externalBattleSprites[slot.key]));
               return `
               <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
                 <div class="min-w-0">
@@ -3736,13 +3760,13 @@ const App = {
 
           <div class="space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-1">
-              <div class="text-xs font-bold uppercase tracking-wider text-purple-300">Combat Skills &amp; Soul Instinct (S.I.)</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-300">Combat Skills &amp; Tactical D.I. Gambit</div>
               <div class="flex flex-wrap items-center gap-1 text-[10px]">
-                <select onchange="App.setUnitAiGambit('${sel.id}', this.value, null)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-cyan-500/50 text-cyan-200 font-bold" title="Soul Instinct (S.I.) Combat Behavior">
-                  <option value="balanced" ${(sel.aiGambit?.mode || 'balanced') === 'balanced' ? 'selected' : ''}>🤖 S.I.: Balanced Tactical</option>
-                  <option value="offense" ${sel.aiGambit?.mode === 'offense' ? 'selected' : ''}>⚔️ S.I.: Pure Offense</option>
-                  <option value="guard" ${sel.aiGambit?.mode === 'guard' ? 'selected' : ''}>🛡️ S.I.: Guard &amp; Heal</option>
-                  <option value="lock_skill" ${sel.aiGambit?.mode === 'lock_skill' ? 'selected' : ''}>🎯 S.I.: Lock Specific Skill</option>
+                <select onchange="App.setUnitAiGambit('${sel.id}', this.value, null)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-cyan-500/50 text-cyan-200 font-bold" title="Disgaea-style Tactical D.I. Behavior">
+                  <option value="balanced" ${(sel.aiGambit?.mode || 'balanced') === 'balanced' ? 'selected' : ''}>🤖 D.I.: Balanced Tactical</option>
+                  <option value="offense" ${sel.aiGambit?.mode === 'offense' ? 'selected' : ''}>⚔️ D.I.: Pure Offense</option>
+                  <option value="guard" ${sel.aiGambit?.mode === 'guard' ? 'selected' : ''}>🛡️ D.I.: Guard &amp; Heal</option>
+                  <option value="lock_skill" ${sel.aiGambit?.mode === 'lock_skill' ? 'selected' : ''}>🎯 D.I.: Lock Specific Skill</option>
                 </select>
                 ${sel.aiGambit?.mode === 'lock_skill' ? `
                   <select onchange="App.setUnitAiGambit('${sel.id}', 'lock_skill', this.value)" class="px-2 py-0.5 rounded-lg bg-slate-950 border border-amber-400/60 text-amber-200 font-bold">
@@ -3836,7 +3860,7 @@ const App = {
     };
     this.saveState();
     this.renderView();
-    this.toast(`Updated ${u.name}'s Soul Instinct (S.I.)!`, 'success');
+    this.toast(`Updated ${u.name}'s Tactical D.I. Gambit!`, 'success');
   },
 
   equipItemToSlot(unitId, slotKey, itemId) {
@@ -4441,10 +4465,11 @@ const App = {
 
     return `
     <div class="flex-1 min-h-0 flex flex-col gap-2.5 view-enter overflow-hidden">
-      <div class="shrink-0 glass-panel rounded-xl px-2.5 py-1.5 border border-emerald-500/40 space-y-1">
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="font-display text-xs sm:text-sm font-bold text-emerald-300">🎒 Items (${allInv.length}/200)</span>
+      <div class="shrink-0 glass-panel rounded-2xl p-3 border border-emerald-500/40 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Items &amp; Armory (${allInv.length}/200 Slots)</span>
+            <h2 class="font-display text-base font-bold text-white">Weapons, Armor &amp; Accessories</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             ${RARITY_LADDER.map(r => `<span class="px-2 py-0.5 rounded border rarity-${r} font-mono-num text-[10px] font-bold">${r[0]}:${shards[r] || 0}</span>`).join('')}
@@ -4607,10 +4632,11 @@ const App = {
 
     return `
     <div class="flex-1 min-h-0 flex flex-col gap-2.5 view-enter overflow-hidden">
-      <div class="shrink-0 glass-panel rounded-xl px-2.5 py-1.5 border border-orange-500/40 space-y-1">
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="font-display text-xs sm:text-sm font-bold text-orange-300">⚒ Forge &amp; Altar</span>
+      <div class="shrink-0 glass-panel rounded-2xl p-3 border border-orange-500/40 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">Forge &amp; Altar Ascension</span>
+            <h2 class="font-display text-base font-bold text-white">Refine (+), Altar Rarity Ascension &amp; Shard Up-Craft</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1">
             ${RARITY_LADDER.map((r, idx) => `
@@ -6546,11 +6572,6 @@ const BattleEngine = {
     this.refreshHud();
   },
 
-  setLineDirection(dx, dy) {
-    this.aoeManualDir = { dx, dy };
-    this.refreshHud();
-  },
-
   getLineDirection(ax, ay, originPos = null) {
     if (this.aoeManualDir) return this.aoeManualDir;
     if (originPos) {
@@ -7144,16 +7165,7 @@ const BattleEngine = {
       const isCrit = Math.random() * 100 < (actor.crit || 5);
       if (isCrit) mult *= 1.5;
 
-      const effDef = sk.ignoreDef ? 0 : t.def * 0.35;
-      const hitCount = Math.max(1, sk.hits || 1);
-      const dmg = Math.max(1, Math.round((actor.atk * mult) - effDef));
-      if (sk.id === 'ex_reality_fracture') {
-        const cv = document.getElementById('battleCanvas');
-        if (cv) {
-          cv.style.filter = 'grayscale(1) contrast(1.8)';
-          setTimeout(() => { cv.style.filter = ''; }, 380);
-        }
-      }
+      const dmg = Math.max(1, Math.round((actor.atk * mult) - t.def * 0.35));
       if (isCrit) {
         this.spawnFloatingText(t.x, t.y - 0.55, 'CRIT!', '#f43f5e', 'disgaea_pop');
       }
@@ -7161,11 +7173,7 @@ const BattleEngine = {
         this.spawnFloatingText(t.x, t.y - 0.35, `${comboNum}× CHAIN!`, '#c084fc', 'disgaea_pop');
       }
       this.screenShakeFrames = 7;
-      const perHit = Math.max(1, Math.round(dmg / hitCount));
-      for (let h = 0; h < hitCount; h++) {
-        if (t.hp <= 0) break;
-        this.damageUnit(actor, t, perHit, Boolean(sk.obliterateCorpse));
-      }
+      this.damageUnit(actor, t, dmg, Boolean(sk.obliterateCorpse));
 
       if (t.hp > 0 && (sk.knockbackDist || 0) > 0 && cycloneDir) {
         if (!this.canUnitBeDisplaced(t)) {
@@ -7846,14 +7854,7 @@ const BattleEngine = {
               <span class="font-bold text-rose-200 truncate">
                 Aiming: ${this.actionMode === 'throw' ? 'Throw Prop' : App.getUnitSkillName(sel.id, this.selectedSkill || sel.basicSkill)}
               </span>
-              ${isLineSkill ? `
-                <div class="flex items-center gap-0.5">
-                  <button onclick="BattleEngine.setLineDirection(0,-1)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Up">▲</button>
-                  <button onclick="BattleEngine.setLineDirection(0,1)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Down">▼</button>
-                  <button onclick="BattleEngine.setLineDirection(-1,0)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Left">◀</button>
-                  <button onclick="BattleEngine.setLineDirection(1,0)" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]" title="Aim Right">▶</button>
-                </div>
-              ` : ''}
+              ${isLineSkill ? `<button onclick="BattleEngine.rotateLineDirection()" class="btn-tactical px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px]">↻ Rotate</button>` : ''}
             </div>
             <div class="text-[10px] text-slate-300">
               ${this.aoeAnchorTile

@@ -10033,16 +10033,6 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       document.body.dataset.aetherView = 'home';
     }
   }
-    });
-  }
-
-  function syncActiveView() {
-    try {
-      const txt = document.body.innerText || '';
-      const isHome = !txt.includes('Home >');
-      document.body.dataset.aetherView = isHome ? 'home' : 'sub';
-    } catch (_e) {}
-  }
 
   const origInit = () => {
     hideOriginalBeltAndCaptureButtons();

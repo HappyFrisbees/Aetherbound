@@ -9075,11 +9075,28 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
   position: fixed;
   inset: 0;
   z-index: 9500;
-  background: #020617;
+  background: rgba(2, 6, 23, 0.92);
   color: #f8fafc;
   display: none;
   flex-direction: column;
   font-family: Inter, system-ui, sans-serif;
+  backdrop-filter: blur(6px);
+}
+#aetherSkinnyHomeBelt {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: rgba(15, 23, 42, 0.96);
+  border-top: 1px solid rgba(251, 191, 36, 0.35);
+  backdrop-filter: blur(8px);
 }
 .as-header {
   display: flex;
@@ -9274,22 +9291,57 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
   window.SanctumMobileUI = {
     page: 1, // 1 = Units & Stats, 2 = Skills Accordion
     selectedIdx: 0,
+    bgOpacity: 0.92,
     vessel: VESSELS[0],
     job: JOBS[0],
     expandedJob: 'Shadow Scavenger',
     totalPts: 12,
     stats: { HP: 0, ATK: 0, DEF: 0, SPD: 0, CRIT: 0 },
-    units: [
-      { id: 'sin', name: 'Sin', lv: 20, role: 'Sin Sovereign' },
-      { id: 'marcus', name: 'Marcus', lv: 20, role: 'Vanguard' },
-      { id: 'elena', name: 'Elena', lv: 20, role: 'Arcane Wife' },
-      { id: 'vex', name: 'Vex', lv: 11, role: 'Scavenger' },
-    ],
+    units: [],
+
+    syncUnitsFromGame() {
+      const candidates = [
+        window.GameState?.roster,
+        window.GameState?.units,
+        window.State?.roster,
+        window.State?.units,
+        window.App?.state?.roster,
+        window.App?.state?.units,
+        window.App?.roster,
+        window.roster,
+      ];
+      const live = candidates.find((arr) => Array.isArray(arr) && arr.length > 0);
+      if (live) {
+        this.units = live.map((u, idx) => ({
+          id: u.id || `unit_${idx}`,
+          name: u.name || u.displayName || `Unit ${idx + 1}`,
+          lv: u.level || u.lv || 1,
+          role: u.className || u.classId || u.role || 'Adventurer',
+        }));
+      } else if (!this.units.length) {
+        this.units = [
+          { id: 'sin', name: 'Sin', lv: 20, role: 'Sin Sovereign' },
+          { id: 'marcus', name: 'Marcus', lv: 20, role: 'Vanguard' },
+          { id: 'elena', name: 'Elena', lv: 20, role: 'Arcane Wife' },
+          { id: 'vex', name: 'Vex', lv: 11, role: 'Scavenger' },
+        ];
+      }
+      if (this.selectedIdx >= this.units.length) this.selectedIdx = 0;
+    },
+
+    setOpacity(val) {
+      this.bgOpacity = Math.max(0.2, Math.min(1, parseFloat(val) || 0.92));
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (el) el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
+    },
 
     open() {
+      this.syncUnitsFromGame();
       this.ensureOverlay();
       this.render();
-      document.getElementById('aetherSanctumOverlay').style.display = 'flex';
+      const el = document.getElementById('aetherSanctumOverlay');
+      el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
+      el.style.display = 'flex';
     },
 
     close() {
@@ -9349,7 +9401,11 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
             <span style="color:#94a3b8;">Home &gt;</span>
             <span style="color:#fbbf24;">Soul Sanctum</span>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#cbd5e1;font-weight:600;">
+              Opacity
+              <input type="range" min="0.25" max="1" step="0.05" value="${this.bgOpacity}" oninput="SanctumMobileUI.setOpacity(this.value);" style="width:70px;accent-color:#fbbf24;" />
+            </label>
             ${this.page === 1
               ? `<button onclick="SanctumMobileUI.page=2;SanctumMobileUI.render();" style="background:#7c3aed;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">Skills →</button>`
               : `<button onclick="SanctumMobileUI.page=1;SanctumMobileUI.render();" style="background:#0ea5e9;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">← Units</button>`
@@ -9423,45 +9479,35 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
         `;
       } else {
         const acc = JOBS.map((j) => {
-          const open = this.expandedJob === j;
-          const skills = (JOB_SKILLS[j] || []).map((sk) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 6px;border-radius:6px;background:#1e293b;">
-              <span>${sk}</span>
-              <button onclick="SanctumMobileUI.toast('Queued Temper for ${sk}');" style="padding:2px 8px;border-radius:6px;background:#7c3aed;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;">Temper</button>
-            </div>
-          `).join('');
-          return `
-            <div class="as-acc-item">
-              <button class="as-acc-head" onclick="SanctumMobileUI.expandedJob=(SanctumMobileUI.expandedJob==='${j}'?'':'${j}');SanctumMobileUI.render();">
-                <span style="color:#fbbf24;width:14px;">${open ? '−' : '+'}</span>
-                <span>${j}</span>
-              </button>
-              ${open ? `<div class="as-acc-body">${skills}</div>` : ''}
-            </div>
-          `;
-        }).join('');
+  const _origDockButtons = {};
 
-        body = `
-          <div class="as-body page-2">
-            ${unitCard}
-            <div class="as-accordion-panel">
-              <div style="font-weight:800;color:#fbbf24;border-bottom:1px solid #1e293b;padding-bottom:6px;">Job Skills (Tap + / − to Expand)</div>
-              ${acc}
-            </div>
-          </div>
-        `;
+  function hideOriginalBeltAndCaptureButtons() {
+    const labels = ['Quest', 'Units', 'Sanctum', 'Items', 'Summon', 'Forge'];
+    const found = [];
+    document.querySelectorAll('button').forEach((btn) => {
+      if (btn.closest('#aetherSkinnyHomeBelt') || btn.closest('#aetherSanctumOverlay')) return;
+      const txt = (btn.textContent || '').trim();
+      const match = labels.find((l) => txt === l || txt.endsWith(l));
+      if (match) {
+        const rect = btn.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 140) {
+          _origDockButtons[match.toLowerCase()] = btn;
+          found.push(btn);
+        }
       }
-
-      const footer = `
-        <div class="as-footer">
-          <span id="asStatusText" style="font-size:12px;color:#94a3b8;">Adjust sliders/dropdowns, then click Submit once.</span>
-          <button onclick="SanctumMobileUI.submitAll();" style="padding:8px 20px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;">Submit</button>
-        </div>
-      `;
-
-      el.innerHTML = header + body + footer;
-    },
-  };
+    });
+    if (found.length >= 3) {
+      let container = found[0].parentElement;
+      while (container && container !== document.body) {
+        const containsAll = found.every((b) => container.contains(b));
+        if (containsAll) {
+          container.style.display = 'none';
+          break;
+        }
+        container = container.parentElement;
+      }
+    }
+  }
 
   function ensureSkinnyHomeBelt() {
     if (document.getElementById('aetherSkinnyHomeBelt')) return;
@@ -9480,8 +9526,18 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
       btn.className = 'aether-skinny-btn';
       btn.textContent = it.label;
       btn.onclick = () => {
-        if (it.action) it.action();
-        else if (window.App && typeof window.App.navigate === 'function') window.App.navigate(it.view);
+        if (it.action) {
+          it.action();
+          return;
+        }
+        const orig = _origDockButtons[it.view];
+        if (orig && typeof orig.click === 'function') {
+          orig.click();
+          return;
+        }
+        if (window.App && typeof window.App.navigate === 'function') {
+          window.App.navigate(it.view);
+        }
       };
       belt.appendChild(btn);
     });
@@ -9516,10 +9572,12 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
   }
 
   const origInit = () => {
+    hideOriginalBeltAndCaptureButtons();
     ensureSkinnyHomeBelt();
     injectBreadcrumbHomeIcon();
     syncActiveView();
     const obs = new MutationObserver(() => {
+      hideOriginalBeltAndCaptureButtons();
       injectBreadcrumbHomeIcon();
       syncActiveView();
     });

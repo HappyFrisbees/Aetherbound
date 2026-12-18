@@ -8805,7 +8805,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       const modal = document.createElement('div');
       modal.id = 'architectHubModal';
       modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:none;align-items:center;justify-content:center;padding:12px;font-family:Inter,system-ui,sans-serif;color:#f8fafc;';
-      modal.innerHTML = `<div id="architectHubInner" style="width:100%;max-width:1180px;max-height:94vh;overflow:auto;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px;box-shadow:0 25px 60px rgba(0,0,0,0.65);"></div>`;
+      modal.innerHTML = `<div id="architectHubInner" style="width:100%;max-width:1180px;height:88vh;display:flex;flex-direction:column;overflow:hidden;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px;box-shadow:0 25px 60px rgba(0,0,0,0.65);"></div>`;
       document.body.appendChild(modal);
     },
 
@@ -8951,24 +8951,23 @@ window.addEventListener('DOMContentLoaded', () => App.init());
             </label>
           </div>
           <button onclick="ArchitectHub.saveCustomSkill();" style="padding:8px 16px;border-radius:8px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;margin-bottom:14px;">+ Save Forged Skill</button>
-          <div style="display:flex;flex-direction:column;gap:8px;">${list}</div>
-        `;
-      }
-
-      inner.innerHTML = tabsHtml + bodyHtml;
+      inner.innerHTML = tabsHtml + `<div style="flex:1;overflow:auto;min-height:0;">${bodyHtml}</div>`;
     },
 
     openNativeGridArchitect(preset) {
       this.close();
-      if (window.App && typeof window.App.navigate === 'function') {
-        if (preset) window.__pendingArchitectPreset = preset;
-        const candidates = ['grid_architect', 'gridArchitect', 'architect'];
-        for (const route of candidates) {
-          try {
-            window.App.navigate(route);
-            return;
-          } catch (_e) {}
-        }
+      if (preset) window.__pendingArchitectPreset = preset;
+      if (typeof this._origGridClick === 'function') {
+        try {
+          this._origGridClick.call(this._origGridBtn || window);
+          return;
+        } catch (_e) {}
+      }
+      if (this._origGridAttr && this._origGridAttr.trim()) {
+        try {
+          new Function(this._origGridAttr)();
+          return;
+        } catch (_e) {}
       }
     },
   };
@@ -8983,14 +8982,15 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       const txt = (el.textContent || '').trim();
       if (txt.includes('Grid Architect') && !el.dataset.architectHooked) {
         el.dataset.architectHooked = '1';
-        el.innerHTML = el.innerHTML.replace(/Grid Architect/g, 'Architect');
         const origClick = el.onclick;
+        const origAttr = el.getAttribute('onclick') || '';
+        el.innerHTML = el.innerHTML.replace(/Grid Architect/g, 'Architect');
         el.onclick = (e) => {
           if (e) e.stopPropagation();
+          window.ArchitectHub._origGridBtn = el;
+          window.ArchitectHub._origGridClick = origClick;
+          window.ArchitectHub._origGridAttr = origAttr;
           window.ArchitectHub.open('grid');
-          if (typeof origClick === 'function') {
-            window.ArchitectHub._origGridClick = origClick;
-          }
         };
       }
     });

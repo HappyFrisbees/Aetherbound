@@ -9022,7 +9022,7 @@ body[data-aether-view]:not([data-aether-view="home"]) .bottom-dock-bar {
   left: 0;
   right: 0;
   height: 44px;
-  z-index: 60;
+  z-index: 9600;
   display: none;
   align-items: center;
   justify-content: center;
@@ -9032,45 +9032,89 @@ body[data-aether-view]:not([data-aether-view="home"]) .bottom-dock-bar {
   border-top: 1px solid rgba(251, 191, 36, 0.35);
   backdrop-filter: blur(8px);
 }
-body[data-aether-view="home"] #aetherSkinnyHomeBelt {
+body[data-aether-view="home"] #aetherSkinnyHomeBelt,
+body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   display: flex;
 }
-.aether-skinny-btn {
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: #1e293b;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  font-size: 12px;
-  font-weight: 700;
+#aetherSanctumOverlay,
+#aetherUnitsOverlay {
+  padding-bottom: 44px;
+}
+/* Floating Submit button in Soul Sanctum (replaces .as-footer) */
+.as-fab-submit {
+  position: fixed;
+  right: 14px;
+  bottom: 54px;
+  z-index: 9700;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #10b981;
+  color: #022c22;
+  font-weight: 900;
+  font-size: 13px;
+  border: 2px solid #6ee7b7;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
   cursor: pointer;
-  white-space: nowrap;
 }
-.aether-skinny-btn:hover {
-  background: #334155;
-  border-color: #fbbf24;
+.as-fab-submit:hover {
+  background: #34d399;
 }
-.aether-breadcrumb-home-icon {
+/* Floating Langrisser-style Portrait/Sprite & Costume icon stack */
+.as-portrait-box {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: radial-gradient(circle at center, rgba(124,58,237,0.22), rgba(2,6,23,0.9));
+  border: 1px dashed #334155;
+  overflow: hidden;
+}
+.as-portrait-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+.as-mini-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  color: #fbbf24;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-right: 4px;
-  border-radius: 6px;
-  background: #1e293b;
-  border: 1px solid #475569;
-  color: #fbbf24;
-  font-size: 14px;
-  line-height: 1;
   cursor: pointer;
+  padding: 0;
 }
-.aether-breadcrumb-home-icon:hover {
-  background: #334155;
+.as-mini-icon-btn:hover {
   border-color: #fbbf24;
+  background: rgba(30, 41, 59, 0.96);
 }
-
-/* 2-Page Mobile-Friendly Soul Sanctum Overlay */
+#asStatusToast {
+  position: fixed;
+  left: 14px;
+  bottom: 56px;
+  z-index: 9650;
+  font-size: 12px;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 4px 10px;
+  max-width: 65vw;
+  pointer-events: none;
+}
 #aetherSanctumOverlay {
   position: fixed;
   inset: 0;
@@ -9377,12 +9421,33 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
     page: 1, // 1 = Units & Stats, 2 = Skills Accordion
     selectedIdx: 0,
     bgOpacity: 0.92,
+    previewMode: 'portrait', // 'portrait' | 'sprite'
     vessel: VESSELS[0],
     job: JOBS[0],
     expandedJob: 'Shadow Scavenger',
     totalPts: 12,
     stats: { HP: 0, ATK: 0, DEF: 0, SPD: 0, CRIT: 0 },
     units: [],
+
+    togglePreviewMode() {
+      this.previewMode = this.previewMode === 'portrait' ? 'sprite' : 'portrait';
+      this.render();
+      if (window.UnitsMobileUI && document.getElementById('aetherUnitsOverlay')?.style.display === 'flex') {
+        window.UnitsMobileUI.render();
+      }
+    },
+
+    getUnitPreviewHtml(u) {
+      const wantSprite = this.previewMode === 'sprite';
+      const spr = wantSprite && window.SpriteBakery?.externalSprites?.[u.id]?.src
+        ? window.SpriteBakery.externalSprites[u.id].src
+        : '';
+      const src = spr || u.portrait || '';
+      if (src) {
+        return `<img src="${src}" style="width:82px;height:82px;border-radius:12px;object-fit:${wantSprite ? 'contain' : 'cover'};border:2px solid #fbbf24;margin-bottom:6px;background:rgba(2,6,23,0.45);" />`;
+      }
+      return `<div style="width:74px;height:74px;border-radius:12px;border:2px dashed #475569;display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8;margin-bottom:6px;">${wantSprite ? 'Sprite' : 'Portrait'}</div>`;
+    },
 
     syncUnitsFromGame() {
       const candidates = [
@@ -9469,11 +9534,27 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
         const found = this.units.findIndex((x) => x.id === unitIdOrIdx || x.name.toLowerCase() === unitIdOrIdx.toLowerCase());
         if (found >= 0) this.selectedIdx = found;
       }
+      const uEl = document.getElementById('aetherUnitsOverlay');
+      if (uEl) uEl.style.display = 'none';
       this.ensureOverlay();
       this.render();
       const el = document.getElementById('aetherSanctumOverlay');
       el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
       el.style.display = 'flex';
+      document.body.dataset.aetherView = 'overlay';
+    },
+
+    close() {
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (el) el.style.display = 'none';
+      document.body.dataset.aetherView = 'home';
+      syncActiveView();
+    },
+
+    setOpacity(val) {
+      this.bgOpacity = parseFloat(val) || 0.92;
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (el) el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
     },
 
     close() {
@@ -9508,7 +9589,7 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
     },
 
     toast(msg) {
-      const el = document.getElementById('asStatusText');
+      const el = document.getElementById('asStatusToast');
       if (el) el.textContent = msg;
     },
 
@@ -9552,7 +9633,11 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
             ${VESSELS.map((v) => `<option value="${v}" ${this.vessel === v ? 'selected' : ''}>${v}</option>`).join('')}
           </select>
           <div class="as-portrait-box">
-            ${u.portrait ? `<img src="${u.portrait}" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:2px solid #fbbf24;margin-bottom:6px;" />` : ''}
+            <div class="as-portrait-tools">
+              <button class="as-mini-icon-btn" title="Toggle Portrait / Sprite" onclick="SanctumMobileUI.togglePreviewMode();">⇆</button>
+              <button class="as-mini-icon-btn" title="Skins / Assets" onclick="SanctumMobileUI.openSkinsModal();">👕</button>
+            </div>
+            ${this.getUnitPreviewHtml(u)}
             <div style="font-size:20px;font-weight:800;color:#f8fafc;">${u.name}</div>
             <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
             <div style="width:88%;margin-top:6px;">
@@ -9564,7 +9649,6 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
                 <div style="height:100%;width:${Math.min(100, Math.round((u.exp / Math.max(1, u.expMax)) * 100))}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
               </div>
             </div>
-            <button onclick="SanctumMobileUI.openSkinsModal();" style="margin-top:8px;padding:4px 10px;border-radius:6px;background:#334155;border:1px solid #64748b;color:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">🎨 Skins / Assets</button>
           </div>
           <div class="as-exp-bar">
             <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(1);">+1 Lv</button>
@@ -9659,12 +9743,12 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
 
       const footer = `
         <div class="as-footer">
-          <span id="asStatusText" style="font-size:12px;color:#94a3b8;">Adjust sliders or skills, then hit Submit.</span>
-          <button onclick="SanctumMobileUI.submitAll();" style="padding:7px 18px;border-radius:8px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;font-size:13px;">Submit</button>
-        </div>
+      const floatingSubmit = `
+        <div id="asStatusToast">Adjust sliders or skills, then hit Submit.</div>
+        <button class="as-fab-submit" onclick="SanctumMobileUI.submitAll();">Submit</button>
       `;
 
-      el.innerHTML = header + body + footer;
+      el.innerHTML = header + body + floatingSubmit;
     },
 
     openSkinsModal() {
@@ -9691,9 +9775,19 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
       if (typeof unitIdOrIdx === 'number' && unitIdOrIdx >= 0 && unitIdOrIdx < units.length) {
         this.selectedIdx = unitIdOrIdx;
       }
+      const sEl = document.getElementById('aetherSanctumOverlay');
+      if (sEl) sEl.style.display = 'none';
       this.ensureOverlay();
       this.render();
       document.getElementById('aetherUnitsOverlay').style.display = 'flex';
+      document.body.dataset.aetherView = 'overlay';
+    },
+
+    close() {
+      const el = document.getElementById('aetherUnitsOverlay');
+      if (el) el.style.display = 'none';
+      document.body.dataset.aetherView = 'home';
+      syncActiveView();
     },
 
     close() {
@@ -9747,14 +9841,14 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
       const col2Card = `
         <div class="as-unit-stage">
           <div class="as-portrait-box">
-            ${u.portrait ? `<img src="${u.portrait}" style="width:84px;height:84px;border-radius:12px;object-fit:cover;border:2px solid #fbbf24;margin-bottom:6px;" />` : ''}
+            <div class="as-portrait-tools">
+              <button class="as-mini-icon-btn" title="Toggle Portrait / Sprite" onclick="SanctumMobileUI.togglePreviewMode();">⇆</button>
+              <button class="as-mini-icon-btn" title="Skins / Assets" onclick="SanctumMobileUI.selectedIdx=${this.selectedIdx};SanctumMobileUI.openSkinsModal();">👕</button>
+            </div>
+            ${window.SanctumMobileUI.getUnitPreviewHtml(u)}
             <div style="font-size:20px;font-weight:800;">${u.name}</div>
             <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
             <div style="font-size:11px;color:#94a3b8;margin-top:4px;">EXP: ${u.exp}/${u.expMax} • Banked: ${u.bankedLv} Lv</div>
-          </div>
-          <div style="display:flex;gap:6px;width:100%;">
-            <button onclick="UnitsMobileUI.close();SanctumMobileUI.open('${u.id}');" style="flex:1;padding:7px 8px;border-radius:8px;background:#7c3aed;color:#fff;font-size:12px;font-weight:800;border:none;cursor:pointer;">Soul Sanctum</button>
-            <button onclick="SanctumMobileUI.selectedIdx=${this.selectedIdx};SanctumMobileUI.openSkinsModal();" style="padding:7px 10px;border-radius:8px;background:#334155;color:#fff;font-size:12px;font-weight:700;border:1px solid #475569;cursor:pointer;">🎨 Skins</button>
           </div>
         </div>
       `;
@@ -9898,18 +9992,47 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
   }
 
   function interceptNativeSanctumButtons() {
-    document.querySelectorAll('button').forEach((btn) => {
+    document.querySelectorAll('button, a').forEach((btn) => {
       if (btn.dataset.sanctumIntercepted) return;
       if (btn.closest('#aetherSanctumOverlay') || btn.closest('#aetherUnitsOverlay') || btn.closest('#aetherSkinnyHomeBelt')) return;
       const txt = (btn.textContent || '').trim();
-      if (txt === 'Soul Sanctum' || txt.endsWith('Soul Sanctum')) {
+      if (txt === 'Soul Sanctum' || txt.endsWith('Soul Sanctum') || txt === 'Sanctum') {
         btn.dataset.sanctumIntercepted = '1';
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           window.SanctumMobileUI.open();
         }, true);
+      } else if (txt === 'Units' || txt.endsWith('Units')) {
+        btn.dataset.sanctumIntercepted = '1';
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.UnitsMobileUI.open();
+        }, true);
       }
+    });
+  }
+
+  function syncActiveView() {
+    try {
+      const sOpen = document.getElementById('aetherSanctumOverlay')?.style.display === 'flex';
+      const uOpen = document.getElementById('aetherUnitsOverlay')?.style.display === 'flex';
+      if (sOpen || uOpen) {
+        document.body.dataset.aetherView = 'overlay';
+        return;
+      }
+      // Check visible native text outside our overlays so closing returns cleanly to 'home'
+      const hasSubBreadcrumb = Array.from(document.querySelectorAll('div, nav, header, span')).some((el) => {
+        if (el.closest('#aetherSanctumOverlay') || el.closest('#aetherUnitsOverlay') || el.closest('#aetherSkinnyHomeBelt')) return false;
+        if (el.offsetParent === null) return false;
+        return (el.textContent || '').includes('Home >');
+      });
+      document.body.dataset.aetherView = hasSubBreadcrumb ? 'sub' : 'home';
+    } catch (_e) {
+      document.body.dataset.aetherView = 'home';
+    }
+  }
     });
   }
 

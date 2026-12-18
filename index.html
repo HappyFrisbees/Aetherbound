@@ -10122,5 +10122,72 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
 })();
 </script>
 
+
+<style>
+/* === AETHERBOUND_UI_SANCTUM_V1 === */
+#aetherSanctumOverlay,
+#aetherUnitsOverlay,
+#aetherItemsOverlay,
+#aetherSummonOverlay,
+#aetherForgeOverlay {
+  padding-bottom: 44px;
+}
+#aetherItemsOverlay,
+#aetherSummonOverlay,
+#aetherForgeOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  background: rgba(2, 6, 23, 0.94);
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  font-family: Inter, system-ui, sans-serif;
+  backdrop-filter: blur(6px);
+}
+</style>
+<script>
+/* === AETHERBOUND_UI_SANCTUM_V1 === */
+(function () {
+  // ... existing code ...
+  const JOB_SKILLS = {
+    'Valkyrie': [
+      { name: 'Aegis Thrust', desc: 'A Phys Damage - Piercing lance strike that ignores 25% DEF and grants self +15% DEF for 2T.' },
+      { name: 'Skyfall Dive', desc: 'S Wind Damage - 2T Duration - 1T Cooldown - Leaps high and crashes down in a Cross AoE, knocking enemies back 1 tile.' },
+      { name: 'Valkyrie Oath', desc: 'SS Buff - 3T Duration - 2T Cooldown - Raises all allies ATK & DEF by 40% for 3T and restores 15% HP.' },
+    ],
+    'Shinobi': [
+      { name: 'Shadow Step', desc: 'B Dark Damage - 1T Duration - Blink behind target within 3 tiles. CRIT Rate +35% on this attack.' },
+      { name: 'Kunai Flurry', desc: 'S Phys Damage - 1T Cooldown - Fires 3–5 rapid blades hitting random enemies in range for 0.6× each.' },
+      { name: 'Smoke Veil', desc: 'A Utility - 2T Duration - 2T Cooldown - Shrouds self in shadow. Evasion +50% and immune to counterattacks for 2T.' },
+    ],
+    'Arcane Mage': [
+      { name: 'Arc Bolt', desc: 'B Star Damage - Fires a crackling bolt at a single target with +20% damage vs. Armored.' },
+      { name: 'Fire Cyclone', desc: 'S Fire Damage - 2T Duration - 1T Cooldown - Engulfs a 3×3 area in flames, inflicting Burn (-10% HP/T) for 2T.' },
+      { name: 'Hex Burst', desc: 'SS Star Damage - 3T Duration - 1T Cooldown - Meteors rain down dealing random damage, hitting random enemies 3–5 times. Increases own ATK by 80% for 3T.' },
+    ],
+    'Shadow Scavenger': [
+      { name: 'Backstab', desc: 'A Dark Damage - Deals 2.2× damage when attacking from behind or flank.' },
+      { name: 'Lockpick Strike', desc: 'B Phys Damage - 2T Duration - 1T Cooldown - Strips 1 random buff and lowers target DEF by 30% for 2T.' },
+      { name: 'Loot Snatch', desc: 'A Utility - 2T Cooldown - Strikes target and steals extra HL or a crafting shard on hit.' },
+    ],
+    'Ursine Barbarian': [
+      { name: 'Glacial Cleave', desc: 'A Ice Damage - 1T Duration - Wide 3-tile horizontal sweep. Slows hit enemies (-2 Move) for 1T.' },
+      { name: 'Roar Break', desc: 'S Debuff - 3T Duration - 2T Cooldown - Intimidates all enemies within 2 tiles, lowering ATK & DEF by 35% for 3T.' },
+      { name: 'Titanic Slam', desc: 'SS Phys Damage - 1T Cooldown - Massive overhead smash dealing 3.0× damage with 2-tile knockback.' },
+    ],
+  };
+
+  // Helper to strip 0T Duration / 0T Cooldown tags if ever present
+  function formatSkillDesc(desc) {
+    return String(desc || '')
+      .replace(/0T Duration\s*-\s*/gi, '')
+      .replace(/0T Cooldown\s*-\s*/gi, '')
+      .trim();
+  }
+  // ... existing code ...
+})();
+</script>
+
 </body>
 </html>

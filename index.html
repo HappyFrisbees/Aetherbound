@@ -9009,5 +9009,530 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 })();
 </script>
 
+
+<style id="aether-ui-sanctum-styles">
+/* Skinny single-row Home-only bottom belt */
+body[data-aether-view]:not([data-aether-view="home"]) #aetherBottomDock,
+body[data-aether-view]:not([data-aether-view="home"]) .bottom-dock-bar {
+  display: none !important;
+}
+#aetherSkinnyHomeBelt {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  background: rgba(15, 23, 42, 0.96);
+  border-top: 1px solid rgba(251, 191, 36, 0.35);
+  backdrop-filter: blur(8px);
+}
+body[data-aether-view="home"] #aetherSkinnyHomeBelt {
+  display: flex;
+}
+.aether-skinny-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.aether-skinny-btn:hover {
+  background: #334155;
+  border-color: #fbbf24;
+}
+.aether-breadcrumb-home-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #fbbf24;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.aether-breadcrumb-home-icon:hover {
+  background: #334155;
+  border-color: #fbbf24;
+}
+
+/* 2-Page Mobile-Friendly Soul Sanctum Overlay */
+#aetherSanctumOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: #020617;
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  font-family: Inter, system-ui, sans-serif;
+}
+.as-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.as-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+.as-body.page-1 {
+  grid-template-columns: minmax(140px, 240px) minmax(180px, 1fr) minmax(200px, 1fr);
+}
+.as-body.page-2 {
+  grid-template-columns: minmax(200px, 320px) 1fr;
+}
+@media (max-width: 760px) {
+  .as-body.page-1 {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .as-body.page-2 {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+.as-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+  overflow-y: auto;
+  padding: 4px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+}
+.as-roster-card {
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.as-roster-card.selected {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 1px #fbbf24;
+}
+.as-unit-stage {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.as-select {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+.as-portrait-box {
+  width: 100%;
+  flex: 1;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: radial-gradient(circle at center, rgba(124,58,237,0.22), rgba(2,6,23,0.9));
+  border: 1px dashed #334155;
+}
+.as-exp-bar {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.as-exp-btn {
+  flex: 1;
+  min-width: 54px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: #f59e0b;
+  color: #020617;
+  font-size: 11px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+}
+.as-sliders-panel, .as-accordion-panel {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.as-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.as-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #10b981;
+}
+.as-acc-item {
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  overflow: hidden;
+}
+.as-acc-head {
+  width: 100%;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.as-acc-body {
+  padding: 6px 10px 10px 26px;
+  border-top: 1px solid #334155;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.as-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #0f172a;
+  border-top: 1px solid #1e293b;
+  flex-shrink: 0;
+}
+</style>
+
+<script>
+/* === AETHERBOUND_UI_SANCTUM_V1 === */
+(function () {
+  const VESSELS = ['Dim Ember', 'Kindled Spark', 'Tempered Flame', 'Radiant Core', 'Transcendent Soul'];
+  const JOBS = ['Valkyrie', 'Shinobi', 'Arcane Mage', 'Shadow Scavenger', 'Ursine Barbarian'];
+  const JOB_SKILLS = {
+    'Valkyrie': ['Aegis Thrust', 'Skyfall Dive', 'Valkyrie Oath'],
+    'Shinobi': ['Shadow Step', 'Kunai Flurry', 'Smoke Veil'],
+    'Arcane Mage': ['Arc Bolt', 'Fire Cyclone', 'Hex Burst'],
+    'Shadow Scavenger': ['Backstab', 'Lockpick Strike', 'Loot Snatch'],
+    'Ursine Barbarian': ['Glacial Cleave', 'Roar Break', 'Titanic Slam'],
+  };
+
+  window.SanctumMobileUI = {
+    page: 1, // 1 = Units & Stats, 2 = Skills Accordion
+    selectedIdx: 0,
+    vessel: VESSELS[0],
+    job: JOBS[0],
+    expandedJob: 'Shadow Scavenger',
+    totalPts: 12,
+    stats: { HP: 0, ATK: 0, DEF: 0, SPD: 0, CRIT: 0 },
+    units: [
+      { id: 'sin', name: 'Sin', lv: 20, role: 'Sin Sovereign' },
+      { id: 'marcus', name: 'Marcus', lv: 20, role: 'Vanguard' },
+      { id: 'elena', name: 'Elena', lv: 20, role: 'Arcane Wife' },
+      { id: 'vex', name: 'Vex', lv: 11, role: 'Scavenger' },
+    ],
+
+    open() {
+      this.ensureOverlay();
+      this.render();
+      document.getElementById('aetherSanctumOverlay').style.display = 'flex';
+    },
+
+    close() {
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    getSpent() {
+      return Object.values(this.stats).reduce((a, b) => a + b, 0);
+    },
+
+    setStat(key, rawVal) {
+      const val = Math.max(0, parseInt(rawVal, 10) || 0);
+      const otherSpent = this.getSpent() - this.stats[key];
+      const maxAllowed = Math.max(0, this.totalPts - otherSpent);
+      this.stats[key] = Math.min(val, maxAllowed);
+      this.render();
+    },
+
+    feedExp(amount) {
+      const u = this.units[this.selectedIdx];
+      if (!u) return;
+      u.lv += amount === 'MAX' ? 50 : amount;
+      this.toast(`Fed +${amount} Lv to ${u.name} (Now L${u.lv})`);
+      this.render();
+    },
+
+    submitAll() {
+      const u = this.units[this.selectedIdx];
+      const spent = this.getSpent();
+      this.toast(`Submitted ${u?.name || 'Unit'}: ${this.vessel} • ${this.job} • ${spent}/${this.totalPts} pts`);
+    },
+
+    toast(msg) {
+      const el = document.getElementById('asStatusText');
+      if (el) el.textContent = msg;
+    },
+
+    ensureOverlay() {
+      if (document.getElementById('aetherSanctumOverlay')) return;
+      const div = document.createElement('div');
+      div.id = 'aetherSanctumOverlay';
+      document.body.appendChild(div);
+    },
+
+    render() {
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (!el) return;
+      const u = this.units[this.selectedIdx] || this.units[0];
+      const remaining = Math.max(0, this.totalPts - this.getSpent());
+
+      const header = `
+        <div class="as-header">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="aether-breadcrumb-home-icon" title="Home" onclick="SanctumMobileUI.close(); if(window.App?.navigate) App.navigate('home');">⌂</button>
+            <button onclick="SanctumMobileUI.close();" style="background:#1e293b;border:1px solid #475569;color:#fbbf24;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;">◀ Back</button>
+            <span style="color:#94a3b8;">Home &gt;</span>
+            <span style="color:#fbbf24;">Soul Sanctum</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${this.page === 1
+              ? `<button onclick="SanctumMobileUI.page=2;SanctumMobileUI.render();" style="background:#7c3aed;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">Skills →</button>`
+              : `<button onclick="SanctumMobileUI.page=1;SanctumMobileUI.render();" style="background:#0ea5e9;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">← Units</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      const unitCard = `
+        <div class="as-unit-stage">
+          <select class="as-select" onchange="SanctumMobileUI.vessel=this.value;">
+            ${VESSELS.map((v) => `<option value="${v}" ${this.vessel === v ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+          <div class="as-portrait-box">
+            <div style="font-size:20px;font-weight:800;color:#f8fafc;">${u.name}</div>
+            <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role}</div>
+          </div>
+          <div class="as-exp-bar">
+            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(1);">+1 Lv</button>
+            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(10);">+10 Lv</button>
+            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(100);">+100 Lv</button>
+            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp('MAX');">MAX</button>
+          </div>
+          <select class="as-select" onchange="SanctumMobileUI.job=this.value;">
+            ${JOBS.map((j) => `<option value="${j}" ${this.job === j ? 'selected' : ''}>${j}</option>`).join('')}
+          </select>
+        </div>
+      `;
+
+      let body = '';
+      if (this.page === 1) {
+        const cards = [];
+        for (let i = 0; i < 16; i++) {
+          const item = this.units[i];
+          if (item) {
+            cards.push(`<div class="as-roster-card ${this.selectedIdx === i ? 'selected' : ''}" onclick="SanctumMobileUI.selectedIdx=${i};SanctumMobileUI.render();">
+              <span style="position:absolute;top:3px;left:4px;font-size:9px;color:#fbbf24;">L${item.lv}</span>
+              <span style="color:#fff;">${item.name}</span>
+            </div>`);
+          } else {
+            cards.push(`<div class="as-roster-card" style="opacity:0.25;cursor:default;">—</div>`);
+          }
+        }
+        const sliderRows = Object.keys(this.stats).map((k) => {
+          const val = this.stats[k];
+          const maxForKey = val + remaining;
+          return `
+            <div class="as-slider-row">
+              <div style="display:flex;justify-content:space-between;font-weight:700;">
+                <span>${k}</span>
+                <span style="color:#10b981;">+${val}</span>
+              </div>
+              <input type="range" min="0" max="${this.totalPts}" value="${val}" oninput="SanctumMobileUI.setStat('${k}', this.value);" />
+              <div style="font-size:10px;color:#64748b;">Max available: ${maxForKey}</div>
+            </div>
+          `;
+        }).join('');
+
+        body = `
+          <div class="as-body page-1">
+            <div class="as-roster-grid">${cards.join('')}</div>
+            ${unitCard}
+            <div class="as-sliders-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:6px;">
+                <span style="font-weight:800;color:#fbbf24;">Stat Allocation</span>
+                <span style="font-size:12px;color:#10b981;font-weight:700;">Pts left: ${remaining}/${this.totalPts}</span>
+              </div>
+              ${sliderRows}
+            </div>
+          </div>
+        `;
+      } else {
+        const acc = JOBS.map((j) => {
+          const open = this.expandedJob === j;
+          const skills = (JOB_SKILLS[j] || []).map((sk) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 6px;border-radius:6px;background:#1e293b;">
+              <span>${sk}</span>
+              <button onclick="SanctumMobileUI.toast('Queued Temper for ${sk}');" style="padding:2px 8px;border-radius:6px;background:#7c3aed;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;">Temper</button>
+            </div>
+          `).join('');
+          return `
+            <div class="as-acc-item">
+              <button class="as-acc-head" onclick="SanctumMobileUI.expandedJob=(SanctumMobileUI.expandedJob==='${j}'?'':'${j}');SanctumMobileUI.render();">
+                <span style="color:#fbbf24;width:14px;">${open ? '−' : '+'}</span>
+                <span>${j}</span>
+              </button>
+              ${open ? `<div class="as-acc-body">${skills}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        body = `
+          <div class="as-body page-2">
+            ${unitCard}
+            <div class="as-accordion-panel">
+              <div style="font-weight:800;color:#fbbf24;border-bottom:1px solid #1e293b;padding-bottom:6px;">Job Skills (Tap + / − to Expand)</div>
+              ${acc}
+            </div>
+          </div>
+        `;
+      }
+
+      const footer = `
+        <div class="as-footer">
+          <span id="asStatusText" style="font-size:12px;color:#94a3b8;">Adjust sliders/dropdowns, then click Submit once.</span>
+          <button onclick="SanctumMobileUI.submitAll();" style="padding:8px 20px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;">Submit</button>
+        </div>
+      `;
+
+      el.innerHTML = header + body + footer;
+    },
+  };
+
+  function ensureSkinnyHomeBelt() {
+    if (document.getElementById('aetherSkinnyHomeBelt')) return;
+    const belt = document.createElement('div');
+    belt.id = 'aetherSkinnyHomeBelt';
+    const items = [
+      { label: 'Quest', view: 'quest' },
+      { label: 'Units', view: 'units' },
+      { label: 'Sanctum', view: 'sanctum', action: () => window.SanctumMobileUI.open() },
+      { label: 'Items', view: 'items' },
+      { label: 'Summon', view: 'summon' },
+      { label: 'Forge', view: 'forge' },
+    ];
+    items.forEach((it) => {
+      const btn = document.createElement('button');
+      btn.className = 'aether-skinny-btn';
+      btn.textContent = it.label;
+      btn.onclick = () => {
+        if (it.action) it.action();
+        else if (window.App && typeof window.App.navigate === 'function') window.App.navigate(it.view);
+      };
+      belt.appendChild(btn);
+    });
+    document.body.appendChild(belt);
+  }
+
+  function injectBreadcrumbHomeIcon() {
+    document.querySelectorAll('button, div, nav').forEach((el) => {
+      if (el.dataset.homeIconInjected) return;
+      const txt = (el.textContent || '').trim();
+      if (txt.startsWith('◀ Back') && txt.includes('Home >')) {
+        el.dataset.homeIconInjected = '1';
+        const icon = document.createElement('button');
+        icon.className = 'aether-breadcrumb-home-icon';
+        icon.title = 'Home';
+        icon.textContent = '⌂';
+        icon.onclick = (e) => {
+          e.stopPropagation();
+          if (window.App && typeof window.App.navigate === 'function') window.App.navigate('home');
+        };
+        el.insertBefore(icon, el.firstChild);
+      }
+    });
+  }
+
+  function syncActiveView() {
+    try {
+      const txt = document.body.innerText || '';
+      const isHome = !txt.includes('Home >');
+      document.body.dataset.aetherView = isHome ? 'home' : 'sub';
+    } catch (_e) {}
+  }
+
+  const origInit = () => {
+    ensureSkinnyHomeBelt();
+    injectBreadcrumbHomeIcon();
+    syncActiveView();
+    const obs = new MutationObserver(() => {
+      injectBreadcrumbHomeIcon();
+      syncActiveView();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', origInit);
+  } else {
+    origInit();
+  }
+})();
+</script>
+
 </body>
 </html>

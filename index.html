@@ -9557,11 +9557,6 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       if (el) el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
     },
 
-    close() {
-      const el = document.getElementById('aetherSanctumOverlay');
-      if (el) el.style.display = 'none';
-    },
-
     getSpent() {
       return Object.values(this.stats).reduce((a, b) => a + b, 0);
     },
@@ -9741,8 +9736,6 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
         `;
       }
 
-      const footer = `
-        <div class="as-footer">
       const floatingSubmit = `
         <div id="asStatusToast">Adjust sliders or skills, then hit Submit.</div>
         <button class="as-fab-submit" onclick="SanctumMobileUI.submitAll();">Submit</button>
@@ -9788,11 +9781,6 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       if (el) el.style.display = 'none';
       document.body.dataset.aetherView = 'home';
       syncActiveView();
-    },
-
-    close() {
-      const el = document.getElementById('aetherUnitsOverlay');
-      if (el) el.style.display = 'none';
     },
 
     ensureOverlay() {

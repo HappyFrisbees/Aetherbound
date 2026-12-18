@@ -10125,31 +10125,278 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
 
 <style>
 /* === AETHERBOUND_UI_SANCTUM_V1 === */
+#aetherSkinnyHomeBelt {
+  position: fixed;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 9700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: rgba(2, 6, 23, 0.94);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+}
+.aether-skinny-btn {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.aether-skinny-btn:hover {
+  border-color: #64748b;
+  background: #1e293b;
+  color: #fff;
+}
+.aether-skinny-btn.active {
+  border-color: #fbbf24;
+  background: #1e293b;
+  color: #fbbf24;
+}
+
 #aetherSanctumOverlay,
 #aetherUnitsOverlay,
 #aetherItemsOverlay,
 #aetherSummonOverlay,
 #aetherForgeOverlay {
-  padding-bottom: 44px;
-}
-#aetherItemsOverlay,
-#aetherSummonOverlay,
-#aetherForgeOverlay {
   position: fixed;
   inset: 0;
-  z-index: 9400;
-  background: rgba(2, 6, 23, 0.94);
+  z-index: 9500;
+  background: rgba(2, 6, 23, 0.96);
   color: #f8fafc;
   display: none;
   flex-direction: column;
+  padding-bottom: 58px;
   font-family: Inter, system-ui, sans-serif;
   backdrop-filter: blur(6px);
+}
+.as-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+.as-header-left, .as-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.as-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.as-btn:hover { border-color: #64748b; }
+.as-btn-gold { background: #f59e0b; color: #020617; border-color: #fbbf24; }
+.as-btn-purple { background: #7c3aed; color: #fff; border-color: #a78bfa; }
+.as-btn-blue { background: #0284c7; color: #fff; border-color: #38bdf8; }
+.as-btn-green { background: #10b981; color: #022c22; border-color: #34d399; }
+
+.as-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+.as-panel {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+  overflow: auto;
+}
+.as-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+}
+.as-roster-tile {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  padding: 6px 4px;
+  text-align: center;
+  cursor: pointer;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.as-roster-tile.active {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 1px #fbbf24;
+}
+
+.as-portrait-box {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: radial-gradient(circle at 50% 35%, #1e1b4b, #020617);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.as-portrait-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: 1;
+}
+.as-portrait-art.sprite-mode {
+  object-fit: contain;
+  padding: 18px 18px 86px;
+  image-rendering: pixelated;
+}
+.as-portrait-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2,6,23,0.0) 40%, rgba(2,6,23,0.88) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+.as-portrait-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.as-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: rgba(15, 23, 42, 0.85);
+  color: #fbbf24;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.as-portrait-meta {
+  position: relative;
+  z-index: 3;
+  margin: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(4px);
+  text-align: center;
+}
+
+.as-floating-submit {
+  position: fixed;
+  right: 16px;
+  bottom: 58px;
+  z-index: 9650;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 2px solid #34d399;
+  background: #10b981;
+  color: #022c22;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45);
+}
+
+.as-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+.as-stat-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.as-rank-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+}
+.as-skill-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.as-mastered {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid #fbbf24;
+  color: #fbbf24;
+  font-size: 10px;
+  font-weight: 800;
+}
+.as-select {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+}
+.as-field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 4px;
 }
 </style>
 <script>
 /* === AETHERBOUND_UI_SANCTUM_V1 === */
 (function () {
-  // ... existing code ...
   const JOB_SKILLS = {
     'Valkyrie': [
       { name: 'Aegis Thrust', desc: 'A Phys Damage - Piercing lance strike that ignores 25% DEF and grants self +15% DEF for 2T.' },
@@ -10178,7 +10425,17 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
     ],
   };
 
-  // Helper to strip 0T Duration / 0T Cooldown tags if ever present
+  const REINCARNATION_TIERS = [
+    { id: 'dim', name: 'Dim Ember', pts: 12, bankPct: 50, souls: 100 },
+    { id: 'kindled', name: 'Kindled Spark', pts: 24, bankPct: 75, souls: 500 },
+    { id: 'tempered', name: 'Tempered Flame', pts: 38, bankPct: 90, souls: 2000 },
+    { id: 'radiant', name: 'Radiant Core', pts: 55, bankPct: 100, souls: 8000 },
+    { id: 'transcendent', name: 'Transcendent Soul', pts: 80, bankPct: 100, souls: 25000 },
+  ];
+
+  const ALL_SKILL_DESCS = {};
+  Object.values(JOB_SKILLS).forEach((arr) => arr.forEach((s) => { ALL_SKILL_DESCS[s.name] = s.desc; }));
+
   function formatSkillDesc(desc) {
     return String(desc || '')
       .replace(/0T Duration\s*-\s*/gi, '')
@@ -10186,7 +10443,6 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       .trim();
   }
 
-  // Increasing cumulative cost calculator for Skill Temper slider (Lv.cur -> Lv.target)
   function calcSkillTemperCost(curLv, targetLv) {
     let hl = 0;
     let souls = 0;
@@ -10197,18 +10453,30 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
     return { hl, souls };
   }
 
-  // Build portrait/sprite preview trying SpriteBakery, DOM imgs, and direct asset paths
-  function resolvePortraitSrc(u) {
+  function getRoster() {
+    const st = window.GameState || window.state || {};
+    if (Array.isArray(st.roster) && st.roster.length) return st.roster;
+    if (Array.isArray(window.App?.state?.roster) && window.App.state.roster.length) return window.App.state.roster;
+    return [
+      { id: 'sin', visualId: 'sin_tan_female', name: 'Sin', level: 20, role: 'Sin Sovereign', apt: 100, exp: 1600, maxExp: 2000, bankedLv: 0, hp: 1126, atk: 252, def: 189, spd: 134, crit: 33, throwRange: 9, di: 'Balanced Tactical', skills: [{ name: 'Severance Scythe', level: 1, desc: 'A Phys Damage - Wide cleave dealing 1.35× ATK.' }, { name: 'Reality Fracture', level: 1, desc: 'S Star Damage - Line rift dealing 1.85× ATK.' }, { name: '[Ex] Advent of Destruction', level: 3, desc: 'SS Star Damage - 1T Cooldown - 11-hit cataclysm (10×10% + 100% finisher) with 2-tile knockback.' }] },
+      { id: 'marcus', visualId: 'marcus', name: 'Marcus', level: 20, role: 'Vanguard', apt: 95, exp: 920, maxExp: 2000, bankedLv: 1, hp: 1340, atk: 210, def: 245, spd: 102, crit: 18, throwRange: 7, di: 'Guard Frontline', skills: [{ name: 'Shield Bash', level: 1, desc: 'B Phys Damage - Heavy strike with 1-tile knockback.' }] },
+      { id: 'elena', visualId: 'elena', name: 'Elena', level: 20, role: 'Arcane Wife', apt: 98, exp: 1200, maxExp: 2000, bankedLv: 0, hp: 890, atk: 268, def: 140, spd: 126, crit: 24, throwRange: 5, di: 'AoE Burst', skills: [{ name: 'Fire Cyclone', level: 2, desc: JOB_SKILLS['Arcane Mage'][1].desc }, { name: 'Hex Burst', level: 1, desc: JOB_SKILLS['Arcane Mage'][2].desc }] },
+      { id: 'vex', visualId: 'vex', name: 'Vex', level: 11, role: 'Shinobi', apt: 92, exp: 400, maxExp: 1100, bankedLv: 0, hp: 720, atk: 184, def: 112, spd: 158, crit: 38, throwRange: 6, di: 'Flank Assassin', skills: [{ name: 'Shadow Step', level: 1, desc: JOB_SKILLS['Shinobi'][0].desc }] },
+    ];
+  }
+
+  function resolvePortraitSrc(u, mode) {
     if (!u) return '';
     const keys = [u.visualId, u.id, String(u.name || '').toLowerCase(), 'sin_tan_female'].filter(Boolean);
     try {
       const sb = window.SpriteBakery;
-      if (sb && sb.externalPortraits) {
+      const map = mode === 'sprite' ? sb?.externalSprites : sb?.externalPortraits;
+      if (map) {
         for (const k of keys) {
-          if (sb.externalPortraits[k] && sb.externalPortraits[k].src) return sb.externalPortraits[k].src;
+          if (map[k] && map[k].src) return map[k].src;
         }
       }
-      if (sb && typeof sb.getIllustratedCutInPortrait === 'function') {
+      if (mode !== 'sprite' && sb && typeof sb.getIllustratedCutInPortrait === 'function') {
         const gen = sb.getIllustratedCutInPortrait(u.palette, u.classId, u.hueShift || 0, u.visualId);
         if (gen) return gen;
       }
@@ -10218,20 +10486,448 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       const src = img.getAttribute('src') || '';
       if (keys.some((k) => k && src.toLowerCase().includes(String(k).toLowerCase()))) return img.src;
     }
-    return keys[0] ? `assets/portraits/${keys[0]}.jpg` : '';
+    return mode === 'sprite'
+      ? `assets/sprites/${keys[0]}_idle.png`
+      : `assets/portraits/${keys[0]}.jpg`;
   }
 
-  // Context-aware Back helper for Units sliding view:
-  // If on Skills & D.I., slide Roster back in instead of leaving Units.
-  window.__aetherUnitsHandleBack = function () {
-    const ui = window.UnitsMobileUI;
-    if (ui && ui.isOpen && ui.showSkillsView) {
-      ui.showSkillsView = false;
-      ui.render();
-      return true;
+  function getAccountRankBadge(roster, u, statKey) {
+    const vals = roster.map((r) => Number(r[statKey] || 0)).sort((a, b) => b - a);
+    const rank = vals.indexOf(Number(u[statKey] || 0)) + 1;
+    if (rank === 1) return '👑 #1';
+    if (rank === 2) return '🥈 #2';
+    return `#${rank}`;
+  }
+
+  function closeAllOverlays() {
+    ['aetherSanctumOverlay', 'aetherUnitsOverlay', 'aetherItemsOverlay', 'aetherSummonOverlay', 'aetherForgeOverlay'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    if (window.SanctumMobileUI) window.SanctumMobileUI.isOpen = false;
+    if (window.UnitsMobileUI) window.UnitsMobileUI.isOpen = false;
+    updateActiveBeltBtn('');
+  }
+
+  function updateActiveBeltBtn(activeKey) {
+    document.querySelectorAll('.aether-skinny-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.route === activeKey);
+    });
+  }
+
+  function openNativeSkinsOrPicker(u) {
+    const btns = Array.from(document.querySelectorAll('button, a'));
+    const assetsBtn = btns.find((b) => /assets|packs|skins/i.test(b.textContent || ''));
+    if (assetsBtn) {
+      closeAllOverlays();
+      assetsBtn.click();
+      return;
     }
-    return false;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = () => {
+      const file = input.files && input.files[0];
+      if (!file || !u) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (window.SpriteBakery) {
+          window.SpriteBakery.externalPortraits = window.SpriteBakery.externalPortraits || {};
+          window.SpriteBakery.externalPortraits[u.visualId || u.id] = { src: reader.result };
+        }
+        if (window.UnitsMobileUI?.isOpen) window.UnitsMobileUI.render();
+        if (window.SanctumMobileUI?.isOpen) window.SanctumMobileUI.render();
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+
+  window.SanctumMobileUI = {
+    isOpen: false,
+    activePage: 'stats',
+    selectedId: null,
+    previewMode: 'portrait',
+    tierId: 'dim',
+    jobName: 'Valkyrie',
+    openJob: 'Valkyrie',
+    opacity: 0.96,
+    skillTargets: {},
+
+    open(unitId) {
+      closeAllOverlays();
+      const roster = getRoster();
+      this.selectedId = unitId || this.selectedId || roster[0]?.id;
+      this.isOpen = true;
+      this.ensureOverlay();
+      this.render();
+      document.getElementById('aetherSanctumOverlay').style.display = 'flex';
+      updateActiveBeltBtn('sanctum');
+    },
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (el) el.style.display = 'none';
+      updateActiveBeltBtn('');
+    },
+    ensureOverlay() {
+      if (document.getElementById('aetherSanctumOverlay')) return;
+      const div = document.createElement('div');
+      div.id = 'aetherSanctumOverlay';
+      document.body.appendChild(div);
+    },
+    submitChanges() {
+      const roster = getRoster();
+      const u = roster.find((x) => x.id === this.selectedId) || roster[0];
+      if (!u) return;
+      Object.keys(this.skillTargets).forEach((skName) => {
+        const tgt = this.skillTargets[skName];
+        if (!Array.isArray(u.skills)) u.skills = [];
+        const existing = u.skills.find((s) => s.name === skName);
+        if (existing) existing.level = tgt;
+        else u.skills.push({ name: skName, level: tgt, desc: ALL_SKILL_DESCS[skName] || '' });
+      });
+      this.skillTargets = {};
+      this.render();
+    },
+    render() {
+      const el = document.getElementById('aetherSanctumOverlay');
+      if (!el) return;
+      const roster = getRoster();
+      const u = roster.find((x) => x.id === this.selectedId) || roster[0];
+      const src = resolvePortraitSrc(u, this.previewMode);
+      const tier = REINCARNATION_TIERS.find((t) => t.id === this.tierId) || REINCARNATION_TIERS[0];
+      el.style.background = `rgba(2, 6, 23, ${this.opacity})`;
+
+      const rightHtml = this.activePage === 'stats'
+        ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="color:#fbbf24;font-size:15px;">Reincarnation Stat Allocation</strong>
+            <span style="font-size:12px;color:#34d399;font-weight:700;">Pts: ${tier.pts}/${tier.pts} • Bank ${tier.bankPct}%</span>
+          </div>
+          ${[['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'], ['spd', 'SPD'], ['crit', 'CRIT']].map(([k, lbl]) => `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                <span><strong>${lbl}</strong> ${u[k] || 0} <span class="as-rank-pill">${getAccountRankBadge(roster, u, k)}</span></span>
+                <span style="color:#34d399;">+0</span>
+              </div>
+              <input type="range" min="0" max="${tier.pts}" value="0" style="width:100%;accent-color:#10b981;" />
+            </div>
+          `).join('')}
+        `
+        : `
+          <strong style="color:#fbbf24;font-size:15px;display:block;margin-bottom:10px;">Job Skill Accordion & Temper Sliders</strong>
+          ${Object.keys(JOB_SKILLS).map((job) => {
+            const isOpen = this.openJob === job;
+            const isMastered = job === 'Valkyrie';
+            return `
+              <div style="margin-bottom:8px;border:1px solid #334155;border-radius:10px;overflow:hidden;">
+                <button onclick="SanctumMobileUI.openJob='${isOpen ? '' : job}';SanctumMobileUI.render();" style="width:100%;padding:9px 12px;background:#1e293b;color:#f8fafc;border:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;">
+                  <span>${isOpen ? '−' : '+'} ${job}</span>
+                  ${isMastered ? '<span class="as-mastered">★ MASTERED</span>' : '<span style="font-size:11px;color:#94a3b8;">1/3</span>'}
+                </button>
+                ${isOpen ? `<div style="padding:10px;background:#0f172a;">
+                  ${JOB_SKILLS[job].map((sk) => {
+                    const live = (u.skills || []).find((s) => s.name === sk.name);
+                    const curLv = live ? (live.level || 1) : 1;
+                    const tgtLv = this.skillTargets[sk.name] || curLv;
+                    const cost = calcSkillTemperCost(curLv, tgtLv);
+                    return `
+                      <div class="as-skill-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                          <strong>${sk.name}</strong>
+                          <span style="color:#fbbf24;font-size:12px;font-weight:800;">Lv.${curLv} → Lv.${tgtLv}</span>
+                        </div>
+                        <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">${formatSkillDesc(sk.desc)}</div>
+                        <input type="range" min="${curLv}" max="10" value="${tgtLv}" oninput="SanctumMobileUI.skillTargets['${sk.name}']=Number(this.value);SanctumMobileUI.render();" style="width:100%;accent-color:#f59e0b;" />
+                        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:4px;">
+                          <span>Temper Cost: <strong style="color:#fbbf24;">${cost.hl.toLocaleString()} HL</strong> + <strong style="color:#c084fc;">${cost.souls.toLocaleString()} Souls</strong></span>
+                          <span>Max Lv.10</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        `;
+
+      el.innerHTML = `
+        <div class="as-header">
+          <div class="as-header-left">
+            <button class="as-btn" onclick="SanctumMobileUI.close();">◀ Back</button>
+            <span style="font-size:12px;color:#94a3b8;">Home &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong></span>
+          </div>
+          <div class="as-header-right">
+            <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">Opacity
+              <input type="range" min="0.5" max="1" step="0.02" value="${this.opacity}" oninput="SanctumMobileUI.opacity=Number(this.value);document.getElementById('aetherSanctumOverlay').style.background='rgba(2,6,23,'+this.value+')';" />
+            </label>
+            <button class="as-btn as-btn-purple" onclick="SanctumMobileUI.activePage=SanctumMobileUI.activePage==='stats'?'skills':'stats';SanctumMobileUI.render();">${this.activePage === 'stats' ? 'Skills →' : '← Stats'}</button>
+          </div>
+        </div>
+        <div class="as-body" style="grid-template-columns:minmax(140px,180px) minmax(260px,1fr) minmax(300px,1.2fr);">
+          <div class="as-panel">
+            <div class="as-roster-grid">
+              ${roster.map((r) => `
+                <button class="as-roster-tile ${r.id === u.id ? 'active' : ''}" onclick="SanctumMobileUI.selectedId='${r.id}';SanctumMobileUI.skillTargets={};SanctumMobileUI.render();">
+                  <span style="font-size:10px;color:#fbbf24;text-align:left;">L${r.level}</span>
+                  <span>${r.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="as-panel" style="display:flex;flex-direction:column;gap:8px;">
+            <div>
+              <label class="as-field-label">Reincarnation Tier:</label>
+              <select class="as-select" onchange="SanctumMobileUI.tierId=this.value;SanctumMobileUI.render();">
+                ${REINCARNATION_TIERS.map((t) => `<option value="${t.id}" ${t.id === this.tierId ? 'selected' : ''}>${t.name} (+${t.pts} pts • ${t.souls} Souls)</option>`).join('')}
+              </select>
+            </div>
+            <div class="as-portrait-box">
+              ${src ? `<img class="as-portrait-art ${this.previewMode === 'sprite' ? 'sprite-mode' : ''}" src="${src}" onerror="this.style.display='none'" />` : ''}
+              <div class="as-portrait-scrim"></div>
+              <div class="as-portrait-actions">
+                <button class="as-icon-btn" title="Toggle Portrait / Sprite" onclick="SanctumMobileUI.previewMode=SanctumMobileUI.previewMode==='portrait'?'sprite':'portrait';SanctumMobileUI.render();">⇆</button>
+                <button class="as-icon-btn" title="Skins / Local Assets" onclick="window.__openSkinsForCurrent('sanctum');">👕</button>
+              </div>
+              <div class="as-portrait-meta">
+                <div style="font-size:18px;font-weight:900;">${u.name}</div>
+                <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${u.level} • ${u.role || 'Unit'} • Apt ${u.apt || 100}%</div>
+                <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">EXP: ${u.exp || 0} / ${u.maxExp || 1000} • Banked: ${u.bankedLv || 0} Lv</div>
+              </div>
+            </div>
+            <div>
+              <label class="as-field-label">Combat Job:</label>
+              <select class="as-select" onchange="SanctumMobileUI.jobName=this.value;">
+                ${Object.keys(JOB_SKILLS).map((j) => `<option value="${j}" ${j === this.jobName ? 'selected' : ''}>${j}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="as-panel">${rightHtml}</div>
+        </div>
+        <button class="as-floating-submit" onclick="SanctumMobileUI.submitChanges();">${this.activePage === 'stats' ? 'Reincarnate' : 'Submit'}</button>
+      `;
+    },
   };
+
+  window.UnitsMobileUI = {
+    isOpen: false,
+    selectedId: null,
+    previewMode: 'portrait',
+    showSkillsView: false,
+    gearLean: 'Balanced',
+
+    open(unitId) {
+      closeAllOverlays();
+      const roster = getRoster();
+      this.selectedId = unitId || this.selectedId || roster[0]?.id;
+      this.isOpen = true;
+      this.ensureOverlay();
+      this.render();
+      document.getElementById('aetherUnitsOverlay').style.display = 'flex';
+      updateActiveBeltBtn('units');
+    },
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('aetherUnitsOverlay');
+      if (el) el.style.display = 'none';
+      updateActiveBeltBtn('');
+    },
+    handleBack() {
+      if (this.showSkillsView) {
+        this.showSkillsView = false;
+        this.render();
+        return;
+      }
+      this.close();
+    },
+    ensureOverlay() {
+      if (document.getElementById('aetherUnitsOverlay')) return;
+      const div = document.createElement('div');
+      div.id = 'aetherUnitsOverlay';
+      document.body.appendChild(div);
+    },
+    render() {
+      const el = document.getElementById('aetherUnitsOverlay');
+      if (!el) return;
+      const roster = getRoster();
+      const u = roster.find((x) => x.id === this.selectedId) || roster[0];
+      const src = resolvePortraitSrc(u, this.previewMode);
+
+      const diOptions = ['Balanced Tactical', 'AoE Burst', 'Guard Frontline', 'Flank Assassin', 'Support Healer'];
+      const uniqueDi = Array.from(new Set(diOptions));
+      const skills = Array.isArray(u.skills) && u.skills.length ? u.skills : [{ name: 'Basic Strike', level: 1, desc: 'C Phys Damage - Standard melee attack.' }];
+
+      el.innerHTML = `
+        <div class="as-header">
+          <div class="as-header-left">
+            <button class="as-btn" onclick="UnitsMobileUI.handleBack();">◀ Back</button>
+            <span style="font-size:12px;color:#94a3b8;">Home &gt; <strong style="color:#fbbf24;">Units</strong></span>
+          </div>
+          <div class="as-header-right">
+            <button class="as-btn as-btn-blue" onclick="UnitsMobileUI.showSkillsView=!UnitsMobileUI.showSkillsView;UnitsMobileUI.render();">${this.showSkillsView ? '← Roster' : 'Skills & D.I. →'}</button>
+          </div>
+        </div>
+        <div class="as-body" style="grid-template-columns:${this.showSkillsView ? 'minmax(260px,1fr) minmax(300px,1.1fr) minmax(300px,1.1fr)' : 'minmax(150px,190px) minmax(260px,1fr) minmax(300px,1.2fr)'};">
+          ${this.showSkillsView ? '' : `
+            <div class="as-panel">
+              <div class="as-roster-grid">
+                ${roster.map((r) => `
+                  <button class="as-roster-tile ${r.id === u.id ? 'active' : ''}" onclick="UnitsMobileUI.selectedId='${r.id}';UnitsMobileUI.showSkillsView=true;UnitsMobileUI.render();">
+                    <span style="font-size:10px;color:#fbbf24;text-align:left;">L${r.level}</span>
+                    <span>${r.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `}
+          <div class="as-panel" style="display:flex;flex-direction:column;">
+            <div class="as-portrait-box">
+              ${src ? `<img class="as-portrait-art ${this.previewMode === 'sprite' ? 'sprite-mode' : ''}" src="${src}" onerror="this.style.display='none'" />` : ''}
+              <div class="as-portrait-scrim"></div>
+              <div class="as-portrait-actions">
+                <button class="as-icon-btn" title="Toggle Portrait / Sprite" onclick="UnitsMobileUI.previewMode=UnitsMobileUI.previewMode==='portrait'?'sprite':'portrait';UnitsMobileUI.render();">⇆</button>
+                <button class="as-icon-btn" title="Skins / Local Assets" onclick="window.__openSkinsForCurrent('units');">👕</button>
+              </div>
+              <div class="as-portrait-meta">
+                <div style="font-size:18px;font-weight:900;">${u.name}</div>
+                <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${u.level} • ${u.role || 'Unit'} • Apt ${u.apt || 100}%</div>
+                <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">EXP: ${u.exp || 0} / ${u.maxExp || 1000} • Banked: ${u.bankedLv || 0} Lv</div>
+              </div>
+            </div>
+          </div>
+          <div class="as-panel">
+            <strong style="color:#fbbf24;font-size:14px;display:block;margin-bottom:8px;">Account-Ranked Stats</strong>
+            <div class="as-stat-grid" style="margin-bottom:14px;">
+              ${[['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'], ['spd', 'SPD'], ['crit', 'CRIT'], ['throwRange', 'THROW']].map(([k, lbl]) => `
+                <div class="as-stat-card">
+                  <div style="font-size:10px;color:#94a3b8;font-weight:700;">${lbl}</div>
+                  <div style="font-size:16px;font-weight:900;">${u[k] || 0}${k === 'crit' ? '%' : ''}</div>
+                  <span class="as-rank-pill">${getAccountRankBadge(roster, u, k)}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong style="color:#fbbf24;font-size:14px;">Equipped Gear</strong>
+              <div style="display:flex;gap:6px;">
+                <select class="as-select" style="width:auto;padding:4px 8px;" onchange="UnitsMobileUI.gearLean=this.value;">
+                  ${['Balanced', 'ATK Focus', 'Aegis Bastion', 'Speedster'].map((g) => `<option ${g === this.gearLean ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+                <button class="as-btn as-btn-gold" onclick="window.__openGearRoute('items');">Optimize</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              ${['WEAPON', 'GEAR 1', 'GEAR 2', 'GEAR 3'].map((slot) => `
+                <button class="as-btn" style="text-align:left;padding:10px;" onclick="window.__openGearRoute('items');">
+                  <div style="font-size:10px;color:#38bdf8;">${slot}</div>
+                  <div style="font-size:12px;margin-top:2px;">Tap to Change Gear</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          ${this.showSkillsView ? `
+            <div class="as-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                <strong style="color:#fbbf24;font-size:14px;">Combat Skills & D.I.</strong>
+                <select class="as-select" style="width:auto;padding:4px 8px;" onchange="(function(v){var r=getRoster().find(function(x){return x.id==='${u.id}';});if(r)r.di=v;})(this.value)">
+                  ${uniqueDi.map((opt) => `<option value="${opt}" ${u.di === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+              </div>
+              ${skills.map((sk) => `
+                <div class="as-skill-card">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <strong>${sk.name}</strong>
+                    <span style="font-size:11px;color:#fbbf24;">Lv.${sk.level || 1}</span>
+                  </div>
+                  <div style="font-size:11px;color:#cbd5e1;">${formatSkillDesc(sk.desc || ALL_SKILL_DESCS[sk.name] || 'Tactical combat skill.')}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    },
+  };
+
+  function openSimpleOverlay(route, title) {
+    closeAllOverlays();
+    const id = 'aether' + route.charAt(0).toUpperCase() + route.slice(1) + 'Overlay';
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `
+      <div class="as-header">
+        <div class="as-header-left">
+          <button class="as-btn" onclick="document.getElementById('${id}').style.display='none';">◀ Back</button>
+          <span style="font-size:12px;color:#94a3b8;">Home &gt; <strong style="color:#fbbf24;">${title}</strong></span>
+        </div>
+        <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('${route}');">Open Full ${title}</button>
+      </div>
+      <div class="as-body" style="grid-template-columns:1fr;">
+        <div class="as-panel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;">
+          <div style="font-size:20px;font-weight:900;color:#fbbf24;">${title}</div>
+          <div style="font-size:13px;color:#cbd5e1;max-width:460px;">Unified ${title} chrome matching <strong>Units</strong> and <strong>Soul Sanctum</strong>. Click below to jump into your live ${title} inventory/banner actions.</div>
+          <button class="as-btn as-btn-gold" onclick="window.__openNativeRoute('${route}');">Launch ${title}</button>
+        </div>
+      </div>
+    `;
+    el.style.display = 'flex';
+    updateActiveBeltBtn(route);
+  }
+
+  window.__openSkinsForCurrent = function (src) {
+    const roster = getRoster();
+    const id = src === 'sanctum' ? window.SanctumMobileUI.selectedId : window.UnitsMobileUI.selectedId;
+    const u = roster.find((r) => r.id === id) || roster[0];
+    openSkinsOrPicker(u);
+  };
+  function openSkinsOrPicker(u) { openNativeSkinsOrPicker(u); }
+
+  window.__openNativeRoute = function (route) {
+    closeAllOverlays();
+    if (window.App && typeof window.App.navigate === 'function') {
+      window.App.navigate(route);
+    }
+  };
+  window.__openGearRoute = function (route) {
+    openSimpleOverlay(route, 'Items & Gear');
+  };
+
+  function mountSkinnyBelt() {
+    if (document.getElementById('aetherSkinnyHomeBelt')) return;
+    const belt = document.createElement('div');
+    belt.id = 'aetherSkinnyHomeBelt';
+    belt.innerHTML = [
+      ['quest', 'Quest'],
+      ['units', 'Units'],
+      ['sanctum', 'Sanctum'],
+      ['items', 'Items'],
+      ['summon', 'Summon'],
+      ['forge', 'Forge'],
+    ].map(([route, label]) => `<button class="aether-skinny-btn" data-route="${route}">${label}</button>`).join('');
+    belt.addEventListener('click', (e) => {
+      const btn = e.target.closest('.aether-skinny-btn');
+      if (!btn) return;
+      const route = btn.dataset.route;
+      if (route === 'units') return window.UnitsMobileUI.open();
+      if (route === 'sanctum') return window.SanctumMobileUI.open();
+      if (route === 'items') return openSimpleOverlay('items', 'Items & Armory');
+      if (route === 'summon') return openSimpleOverlay('summon', 'Summon Gate');
+      if (route === 'forge') return openSimpleOverlay('forge', 'Forge & Altar');
+      window.__openNativeRoute(route);
+    });
+    document.body.appendChild(belt);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountSkinnyBelt);
+  } else {
+    mountSkinnyBelt();
+  }
 })();
 </script>
 

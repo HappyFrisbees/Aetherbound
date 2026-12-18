@@ -10185,7 +10185,53 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       .replace(/0T Cooldown\s*-\s*/gi, '')
       .trim();
   }
-  // ... existing code ...
+
+  // Increasing cumulative cost calculator for Skill Temper slider (Lv.cur -> Lv.target)
+  function calcSkillTemperCost(curLv, targetLv) {
+    let hl = 0;
+    let souls = 0;
+    for (let lv = curLv; lv < targetLv; lv++) {
+      hl += Math.round(500 * Math.pow(1.45, lv - 1));
+      souls += Math.round(120 * Math.pow(1.38, lv - 1));
+    }
+    return { hl, souls };
+  }
+
+  // Build portrait/sprite preview trying SpriteBakery, DOM imgs, and direct asset paths
+  function resolvePortraitSrc(u) {
+    if (!u) return '';
+    const keys = [u.visualId, u.id, String(u.name || '').toLowerCase(), 'sin_tan_female'].filter(Boolean);
+    try {
+      const sb = window.SpriteBakery;
+      if (sb && sb.externalPortraits) {
+        for (const k of keys) {
+          if (sb.externalPortraits[k] && sb.externalPortraits[k].src) return sb.externalPortraits[k].src;
+        }
+      }
+      if (sb && typeof sb.getIllustratedCutInPortrait === 'function') {
+        const gen = sb.getIllustratedCutInPortrait(u.palette, u.classId, u.hueShift || 0, u.visualId);
+        if (gen) return gen;
+      }
+    } catch (_e) {}
+    const imgs = document.querySelectorAll('img');
+    for (const img of imgs) {
+      const src = img.getAttribute('src') || '';
+      if (keys.some((k) => k && src.toLowerCase().includes(String(k).toLowerCase()))) return img.src;
+    }
+    return keys[0] ? `assets/portraits/${keys[0]}.jpg` : '';
+  }
+
+  // Context-aware Back helper for Units sliding view:
+  // If on Skills & D.I., slide Roster back in instead of leaving Units.
+  window.__aetherUnitsHandleBack = function () {
+    const ui = window.UnitsMobileUI;
+    if (ui && ui.isOpen && ui.showSkillsView) {
+      ui.showSkillsView = false;
+      ui.render();
+      return true;
+    }
+    return false;
+  };
 })();
 </script>
 

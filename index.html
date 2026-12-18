@@ -9441,6 +9441,71 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <style id="aether-ui-sanctum-styles">
   .as-overlay {
     position: fixed;
@@ -9753,11 +9818,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
   function hideAllOverlays() {
     document.body.classList.remove('as-overlay-open');
-    ['unitsMobileOverlay', 'sanctumMobileOverlay', 'itemsMobileOverlay', 'forgeMobileOverlay', 'summonMobileOverlay'].forEach((id) => {
+    ['questMobileOverlay', 'unitsMobileOverlay', 'sanctumMobileOverlay', 'itemsMobileOverlay', 'forgeMobileOverlay', 'summonMobileOverlay'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
   }
+  window.hideAllOverlays = hideAllOverlays;
 
   function setBeltActive(tab) {
     const belt = document.getElementById('aetherBelt');
@@ -9817,11 +9883,6 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       this.render();
     },
 
-    selectItem(id) {
-      this.selectedId = id;
-      this.render();
-    },
-
     close() {
       this.isOpen = false;
       const el = document.getElementById('itemsMobileOverlay');
@@ -9829,60 +9890,26 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     },
 
     enterSpire() {
-      const sel = this.getItems().find((i) => i.id === this.selectedId) || this.getItems()[0];
-      const floorNum = sel ? (sel.lv || 0) + 1 : 1;
-      const overlay = document.getElementById('itemsMobileOverlay');
-      if (overlay) {
-        overlay.innerHTML = `
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#020617;color:#f8fafc;">
-            <div style="font-size:20px;font-weight:800;color:#fbbf24;">Entering Dreaming Spire…</div>
-            <div style="font-size:13px;color:#94a3b8;">${sel ? sel.name : 'TW001'} • Floor ${floorNum}</div>
-          </div>
-        `;
-      }
-      setBeltActive('quest');
+      hideAllOverlays();
+      this.isOpen = false;
       if (window.App && typeof window.App.navigate === 'function') {
         window.App.navigate('quest');
-      } else {
-        const qBtn = Array.from(document.querySelectorAll('button, a')).find(
-          (b) => !b.closest('#aetherBelt') && (b.textContent || '').trim().toLowerCase().includes('quest')
-        );
-        if (qBtn) qBtn.click();
       }
       setTimeout(() => {
-        const spireBtn = Array.from(document.querySelectorAll('button, a')).find((b) => {
+        const btn = Array.from(document.querySelectorAll('button, a')).find((b) => {
           if (b.closest('#aetherBelt')) return false;
           const t = (b.textContent || '').trim().toLowerCase();
-          return t.includes('enter spire') || (t.includes('dreaming spire') && !t.includes('floor'));
+          return t.includes('enter spire') || t.includes('dreaming spire');
         });
-        if (spireBtn) {
-          spireBtn.click();
-          setTimeout(() => {
-            const launchBtn = Array.from(document.querySelectorAll('button, a')).find((b) => {
-              if (b.closest('#aetherBelt')) return false;
-              const t = (b.textContent || '').trim().toLowerCase();
-              return t.includes('enter tw001') || (t.includes('enter') && t.includes('floor'));
-            });
-            if (launchBtn) launchBtn.click();
-            hideAllOverlays();
-            this.isOpen = false;
-          }, 180);
-        } else {
-          hideAllOverlays();
-          this.isOpen = false;
-        }
+        if (btn) btn.click();
       }, 150);
     },
 
     render() {
       const el = ensureOverlay('itemsMobileOverlay');
-      const allItems = this.getItems();
-      const items = this.filterType === 'All'
-        ? allItems
-        : allItems.filter((it) => it.type === this.filterType);
-      const sel = items.find((i) => i.id === this.selectedId) || items[0] || allItems[0];
+      const filtered = this.items.filter((it) => this.filterType === 'All' || it.type === this.filterType);
+      const sel = filtered.find((i) => i.id === this.selectedId) || filtered[0] || this.items[0];
       if (sel) this.selectedId = sel.id;
-      const floorNum = sel ? (sel.lv || 0) + 1 : 1;
 
       el.innerHTML = `
         <div class="as-topbar">
@@ -9890,53 +9917,55 @@ window.addEventListener('DOMContentLoaded', () => App.init());
             <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
             <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Items</strong></span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;align-items:center;">
             ${['All', 'Weapon', 'Accessory'].map((ft) => `
               <button class="as-btn ${this.filterType === ft ? 'as-btn-gold' : ''}" onclick="ItemsMobileUI.filterType='${ft}';ItemsMobileUI.render();">${ft === 'All' ? 'All Gear' : ft + 's'}</button>
             `).join('')}
           </div>
         </div>
         <div class="as-body">
-          <div class="as-panel" style="flex:1;overflow:auto;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;">
-              ${items.map((it) => `
-                <button type="button" onclick="ItemsMobileUI.selectItem('${it.id}');" style="text-align:left;padding:10px;border-radius:10px;background:${sel && it.id === sel.id ? '#172554' : '#1e293b'};border:${sel && it.id === sel.id ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
-                  <div style="font-size:10px;color:#fbbf24;font-weight:700;">${it.locked ? '🔒 ' : ''}${it.rarity} • ${it.type}</div>
-                  <div style="font-size:12px;font-weight:800;margin-top:2px;">${it.name} +${it.lv || 0}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-          <div class="as-panel" style="width:360px;min-width:280px;justify-content:space-between;gap:12px;">
-            ${sel ? `
-              <div style="display:flex;flex-direction:column;gap:10px;">
-                <div style="border:1px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;background:#020617;">
-                  <div style="font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:0.06em;">${sel.rarity.toUpperCase()} ${sel.type.toUpperCase()}</div>
-                  <div style="font-size:20px;font-weight:800;margin-top:4px;">${sel.name} +${sel.lv || 0}</div>
+          <div class="as-panel" style="flex:1;overflow:auto;gap:8px;">
+            ${filtered.map((it) => `
+              <button type="button" onclick="ItemsMobileUI.selectedId='${it.id}';ItemsMobileUI.render();" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:${sel && sel.id === it.id ? '2px solid #fbbf24' : '1px solid #334155'};background:${sel && sel.id === it.id ? '#172554' : '#1e293b'};color:#f8fafc;cursor:pointer;text-align:left;">
+                <div>
+                  <div style="font-size:13px;font-weight:800;">${it.name} <span style="color:#94a3b8;">+${it.lv || 0}</span></div>
+                  <div style="font-size:11px;color:#fbbf24;font-weight:700;">${it.rarity} • ${it.type}</div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK</div><div style="font-weight:800;">+${sel.atk || 0}</div></div>
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF</div><div style="font-weight:800;">+${sel.def || 0}</div></div>
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD</div><div style="font-weight:800;">+${sel.spd || 0}</div></div>
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV</div><div style="font-weight:800;">+${sel.mov || 0}</div></div>
+                <div style="font-size:12px;color:#cbd5e1;font-weight:700;">ATK+${it.atk || 0} DEF+${it.def || 0} SPD+${it.spd || 0}${it.mov ? ' MOV+' + it.mov : ''}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="as-panel" style="width:320px;min-width:280px;justify-content:space-between;gap:12px;">
+            ${sel ? `
+              <div>
+                <div style="font-size:11px;color:#fbbf24;font-weight:800;text-transform:uppercase;">${sel.rarity} • ${sel.type}</div>
+                <div style="font-size:20px;font-weight:900;margin-top:4px;">${sel.name} +${sel.lv || 0}</div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;">
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK</div><div style="font-weight:900;font-size:16px;">+${sel.atk || 0}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF</div><div style="font-weight:900;font-size:16px;">+${sel.def || 0}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD</div><div style="font-weight:900;font-size:16px;">+${sel.spd || 0}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV</div><div style="font-weight:900;font-size:16px;color:${sel.mov ? '#34d399' : '#f8fafc'};">+${sel.mov || 0}</div></div>
                 </div>
               </div>
-              <button class="as-btn as-btn-purple" style="padding:12px;" onclick="ItemsMobileUI.enterSpire();">Enter Spire (Floor ${floorNum})</button>
-            ` : `<div style="color:#94a3b8;font-size:13px;">No items in this category.</div>`}
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="as-btn as-btn-purple" style="padding:10px;" onclick="window.__aetherBeltClick('forge');">Open in Forge →</button>
+                <button class="as-btn as-btn-gold" style="padding:10px;" onclick="ItemsMobileUI.enterSpire();">Enter Spire</button>
+              </div>
+            ` : `<div style="color:#94a3b8;font-size:13px;">No item selected.</div>`}
           </div>
         </div>
       `;
     },
   };
 
-  /* ==================== UNITS MOBILE UI (ORPHANS) ==================== */
+  /* ==================== ORPHANS (UNITS) MOBILE UI ==================== */
   window.UnitsMobileUI = {
     isOpen: false,
-    selectedId: 'sin',
-    activeSlot: null,
-    viewMode: localStorage.getItem('aether_ui_viewmode_v1') || 'portrait',
-    costumeOpen: false,
-    costumeMap: loadJson('aether_ui_costume_v1', { sin: 'sin_tan_female' }),
+    selectedUnitId: 'sin',
+    pickerSlot: null,
+    viewMode: 'portrait',
+    costumeDrawerOpen: false,
+    costumeMap: loadJson('aether_ui_costumes_v1', {}),
     equippedMap: loadJson('aether_ui_equipped_v1', {
       sin: {
         'Accessory 1': 'windstep_ring',
@@ -9962,154 +9991,145 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       if (el) el.style.display = 'none';
     },
 
-    cycleUnit(dir) {
+    getSlots(unit) {
+      return unit.uniqueNoWeapon
+        ? ['Accessory 1', 'Accessory 2', 'Accessory 3', 'Accessory 4']
+        : ['Weapon', 'Accessory 1', 'Accessory 2', 'Accessory 3'];
+    },
+
+    getUnitStats(unit) {
+      const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems()) || DEFAULT_ITEMS;
+      const eq = this.equippedMap[unit.id] || {};
+      const stats = { hp: unit.hp, atk: unit.atk, def: unit.def, spd: unit.spd, crit: unit.crit, mov: unit.mov };
+      Object.values(eq).forEach((itemId) => {
+        const it = items.find((i) => i.id === itemId);
+        if (!it) return;
+        stats.atk += Number(it.atk || 0);
+        stats.def += Number(it.def || 0);
+        stats.spd += Number(it.spd || 0);
+        stats.mov += Number(it.mov || 0);
+      });
+      return stats;
+    },
+
+    getRankBadge(unitId, statKey) {
       const roster = getRoster();
-      const idx = Math.max(0, roster.findIndex((r) => r.id === this.selectedId));
+      const sorted = roster
+        .map((u) => ({ id: u.id, val: this.getUnitStats(u)[statKey] }))
+        .sort((a, b) => b.val - a.val);
+      const rank = sorted.findIndex((x) => x.id === unitId) + 1;
+      if (rank === 1) return `<span style="color:#fbbf24;">👑 #1</span>`;
+      if (rank === 2) return `<span style="color:#cbd5e1;">🥈 #2</span>`;
+      if (rank >= 3 && rank <= 10) return `<span style="color:#94a3b8;">#${rank}</span>`;
+      return '';
+    },
+
+    stepUnit(dir) {
+      const roster = getRoster();
+      const idx = Math.max(0, roster.findIndex((u) => u.id === this.selectedUnitId));
       const next = (idx + dir + roster.length) % roster.length;
-      this.selectedId = roster[next].id;
-      this.activeSlot = null;
-      this.costumeOpen = false;
+      this.selectedUnitId = roster[next].id;
+      this.pickerSlot = null;
       this.render();
     },
 
     toggleViewMode() {
-      this.viewMode = this.viewMode === 'portrait' ? 'sprite' : 'portrait';
-      localStorage.setItem('aether_ui_viewmode_v1', this.viewMode);
+      this.viewMode = this.viewMode === 'sprite' ? 'portrait' : 'sprite';
       this.render();
     },
 
-    setCostume(unitId, key) {
-      this.costumeMap[unitId] = key;
-      saveJson('aether_ui_costume_v1', this.costumeMap);
-      this.costumeOpen = false;
+    setCostume(id) {
+      this.costumeMap[this.selectedUnitId] = id;
+      saveJson('aether_ui_costumes_v1', this.costumeMap);
+      this.costumeDrawerOpen = false;
       this.render();
     },
 
-    getAssetCandidates(u) {
-      const baseKey = this.costumeMap[u.id] || u.id;
-      const folder = this.viewMode === 'sprite' ? 'assets/sprites' : 'assets/portraits';
-      const keys = baseKey === u.id ? [u.id] : [baseKey, u.id];
-      const list = [];
+    getImageCandidates(unit) {
+      const custom = this.costumeMap[unit.id];
+      const base = this.viewMode === 'sprite' ? 'assets/sprites/' : 'assets/portraits/';
+      const keys = [];
+      if (custom) keys.push(custom);
+      keys.push(unit.id);
+      const out = [];
       keys.forEach((k) => {
-        list.push(`${folder}/${k}.png`, `${folder}/${k}.jpg`, `${folder}/${k}.webp`);
+        ['png', 'jpg', 'webp'].forEach((ext) => out.push(`${base}${k}.${ext}`));
       });
-      return list;
+      return out;
     },
 
-    getCostumeOptions(u) {
-      if (u.id === 'sin') {
-        return [
-          ['sin', 'Default'],
-          ['sin_tan_female', 'Tan Female'],
-          ['sin_pale_female', 'Pale Female'],
-          ['sin_tan_male', 'Tan Male'],
-          ['sin_pale_male', 'Pale Male'],
-          ['sin_tan_female_cutin', 'EX Cut-In'],
-        ];
+    equipItem(slot, itemId) {
+      if (!this.equippedMap[this.selectedUnitId]) this.equippedMap[this.selectedUnitId] = {};
+      if (!itemId) {
+        delete this.equippedMap[this.selectedUnitId][slot];
+      } else {
+        this.equippedMap[this.selectedUnitId][slot] = itemId;
       }
-      return [[u.id, 'Default']];
-    },
-
-    getUnitStats(u) {
-      const eq = this.equippedMap[u.id] || {};
-      const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems()) || [];
-      const st = { hp: u.hp, atk: u.atk, def: u.def, spd: u.spd, crit: u.crit, mov: u.mov };
-      Object.values(eq).forEach((itemId) => {
-        const it = items.find((i) => i.id === itemId);
-        if (!it) return;
-        st.atk += Number(it.atk || 0);
-        st.def += Number(it.def || 0);
-        st.spd += Number(it.spd || 0);
-        st.mov += Number(it.mov || 0);
-      });
-      return st;
-    },
-
-    getStatRankBadge(unitId, statKey) {
-      const scored = getRoster().map((r) => ({ id: r.id, val: this.getUnitStats(r)[statKey] || 0 }));
-      scored.sort((a, b) => b.val - a.val);
-      const rank = scored.findIndex((s) => s.id === unitId) + 1;
-      if (rank === 1) return `<span style="color:#fbbf24;font-weight:900;">👑 #1</span>`;
-      if (rank === 2) return `<span style="color:#cbd5e1;font-weight:900;">🥈 #2</span>`;
-      if (rank > 0 && rank <= 10) return `<span style="color:#94a3b8;font-weight:700;">#${rank}</span>`;
-      return '';
-    },
-
-    getEquippedItemName(unitId, slot) {
-      const itemId = this.equippedMap[unitId] && this.equippedMap[unitId][slot];
-      if (!itemId) return '';
-      const it = ItemsMobileUI.getItems().find((i) => i.id === itemId);
-      return it ? it.name : '';
-    },
-
-    equipItemById(unitId, slot, itemId) {
-      if (!this.equippedMap[unitId]) this.equippedMap[unitId] = {};
-      if (!itemId) delete this.equippedMap[unitId][slot];
-      else this.equippedMap[unitId][slot] = itemId;
       saveJson('aether_ui_equipped_v1', this.equippedMap);
-      this.activeSlot = null;
-      if (typeof window.__bridgeOverlayToCoreGame === 'function') window.__bridgeOverlayToCoreGame();
+      this.pickerSlot = null;
       this.render();
     },
 
-    optimize(unitId) {
-      const u = getRoster().find((r) => r.id === unitId);
-      if (!u) return;
-      const items = ItemsMobileUI.getItems();
-      const accs = items.filter((i) => i.type === 'Accessory').sort((a, b) => (b.atk + b.def + b.spd + (b.mov || 0) * 50) - (a.atk + a.def + a.spd + (a.mov || 0) * 50));
+    optimize() {
+      const roster = getRoster();
+      const unit = roster.find((u) => u.id === this.selectedUnitId) || roster[0];
+      const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems()) || DEFAULT_ITEMS;
+      const slots = this.getSlots(unit);
       const eq = {};
-      if (!u.uniqueNoWeapon) {
-        const weps = items.filter((i) => i.type === 'Weapon').sort((a, b) => b.atk - a.atk);
-        if (weps[0]) eq['Weapon'] = weps[0].id;
-      }
-      const accSlots = u.uniqueNoWeapon
-        ? ['Accessory 1', 'Accessory 2', 'Accessory 3', 'Accessory 4']
-        : ['Accessory 1', 'Accessory 2', 'Accessory 3'];
-      accSlots.forEach((sl, idx) => {
-        if (accs[idx]) eq[sl] = accs[idx].id;
+      const used = new Set();
+      slots.forEach((sl) => {
+        const isWeapon = sl === 'Weapon';
+        const pool = items
+          .filter((i) => (isWeapon ? i.type === 'Weapon' : i.type === 'Accessory') && !used.has(i.id))
+          .sort((a, b) => (b.atk + b.def + b.spd + (b.mov || 0) * 50) - (a.atk + a.def + a.spd + (a.mov || 0) * 50));
+        if (pool[0]) {
+          eq[sl] = pool[0].id;
+          used.add(pool[0].id);
+        }
       });
-      this.equippedMap[unitId] = eq;
+      this.equippedMap[unit.id] = eq;
       saveJson('aether_ui_equipped_v1', this.equippedMap);
-      if (typeof window.__bridgeOverlayToCoreGame === 'function') window.__bridgeOverlayToCoreGame();
       this.render();
     },
 
     render() {
       const el = ensureOverlay('unitsMobileOverlay');
       const roster = getRoster();
-      const u = roster.find((r) => r.id === this.selectedId) || roster[0];
-      const st = this.getUnitStats(u);
-      const slots = u.uniqueNoWeapon
-        ? ['Accessory 1', 'Accessory 2', 'Accessory 3', 'Accessory 4']
-        : ['Weapon', 'Accessory 1', 'Accessory 2', 'Accessory 3'];
-      const assetList = this.getAssetCandidates(u);
-      const imgStyle = this.viewMode === 'sprite'
-        ? 'width:58%;height:58%;object-fit:contain;image-rendering:pixelated;'
-        : 'width:100%;height:100%;object-fit:cover;object-position:top center;';
+      const unit = roster.find((u) => u.id === this.selectedUnitId) || roster[0];
+      const stats = this.getUnitStats(unit);
+      const slots = this.getSlots(unit);
+      const eq = this.equippedMap[unit.id] || {};
+      const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems()) || DEFAULT_ITEMS;
+      const imgCandidates = this.getImageCandidates(unit);
+      const costumeOptions = unit.id === 'sin'
+        ? [
+            { id: '', label: 'Default' },
+            { id: 'sin_tan_female', label: 'Tan Female' },
+            { id: 'sin_pale_female', label: 'Pale Female' },
+            { id: 'sin_tan_male', label: 'Tan Male' },
+            { id: 'sin_pale_male', label: 'Pale Male' },
+            { id: 'sin_tan_female_cutin', label: 'EX Cut-In' },
+          ]
+        : [{ id: '', label: 'Default' }];
 
-      const costumeDrawerHtml = this.costumeOpen ? `
-        <div style="position:absolute;top:52px;right:12px;z-index:20;background:rgba(15,23,42,0.96);border:1px solid #fbbf24;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:150px;">
-          ${this.getCostumeOptions(u).map(([key, label]) => `
-            <button type="button" class="as-btn ${(this.costumeMap[u.id] || u.id) === key ? 'as-btn-gold' : ''}" style="text-align:left;" onclick="UnitsMobileUI.setCostume('${u.id}','${key}');">${label}</button>
-          `).join('')}
-        </div>
-      ` : '';
-
-      const slotPickerHtml = this.activeSlot ? (() => {
-        const wantType = this.activeSlot === 'Weapon' ? 'Weapon' : 'Accessory';
-        const candidates = ItemsMobileUI.getItems().filter((i) => i.type === wantType);
+      const pickerHtml = this.pickerSlot ? (() => {
+        const isWeapon = this.pickerSlot === 'Weapon';
+        const candidates = items.filter((i) => (isWeapon ? i.type === 'Weapon' : i.type === 'Accessory'));
         return `
-          <div style="margin-top:12px;border-top:1px solid #1e293b;padding-top:10px;">
+          <div style="margin-top:10px;border-top:1px solid #1e293b;padding-top:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:800;color:#fbbf24;">Select ${this.activeSlot}</span>
-              <button type="button" class="as-btn" onclick="UnitsMobileUI.equipItemById('${u.id}','${this.activeSlot}','');">Unequip</button>
+              <strong style="font-size:12px;color:#fbbf24;">Select ${this.pickerSlot}</strong>
+              <button class="as-btn" onclick="UnitsMobileUI.pickerSlot=null;UnitsMobileUI.render();">Close</button>
             </div>
             <div class="as-gear-picker-grid">
+              <button class="as-gear-row" onclick="UnitsMobileUI.equipItem('${this.pickerSlot}', null);">
+                <span>Empty Slot</span><span>—</span><span>Clear</span>
+              </button>
               ${candidates.map((it) => `
-                <button type="button" class="as-gear-row" onclick="UnitsMobileUI.equipItemById('${u.id}','${this.activeSlot}','${it.id}');">
-                  <span style="font-weight:800;">${it.name} +${it.lv || 0}</span>
-                  <span style="font-size:11px;color:#fbbf24;">${it.rarity}</span>
-                  <span style="font-size:11px;color:#34d399;">ATK+${it.atk} SPD+${it.spd}${it.mov ? ` MOV+${it.mov}` : ''}</span>
+                <button class="as-gear-row" onclick="UnitsMobileUI.equipItem('${this.pickerSlot}', '${it.id}');">
+                  <span><strong>${it.name}</strong> +${it.lv || 0}</span>
+                  <span style="color:#fbbf24;">${it.rarity}</span>
+                  <span>ATK+${it.atk || 0} SPD+${it.spd || 0}${it.mov ? ' MOV+' + it.mov : ''}</span>
                 </button>
               `).join('')}
             </div>
@@ -10123,164 +10143,97 @@ window.addEventListener('DOMContentLoaded', () => App.init());
             <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
             <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Orphans</strong></span>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="as-btn" onclick="UnitsMobileUI.cycleUnit(-1);">◀ Prev</button>
-            <button class="as-btn" onclick="UnitsMobileUI.cycleUnit(1);">Next ▶</button>
-            <button class="as-btn as-btn-purple" onclick="SanctumMobileUI.selectedId='${u.id}';SanctumMobileUI.view='skills';SanctumMobileUI.open();">Skills &amp; D.I. →</button>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="as-btn" onclick="UnitsMobileUI.stepUnit(-1);">◀ Prev</button>
+            <button class="as-btn" onclick="UnitsMobileUI.stepUnit(1);">Next ▶</button>
+            <button class="as-btn as-btn-purple" onclick="SanctumMobileUI.selectedUnitId='${unit.id}';SanctumMobileUI.page='skills';SanctumMobileUI.open();">Skills &amp; D.I. →</button>
           </div>
         </div>
         <div class="as-body">
           <div class="as-panel as-roster-col">
             <div class="as-roster-grid">
-              ${roster.map((r) => `
-                <button class="as-unit-tile ${r.id === u.id ? 'active' : ''}" onclick="UnitsMobileUI.selectedId='${r.id}';UnitsMobileUI.activeSlot=null;UnitsMobileUI.costumeOpen=false;UnitsMobileUI.render();">
-                  <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${r.lv}</div>
-                  <div style="font-size:13px;font-weight:800;">${r.name}</div>
+              ${roster.map((u) => `
+                <button type="button" class="as-unit-tile ${u.id === unit.id ? 'active' : ''}" onclick="UnitsMobileUI.selectedUnitId='${u.id}';UnitsMobileUI.pickerSlot=null;UnitsMobileUI.render();">
+                  <span style="font-size:10px;color:#fbbf24;font-weight:700;">L${u.lv}</span>
+                  <span style="font-size:12px;font-weight:800;">${u.name}</span>
                 </button>
               `).join('')}
             </div>
           </div>
-          <div class="as-panel" style="flex:1;position:relative;overflow:hidden;padding:0;justify-content:flex-end;align-items:center;background:radial-gradient(circle at center,#1e1b4b,#020617);min-height:420px;">
+          <div class="as-panel" style="flex:1;position:relative;overflow:hidden;justify-content:space-between;background:radial-gradient(circle at 50% 42%, #1e1b4b 0%, #020617 75%);">
             <img
-              id="asUnitStageImg"
-              src="${assetList[0]}"
-              data-candidates='${JSON.stringify(assetList.slice(1))}'
-              onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';const fb=document.getElementById('asUnitStageFallback');if(fb)fb.style.display='flex';}}catch(_e){this.style.display='none';}"
-              style="position:absolute;inset:0;margin:auto;${imgStyle}z-index:1;pointer-events:none;"
+              src="${imgCandidates[0]}"
+              data-candidates='${JSON.stringify(imgCandidates.slice(1))}'
+              onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';const fb=this.nextElementSibling;if(fb)fb.style.display='flex';}}catch(_e){this.style.display='none';}"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:${this.viewMode === 'sprite' ? 'contain' : 'cover'};image-rendering:${this.viewMode === 'sprite' ? 'pixelated' : 'auto'};pointer-events:none;"
             />
-            <div id="asUnitStageFallback" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#94a3b8;font-size:12px;font-weight:700;z-index:1;">
-              <div style="font-size:32px;opacity:0.65;">${this.viewMode === 'sprite' ? '⚔️' : '🖼️'}</div>
-              <div>No ${this.viewMode} found for ${u.name}</div>
+            <div style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#94a3b8;font-size:12px;font-weight:700;pointer-events:none;">
+              <span style="font-size:28px;">🖼</span>
+              <span>No ${this.viewMode} found for ${unit.name}</span>
             </div>
-            <div style="position:absolute;top:12px;left:12px;right:12px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <button type="button" class="as-btn" style="background:rgba(15,23,42,0.88);border-color:#475569;" onclick="UnitsMobileUI.toggleViewMode();">
-                ${this.viewMode === 'portrait' ? '🖼️ Portrait ↔ Sprite' : '⚔️ Sprite ↔ Portrait'}
-              </button>
-              <button type="button" class="as-btn ${this.costumeOpen ? 'as-btn-gold' : ''}" style="${this.costumeOpen ? '' : 'background:rgba(15,23,42,0.88);border-color:#fbbf24;color:#fbbf24;'}" onclick="UnitsMobileUI.costumeOpen=!UnitsMobileUI.costumeOpen;UnitsMobileUI.render();">
-                👗 Costume / Asset
-              </button>
+            <div style="position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;">
+              <button class="as-btn" title="Toggle Portrait / Sprite" style="width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;" onclick="UnitsMobileUI.toggleViewMode();">${this.viewMode === 'sprite' ? '🧍' : '🖼'}</button>
+              <button class="as-btn" title="Costume / Asset" style="width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;" onclick="UnitsMobileUI.costumeDrawerOpen=!UnitsMobileUI.costumeDrawerOpen;UnitsMobileUI.render();">👗</button>
             </div>
-            ${costumeDrawerHtml}
-            <div style="position:relative;z-index:5;width:calc(100% - 24px);margin:12px;background:rgba(15,23,42,0.88);backdrop-filter:blur(6px);border:1px solid #334155;border-radius:12px;padding:12px;text-align:center;">
-              <div style="font-size:20px;font-weight:800;">${u.name}</div>
-              <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.job} • Apt ${u.apt}%</div>
+            ${this.costumeDrawerOpen ? `
+              <div style="position:absolute;top:56px;right:12px;z-index:20;background:rgba(15,23,42,0.96);border:1px solid #fbbf24;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:160px;">
+                ${costumeOptions.map((opt) => `
+                  <button class="as-btn ${(this.costumeMap[unit.id] || '') === opt.id ? 'as-btn-gold' : ''}" style="text-align:left;" onclick="UnitsMobileUI.setCostume('${opt.id}');">${opt.label}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div style="position:relative;z-index:10;background:rgba(2,6,23,0.82);border:1px solid #334155;border-radius:10px;padding:10px 12px;text-align:center;">
+              <div style="font-size:20px;font-weight:900;">${unit.name}</div>
+              <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${unit.lv} • ${unit.job} • Apt ${unit.apt}%</div>
             </div>
           </div>
-          <div class="as-panel" style="flex:1.2;">
+          <div class="as-panel" style="width:42%;min-width:320px;overflow:auto;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <span style="font-weight:800;color:#fbbf24;">Equipped Gear</span>
-              <button class="as-btn as-btn-gold" onclick="UnitsMobileUI.optimize('${u.id}');">Optimize</button>
+              <span style="font-size:14px;font-weight:900;color:#fbbf24;">Equipped Gear</span>
+              <button class="as-btn as-btn-gold" onclick="UnitsMobileUI.optimize();">Optimize</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">HP ${this.getStatRankBadge(u.id, 'hp')}</div><div style="font-weight:800;">${st.hp}</div></div>
-              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK ${this.getStatRankBadge(u.id, 'atk')}</div><div style="font-weight:800;">${st.atk}</div></div>
-              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF ${this.getStatRankBadge(u.id, 'def')}</div><div style="font-weight:800;">${st.def}</div></div>
-              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD ${this.getStatRankBadge(u.id, 'spd')}</div><div style="font-weight:800;">${st.spd}</div></div>
-              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">CRIT ${this.getStatRankBadge(u.id, 'crit')}</div><div style="font-weight:800;">${st.crit}%</div></div>
-              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV ${this.getStatRankBadge(u.id, 'mov')}</div><div style="font-weight:800;color:${st.mov > u.mov ? '#34d399' : '#f8fafc'};">${st.mov}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">HP ${this.getRankBadge(unit.id, 'hp')}</div><div style="font-weight:900;">${stats.hp}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK ${this.getRankBadge(unit.id, 'atk')}</div><div style="font-weight:900;">${stats.atk}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF ${this.getRankBadge(unit.id, 'def')}</div><div style="font-weight:900;">${stats.def}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD ${this.getRankBadge(unit.id, 'spd')}</div><div style="font-weight:900;">${stats.spd}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">CRIT ${this.getRankBadge(unit.id, 'crit')}</div><div style="font-weight:900;">${stats.crit}%</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV ${this.getRankBadge(unit.id, 'mov')}</div><div style="font-weight:900;color:${stats.mov > unit.mov ? '#34d399' : '#f8fafc'};">${stats.mov}</div></div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
               ${slots.map((sl) => {
-                const eqName = this.getEquippedItemName(u.id, sl);
-                const isActive = this.activeSlot === sl;
+                const it = items.find((i) => i.id === eq[sl]);
                 return `
-                  <button type="button" onclick="UnitsMobileUI.activeSlot=${isActive ? 'null' : `'${sl}'`};UnitsMobileUI.render();" style="text-align:left;padding:10px;border-radius:10px;background:${isActive ? '#172554' : '#1e293b'};border:${isActive ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
-                    <div style="font-size:11px;color:#fbbf24;font-weight:700;">${sl}</div>
-                    <div style="font-size:13px;font-weight:800;margin-top:2px;">${eqName || 'Empty'}</div>
+                  <button type="button" onclick="UnitsMobileUI.pickerSlot='${sl}';UnitsMobileUI.render();" style="text-align:left;padding:10px;border-radius:10px;background:#1e293b;border:${this.pickerSlot === sl ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
+                    <div style="font-size:10px;color:#fbbf24;font-weight:700;">${sl}</div>
+                    <div style="font-size:12px;font-weight:800;margin-top:2px;">${it ? it.name : 'Empty'}</div>
                   </button>
                 `;
               }).join('')}
             </div>
-            ${slotPickerHtml}
+            ${pickerHtml}
           </div>
         </div>
       `;
     },
   };
 
-  /* ==================== SANCTUM MOBILE UI ==================== */
+  /* ==================== SOUL SANCTUM MOBILE UI ==================== */
   window.SanctumMobileUI = {
     isOpen: false,
-    view: 'units', // 'units' | 'skills'
-    selectedId: 'sin',
-    openJob: 'Shadow Scavenger',
+    page: 'units',
+    selectedUnitId: 'sin',
+    emberTier: 'Dim Ember',
+    jobClass: 'Valkyrie',
+    openJob: 'Valkyrie',
+    sliders: loadJson('aether_sanctum_sliders_v1', {}),
     temper: loadJson('aether_sanctum_temper_v1', {}),
-    statSliders: loadJson('aether_sanctum_stats_v1', {}),
-    emberMap: loadJson('aether_sanctum_ember_v1', {}),
-    jobMap: loadJson('aether_sanctum_job_v1', {}),
-    diMap: loadJson('aether_sanctum_di_v1', {}),
-    statusMsg: '',
-
-    findMatchingJob(u) {
-      const jobs = Object.keys(JOB_SKILLS);
-      const saved = this.jobMap[u && u.id];
-      if (saved && JOB_SKILLS[saved]) return saved;
-      const target = String((u && u.job) || '').toLowerCase();
-      return jobs.find((j) => j.toLowerCase() === target || target.includes(j.toLowerCase())) || 'Valkyrie';
-    },
-
-    selectUnit(unitId) {
-      this.selectedId = unitId;
-      const u = getRoster().find((r) => r.id === unitId);
-      this.openJob = this.findMatchingJob(u);
-      this.statusMsg = '';
-      this.render();
-    },
-
-    getStatVal(unitId, statKey) {
-      if (!this.statSliders[unitId]) return 0;
-      return Number(this.statSliders[unitId][statKey] || 0);
-    },
-
-    setStatVal(unitId, statKey, val) {
-      if (!this.statSliders[unitId]) this.statSliders[unitId] = {};
-      this.statSliders[unitId][statKey] = Number(val);
-      this.render();
-    },
-
-    setEmber(unitId, tier) {
-      this.emberMap[unitId] = tier;
-      this.render();
-    },
-
-    setJob(unitId, job) {
-      this.jobMap[unitId] = job;
-      this.openJob = job;
-      this.render();
-    },
-
-    getTemper(unitId, skillName) {
-      return (this.temper[unitId] && this.temper[unitId][skillName]) || 0;
-    },
-
-    setTemper(unitId, skillName, val) {
-      if (!this.temper[unitId]) this.temper[unitId] = {};
-      this.temper[unitId][skillName] = Number(val);
-      this.render();
-    },
-
-    setDI(unitId, preset) {
-      this.diMap[unitId] = preset;
-      this.render();
-    },
-
-    saveAll() {
-      saveJson('aether_sanctum_temper_v1', this.temper);
-      saveJson('aether_sanctum_stats_v1', this.statSliders);
-      saveJson('aether_sanctum_ember_v1', this.emberMap);
-      saveJson('aether_sanctum_job_v1', this.jobMap);
-      saveJson('aether_sanctum_di_v1', this.diMap);
-      this.statusMsg = 'Saved Soul Sanctum unit build, sliders & skills!';
-      this.render();
-    },
 
     open() {
       hideAllOverlays();
       document.body.classList.add('as-overlay-open');
       this.isOpen = true;
       setBeltActive('sanctum');
-      const u = getRoster().find((r) => r.id === this.selectedId) || getRoster()[0];
-      this.openJob = this.openJob || this.findMatchingJob(u);
       const el = ensureOverlay('sanctumMobileOverlay');
       el.style.display = 'flex';
       this.render();
@@ -10292,148 +10245,363 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       if (el) el.style.display = 'none';
     },
 
+    handleBack() {
+      if (this.page === 'skills') {
+        this.page = 'units';
+        this.render();
+      } else {
+        window.__aetherBeltClick('quest');
+      }
+    },
+
+    getUnitSliders(uid) {
+      if (!this.sliders[uid]) this.sliders[uid] = { hp: 0, atk: 0, def: 0, spd: 0, crit: 0 };
+      return this.sliders[uid];
+    },
+
+    setSlider(uid, key, val) {
+      const s = this.getUnitSliders(uid);
+      s[key] = Number(val);
+      saveJson('aether_sanctum_sliders_v1', this.sliders);
+      this.render();
+    },
+
+    setTemper(skillName, val) {
+      this.temper[skillName] = Number(val);
+      saveJson('aether_sanctum_temper_v1', this.temper);
+      this.render();
+    },
+
     render() {
       const el = ensureOverlay('sanctumMobileOverlay');
       const roster = getRoster();
-      const u = roster.find((r) => r.id === this.selectedId) || roster[0];
-      const activeEmber = this.emberMap[u.id] || 'Dim Ember';
-      const activeJob = this.findMatchingJob(u);
-      const activeDI = this.diMap[u.id] || u.di || 'Balanced';
-      const statDefs = [
-        ['hp', 'HP', u.hp],
-        ['atk', 'ATK', u.atk],
-        ['def', 'DEF', u.def],
-        ['spd', 'SPD', u.spd],
-        ['crit', 'CRIT', u.crit],
-      ];
+      const unit = roster.find((u) => u.id === this.selectedUnitId) || roster[0];
+      const s = this.getUnitSliders(unit.id);
+      const imgCandidates = ['png', 'jpg', 'webp'].map((ext) => `assets/portraits/${unit.id}.${ext}`);
 
-      const unitCardHtml = `
-        <div class="as-panel" style="width:300px;min-width:260px;justify-content:space-between;gap:12px;background:radial-gradient(circle at center,#1e1b4b,#020617);border-radius:18px;border:1px solid #334155;">
-          <div>
-            ${this.view === 'skills' ? `<button class="as-btn as-btn-purple" style="margin-bottom:8px;" onclick="SanctumMobileUI.view='units';SanctumMobileUI.render();">← Units</button>` : ''}
-            <select onchange="SanctumMobileUI.setEmber('${u.id}',this.value);" style="width:100%;padding:8px 10px;border-radius:10px;background:#0f172a;color:#fbbf24;border:1px solid #fbbf24;font-weight:800;font-size:12px;">
-              ${EMBER_TIERS.map((t) => `<option value="${t}" ${activeEmber === t ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
+      const rightContent = this.page === 'units'
+        ? `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${[['hp', 'HP', unit.hp], ['atk', 'ATK', unit.atk], ['def', 'DEF', unit.def], ['spd', 'SPD', unit.spd], ['crit', 'CRIT', unit.crit]].map(([k, label, base]) => `
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+                  <span style="color:#fbbf24;">${label}</span>
+                  <span>${base} <span style="color:#34d399;">(+${s[k]}%)</span></span>
+                </div>
+                <input type="range" min="0" max="50" value="${s[k]}" oninput="SanctumMobileUI.setSlider('${unit.id}','${k}',this.value);" style="width:100%;accent-color:#fbbf24;" />
+              </div>
+            `).join('')}
+            <div style="margin-top:8px;">
+              <div style="font-size:11px;color:#94a3b8;font-weight:800;margin-bottom:6px;">D.I. (AUTO-BATTLE PRESET)</div>
+              <select style="width:100%;padding:10px;border-radius:8px;background:#020617;border:1px solid #334155;color:#f8fafc;font-weight:700;">
+                ${DI_PRESETS.map((p) => `<option ${p === unit.di ? 'selected' : ''}>${p}</option>`).join('')}
+              </select>
+            </div>
           </div>
-          <div style="text-align:center;padding:24px 10px;">
-            <div style="font-size:28px;font-weight:900;color:#f8fafc;">${u.name}</div>
-            <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">L${u.lv} • ${activeEmber} • Apt ${u.apt}%</div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="as-btn as-btn-gold" style="padding:10px 20px;" onclick="SanctumMobileUI.page='skills';SanctumMobileUI.render();">Skills →</button>
           </div>
-          <select onchange="SanctumMobileUI.setJob('${u.id}',this.value);" style="width:100%;padding:8px 10px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #475569;font-weight:800;font-size:12px;">
-            ${JOB_CLASSES.map((j) => `<option value="${j}" ${activeJob === j ? 'selected' : ''}>${j}</option>`).join('')}
-          </select>
-        </div>
-      `;
+        `
+        : `
+          <div style="display:flex;flex-direction:column;gap:8px;overflow:auto;">
+            ${JOB_CLASSES.map((jc) => {
+              const isOpen = this.openJob === jc;
+              const skills = JOB_SKILLS[jc] || [];
+              return `
+                <div style="border:1px solid ${isOpen ? '#fbbf24' : '#334155'};border-radius:10px;background:#020617;overflow:hidden;">
+                  <button type="button" onclick="SanctumMobileUI.openJob='${isOpen ? '' : jc}';SanctumMobileUI.render();" style="width:100%;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#f8fafc;border:none;cursor:pointer;font-weight:800;font-size:13px;">
+                    <span>${isOpen ? '−' : '+'} ${jc}</span>
+                    <span style="font-size:11px;color:#94a3b8;">${skills.length} skills</span>
+                  </button>
+                  ${isOpen ? `
+                    <div style="padding:10px 12px;display:flex;flex-direction:column;gap:10px;">
+                      ${skills.map((sk) => {
+                        const lv = this.temper[sk.name] || 0;
+                        const desc = sk.desc.replace('{MULT}', (1.6 + lv * 0.2).toFixed(2)).replace('{PCT}', String(20 + lv * 5));
+                        return `
+                          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                              <strong style="color:#fbbf24;font-size:12px;">${sk.rank} ${sk.name}</strong>
+                              <span style="font-size:11px;color:#34d399;font-weight:800;">Lv ${lv} / 10</span>
+                            </div>
+                            <div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">${desc}</div>
+                            <input type="range" min="0" max="10" value="${lv}" oninput="SanctumMobileUI.setTemper('${sk.name}',this.value);" style="width:100%;accent-color:#fbbf24;" />
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="as-btn as-btn-gold" style="padding:10px 20px;" onclick="SanctumMobileUI.page='units';SanctumMobileUI.render();">Submit</button>
+          </div>
+        `;
 
       el.innerHTML = `
         <div class="as-topbar">
           <div style="display:flex;align-items:center;gap:10px;">
-            <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
-            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong></span>
+            <button class="as-btn" onclick="SanctumMobileUI.handleBack();">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong>${this.page === 'skills' ? ' &gt; Skills' : ''}</span>
           </div>
-          <div style="display:flex;gap:8px;">
-            ${this.view === 'units'
-              ? `<button class="as-btn as-btn-purple" onclick="SanctumMobileUI.view='skills';SanctumMobileUI.render();">Skills →</button>`
-              : `<button class="as-btn as-btn-purple" onclick="SanctumMobileUI.view='units';SanctumMobileUI.render();">← Units</button>`}
-          </div>
+          ${this.page === 'units' ? `<button class="as-btn as-btn-purple" onclick="SanctumMobileUI.page='skills';SanctumMobileUI.render();">Skills →</button>` : ''}
         </div>
         <div class="as-body">
-          ${this.view === 'units' ? `
+          ${this.page === 'units' ? `
             <div class="as-panel as-roster-col">
               <div class="as-roster-grid">
-                ${roster.map((r) => `
-                  <button class="as-unit-tile ${r.id === u.id ? 'active' : ''}" onclick="SanctumMobileUI.selectUnit('${r.id}');">
-                    <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${r.lv}</div>
-                    <div style="font-size:13px;font-weight:800;">${r.name}</div>
+                ${roster.map((u) => `
+                  <button type="button" class="as-unit-tile ${u.id === unit.id ? 'active' : ''}" onclick="SanctumMobileUI.selectedUnitId='${u.id}';SanctumMobileUI.render();">
+                    <span style="font-size:10px;color:#fbbf24;font-weight:700;">L${u.lv}</span>
+                    <span style="font-size:12px;font-weight:800;">${u.name}</span>
                   </button>
                 `).join('')}
               </div>
             </div>
-            ${unitCardHtml}
-            <div class="as-panel" style="flex:1;justify-content:space-between;gap:12px;overflow:auto;">
-              <div style="display:flex;flex-direction:column;gap:12px;">
-                ${this.statusMsg ? `<div style="padding:6px 10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#a7f3d0;font-size:11px;font-weight:700;">${this.statusMsg}</div>` : ''}
-                ${statDefs.map(([key, label, base]) => {
-                  const pct = this.getStatVal(u.id, key);
-                  const isCrit = key === 'crit';
-                  const boosted = isCrit ? base + Math.round(pct * 0.5) : Math.round(base * (1 + pct / 100));
-                  return `
-                    <div style="display:flex;flex-direction:column;gap:4px;">
-                      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
-                        <span style="color:#fbbf24;">${label}</span>
-                        <span>${boosted}${isCrit ? '%' : ''} <span style="color:#34d399;">(+${pct}%)</span></span>
-                      </div>
-                      <input type="range" min="0" max="50" value="${pct}" oninput="SanctumMobileUI.setStatVal('${u.id}','${key}',this.value);" style="width:100%;accent-color:#fbbf24;cursor:pointer;" />
-                    </div>
-                  `;
-                }).join('')}
-                <label style="font-size:11px;font-weight:700;color:#94a3b8;margin-top:6px;">D.I. (AUTO-BATTLE PRESET)
-                  <select onchange="SanctumMobileUI.setDI('${u.id}',this.value);" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #334155;">
-                    ${DI_PRESETS.map((p) => `<option value="${p}" ${activeDI === p ? 'selected' : ''}>${p}</option>`).join('')}
-                  </select>
-                </label>
-              </div>
-              <div style="display:flex;justify-content:flex-end;">
-                <button class="as-btn as-btn-gold" style="padding:10px 22px;" onclick="SanctumMobileUI.saveAll();">Submit</button>
-              </div>
+          ` : ''}
+          <div class="as-panel" style="width:280px;min-width:240px;position:relative;overflow:hidden;justify-content:space-between;background:radial-gradient(circle at 50% 42%, #1e1b4b 0%, #020617 75%);">
+            <img
+              src="${imgCandidates[0]}"
+              data-candidates='${JSON.stringify(imgCandidates.slice(1))}'
+              onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';const fb=this.nextElementSibling;if(fb)fb.style.display='flex';}}catch(_e){this.style.display='none';}"
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.62;pointer-events:none;"
+            />
+            <div style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#64748b;font-size:11px;font-weight:700;pointer-events:none;">
+              <span style="font-size:24px;">🖼</span>
+              <span>Portrait: assets/portraits/${unit.id}.png</span>
             </div>
-          ` : `
-            ${unitCardHtml}
-            <div class="as-panel" style="flex:1;justify-content:space-between;gap:10px;overflow:auto;">
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                ${this.statusMsg ? `<div style="padding:6px 10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#a7f3d0;font-size:11px;font-weight:700;">${this.statusMsg}</div>` : ''}
-                ${Object.entries(JOB_SKILLS).map(([job, skills]) => {
-                  const isOpen = this.openJob === job;
-                  return `
-                    <div style="background:#1e293b;border:1px solid ${isOpen ? '#fbbf24' : '#334155'};border-radius:10px;overflow:hidden;">
-                      <button onclick="SanctumMobileUI.openJob='${isOpen ? '' : job}';SanctumMobileUI.render();" style="width:100%;text-align:left;padding:10px 12px;background:none;border:none;color:#f8fafc;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;">
-                        <span>${isOpen ? '−' : '+'} ${job}</span>
-                        <span style="font-size:11px;color:#94a3b8;">${skills.length} skills</span>
-                      </button>
-                      ${isOpen ? `
-                        <div style="padding:0 12px 10px 12px;display:flex;flex-direction:column;gap:8px;">
-                          ${skills.map((s) => {
-                            const lv = this.getTemper(u.id, s.name);
-                            const mult = (2.0 + lv * 0.15).toFixed(2);
-                            const pct = 25 + lv * 3;
-                            const safeName = s.name.replace(/'/g, "\\'");
-                            return `
-                              <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                  <div style="display:flex;align-items:center;gap:6px;">
-                                    <span style="font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:${(s.rank || '').includes('SS') ? '#7c3aed' : (s.rank || '').includes('S') ? '#b45309' : '#334155'};color:#fff;">${s.rank || 'A'}</span>
-                                    <span style="font-size:12px;font-weight:800;color:#fbbf24;">${s.name}</span>
-                                  </div>
-                                  <div style="font-size:11px;font-weight:800;color:#34d399;">Lv ${lv} / 10</div>
-                                </div>
-                                <div style="font-size:11px;color:#cbd5e1;line-height:1.4;">${s.desc.replace('{MULT}', mult).replace('{PCT}', String(pct))}</div>
-                                <input type="range" min="0" max="10" value="${lv}" oninput="SanctumMobileUI.setTemper('${u.id}','${safeName}',this.value);" style="width:100%;accent-color:#fbbf24;cursor:pointer;" />
-                              </div>
-                            `;
-                          }).join('')}
-                        </div>
-                      ` : ''}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-              <div style="display:flex;justify-content:flex-end;">
-                <button class="as-btn as-btn-gold" style="padding:10px 22px;" onclick="SanctumMobileUI.saveAll();">Submit</button>
-              </div>
+            <select onchange="SanctumMobileUI.emberTier=this.value;" style="position:relative;z-index:10;padding:8px;border-radius:8px;background:rgba(2,6,23,0.9);border:1px solid #fbbf24;color:#fbbf24;font-weight:800;">
+              ${EMBER_TIERS.map((t) => `<option ${t === this.emberTier ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+            <div style="position:relative;z-index:10;text-align:center;text-shadow:0 2px 12px #000;">
+              <div style="font-size:24px;font-weight:900;">${unit.name}</div>
+              <div style="font-size:11px;color:#cbd5e1;">L${unit.lv} • ${this.emberTier} • Apt ${unit.apt}%</div>
             </div>
-          `}
+            <select onchange="SanctumMobileUI.jobClass=this.value;" style="position:relative;z-index:10;padding:8px;border-radius:8px;background:rgba(2,6,23,0.9);border:1px solid #334155;color:#f8fafc;font-weight:800;">
+              ${JOB_CLASSES.map((jc) => `<option ${jc === this.jobClass ? 'selected' : ''}>${jc}</option>`).join('')}
+            </select>
+          </div>
+          <div class="as-panel" style="flex:1;justify-content:space-between;gap:12px;">
+            ${rightContent}
+          </div>
         </div>
       `;
     },
   };
 
-  /* ==================== FORGE MOBILE UI ==================== */
+  /* ==================== QUEST MOBILE UI ==================== */
+  window.QuestMobileUI = {
+    isOpen: false,
+    subView: null,
+    storyDiff: 'Normal',
+    storyChapter: 1,
+    storyStage: 0,
+    abyssDiff: 'Normal',
+
+    open(sub) {
+      hideAllOverlays();
+      document.body.classList.add('as-overlay-open');
+      this.isOpen = true;
+      if (sub !== undefined) this.subView = sub;
+      setBeltActive('quest');
+      const el = ensureOverlay('questMobileOverlay');
+      el.style.display = 'flex';
+      this.render();
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('questMobileOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    render() {
+      const el = ensureOverlay('questMobileOverlay');
+      if (this.subView === 'story') {
+        const chapters = [
+          { num: 1, title: 'Ashen Crossing', stages: [{ code: 'C101', name: '1-1 Ashen Gate', nrg: 8, lv: 10 }, { code: 'C102', name: '1-2 Lantern Bridge', nrg: 10, lv: 14 }, { code: 'C103', name: '1-3 Crimson Keep', nrg: 12, lv: 18 }] },
+          { num: 2, title: 'Fractured Vault', stages: [{ code: 'C201', name: '2-1 Glass Arch', nrg: 14, lv: 22 }, { code: 'C202', name: '2-2 Sunken Spire', nrg: 16, lv: 26 }] },
+        ];
+        const ch = chapters.find((c) => c.num === this.storyChapter) || chapters[0];
+        const st = ch.stages[this.storyStage] || ch.stages[0];
+        el.innerHTML = `
+          <div class="as-topbar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="as-btn" onclick="QuestMobileUI.subView=null;QuestMobileUI.render();">◀ Back</button>
+              <span style="color:#94a3b8;font-size:13px;">Home &gt; Quest &gt; <strong style="color:#fbbf24;">Story</strong></span>
+            </div>
+          </div>
+          <div class="as-body">
+            <div class="as-panel" style="width:180px;gap:8px;">
+              <div style="display:flex;gap:6px;">
+                <button class="as-btn ${this.storyDiff === 'Normal' ? 'as-btn-gold' : ''}" style="flex:1;" onclick="QuestMobileUI.storyDiff='Normal';QuestMobileUI.render();">Normal</button>
+                <button class="as-btn ${this.storyDiff === 'Hard' ? 'as-btn-gold' : ''}" style="flex:1;" onclick="QuestMobileUI.storyDiff='Hard';QuestMobileUI.render();">Hard</button>
+              </div>
+              ${chapters.map((c) => `
+                <button class="as-btn ${c.num === ch.num ? 'as-btn-gold' : ''}" style="text-align:left;padding:10px;" onclick="QuestMobileUI.storyChapter=${c.num};QuestMobileUI.storyStage=0;QuestMobileUI.render();">
+                  <div style="font-size:10px;opacity:0.8;">CHAPTER ${c.num}</div>
+                  <div style="font-size:12px;font-weight:800;">${c.title}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="as-panel" style="width:360px;min-width:300px;gap:8px;">
+              ${ch.stages.map((s, idx) => `
+                <button class="as-btn" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border:${idx === this.storyStage ? '2px solid #fbbf24' : '1px solid #334155'};background:${idx === this.storyStage ? '#172554' : '#1e293b'};" onclick="QuestMobileUI.storyStage=${idx};QuestMobileUI.render();">
+                  <span>${s.name}</span>
+                  <span style="font-size:11px;color:#38bdf8;">Lv ${s.lv}+ • ${s.nrg} NRG</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="as-panel" style="flex:1;justify-content:space-between;">
+              <div>
+                <div style="font-size:11px;color:#38bdf8;font-weight:800;">${this.storyDiff.toUpperCase()} • ${st.code}</div>
+                <div style="font-size:24px;font-weight:900;margin-top:4px;">${st.name}</div>
+                <div style="font-size:13px;color:#cbd5e1;margin-top:8px;">Push through the outer vanguard protecting the shattered spire.</div>
+              </div>
+              <button class="as-btn as-btn-gold" style="padding:12px;font-size:14px;" onclick="window.hideAllOverlays();if(window.App&&window.App.navigate)window.App.navigate('quest');">Deploy (${st.nrg} NRG)</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (this.subView === 'abyss') {
+        el.innerHTML = `
+          <div class="as-topbar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="as-btn" onclick="QuestMobileUI.subView=null;QuestMobileUI.render();">◀ Back</button>
+              <span style="color:#94a3b8;font-size:13px;">Home &gt; Quest &gt; <strong style="color:#34d399;">The Abyss</strong></span>
+            </div>
+          </div>
+          <div class="as-body" style="justify-content:center;align-items:center;">
+            <div class="as-panel" style="width:100%;max-width:560px;gap:14px;padding:24px;border-color:#34d399;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:11px;color:#34d399;font-weight:800;">MANUAL-FIRST SURVIVAL</div>
+                  <div style="font-size:26px;font-weight:900;">The Abyss</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="as-btn ${this.abyssDiff === 'Normal' ? 'as-btn-gold' : ''}" onclick="QuestMobileUI.abyssDiff='Normal';QuestMobileUI.render();">Normal</button>
+                  <button class="as-btn ${this.abyssDiff === 'Hard' ? 'as-btn-gold' : ''}" onclick="QuestMobileUI.abyssDiff='Hard';QuestMobileUI.render();">Hard</button>
+                </div>
+              </div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:14px;display:flex;justify-content:space-between;">
+                <div>
+                  <div style="font-size:11px;color:#94a3b8;">HIGHEST THIS CYCLE</div>
+                  <div style="font-size:20px;font-weight:900;color:#34d399;">${this.abyssDiff === 'Normal' ? 'Floor 12 / 100' : 'Floor 1 / 100'}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:11px;color:#94a3b8;">CODE</div>
+                  <div style="font-size:16px;font-weight:800;">${this.abyssDiff === 'Normal' ? 'AN001' : 'AH001'}</div>
+                </div>
+              </div>
+              <button class="as-btn as-btn-gold" style="padding:12px;font-size:14px;" onclick="window.hideAllOverlays();if(window.App&&window.App.navigate)window.App.navigate('quest');">Enter Abyss (${this.abyssDiff})</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (this.subView === 'nether') {
+        el.innerHTML = `
+          <div class="as-topbar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="as-btn" onclick="QuestMobileUI.subView=null;QuestMobileUI.render();">◀ Back</button>
+              <span style="color:#94a3b8;font-size:13px;">Home &gt; Quest &gt; <strong style="color:#fb7185;">The Nether</strong></span>
+            </div>
+          </div>
+          <div class="as-body" style="justify-content:center;align-items:center;">
+            <div class="as-panel" style="width:100%;max-width:560px;gap:14px;padding:24px;border-color:#fb7185;">
+              <div>
+                <div style="font-size:11px;color:#fb7185;font-weight:800;">STRICT NO-AUTO RIFT</div>
+                <div style="font-size:26px;font-weight:900;">The Nether</div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                <button class="as-btn" style="padding:14px;text-align:left;" onclick="window.hideAllOverlays();if(window.App&&window.App.navigate)window.App.navigate('quest');">
+                  <div style="color:#fb7185;font-size:11px;">RIFT N101</div>
+                  <div style="font-size:14px;font-weight:900;margin-top:2px;">Crimson Fracture</div>
+                </button>
+                <button class="as-btn" style="padding:14px;text-align:left;" onclick="window.hideAllOverlays();if(window.App&&window.App.navigate)window.App.navigate('quest');">
+                  <div style="color:#fb7185;font-size:11px;">RIFT N201</div>
+                  <div style="font-size:14px;font-weight:900;margin-top:2px;">Abyssal Gate</div>
+                </button>
+              </div>
+              <button class="as-btn as-btn-gold" style="padding:12px;font-size:14px;" onclick="window.hideAllOverlays();if(window.App&&window.App.navigate)window.App.navigate('quest');">Enter Nether Rift</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (this.subView === 'spire') {
+        const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems()) || DEFAULT_ITEMS;
+        const sel = items[0];
+        el.innerHTML = `
+          <div class="as-topbar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button class="as-btn" onclick="QuestMobileUI.subView=null;QuestMobileUI.render();">◀ Back</button>
+              <span style="color:#94a3b8;font-size:13px;">Home &gt; Quest &gt; <strong style="color:#a78bfa;">Dreaming Spire</strong></span>
+            </div>
+            <button class="as-btn" onclick="window.__aetherBeltClick('items');">Pick Item in Items →</button>
+          </div>
+          <div class="as-body" style="justify-content:center;align-items:center;">
+            <div class="as-panel" style="width:100%;max-width:560px;gap:14px;padding:24px;border-color:#a78bfa;">
+              <div>
+                <div style="font-size:11px;color:#a78bfa;font-weight:800;">0 NRG • 5x SPEED</div>
+                <div style="font-size:26px;font-weight:900;">Dreaming Spire</div>
+              </div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:14px;">
+                <div style="font-size:11px;color:#94a3b8;">CURRENT ITEM</div>
+                <div style="font-size:18px;font-weight:900;margin-top:2px;">${sel ? sel.name + ' +' + (sel.lv || 0) : 'Select an item'}</div>
+                <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Floor 2 • Exit Portal &amp; Mimic F100</div>
+              </div>
+              <button class="as-btn as-btn-gold" style="padding:12px;font-size:14px;" onclick="ItemsMobileUI.enterSpire();">Enter Dreaming Spire (Floor 2)</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const banners = [
+        { id: 'story', title: 'Story', footer: 'Chapter 1 - 1', sub: 'Ashen Crossing', accent: '#38bdf8', img: 'assets/banners/quest_story_C01.png' },
+        { id: 'spire', title: 'Dreaming Spire', footer: 'Floor 2', sub: 'Exit Portal & Mimic F100', accent: '#a78bfa', img: 'assets/banners/quest_spire.png' },
+        { id: 'abyss', title: 'The Abyss', footer: 'Floor 12/100 Normal', sub: 'Floor 1/100 Hard', accent: '#34d399', img: 'assets/banners/quest_abyss.png' },
+        { id: 'nether', title: 'The Nether', footer: 'Rifts N101 & N201', sub: 'Strict No-Auto Rift', accent: '#fb7185', img: 'assets/banners/quest_nether.png' },
+      ];
+
+      el.innerHTML = `
+        <div class="as-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="as-btn" onclick="window.hideAllOverlays();">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Quest</strong></span>
+          </div>
+        </div>
+        <div class="as-body" style="flex-direction:column;">
+          <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:0;">
+            ${banners.map((bn) => `
+              <button type="button" onclick="QuestMobileUI.subView='${bn.id}';QuestMobileUI.render();" style="position:relative;overflow:hidden;border-radius:16px;border:1px solid ${bn.accent};background:radial-gradient(circle at 50% 35%, #1e1b4b 0%, #020617 80%);color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:18px;text-align:center;">
+                <img src="${bn.img}" onerror="this.style.display='none';" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;pointer-events:none;" />
+                <div style="position:relative;z-index:2;font-size:20px;font-weight:900;color:${bn.accent};">${bn.title}</div>
+                <div style="position:relative;z-index:2;">
+                  <div style="font-size:14px;font-weight:800;">${bn.footer}</div>
+                  <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${bn.sub}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    },
+  };
+
+  /* ==================== FORGE MOBILE UI (ENHANCE, REFINE, SACRIFICE) ==================== */
   window.ForgeMobileUI = {
     isOpen: false,
-    mode: 'refine', // 'refine' | 'ascend' | 'sacrifice'
     selectedId: 'windstep_ring',
-    sacrificeSet: new Set(),
-    statusMsg: '',
+    filterType: 'All',
+    lastMsg: '',
 
     open() {
       hideAllOverlays();
@@ -10445,169 +10613,138 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       this.render();
     },
 
-    selectItem(id) {
-      this.selectedId = id;
-      this.render();
-    },
-
     close() {
       this.isOpen = false;
       const el = document.getElementById('forgeMobileOverlay');
       if (el) el.style.display = 'none';
     },
 
-    refineSelected() {
-      const it = ItemsMobileUI.getItems().find((i) => i.id === this.selectedId);
+    getSelected() {
+      const items = window.ItemsMobileUI.getItems();
+      return items.find((i) => i.id === this.selectedId) || items[0];
+    },
+
+    enhance() {
+      const it = this.getSelected();
       if (!it) return;
-      it.lv = (it.lv || 0) + 1;
-      it.atk += 8;
-      it.def += 6;
-      it.spd += 4;
-      ItemsMobileUI.saveItems();
-      this.statusMsg = `Refined ${it.name} to +${it.lv}! (+8 ATK, +6 DEF, +4 SPD)`;
+      it.lv = (Number(it.lv) || 0) + 1;
+      it.atk = (Number(it.atk) || 0) + 4;
+      it.def = (Number(it.def) || 0) + 3;
+      it.spd = (Number(it.spd) || 0) + 2;
+      window.ItemsMobileUI.saveItems();
+      this.lastMsg = `Enhanced ${it.name} to +${it.lv} (ATK+4 DEF+3 SPD+2)`;
       this.render();
     },
 
-    ascendSelected() {
-      const it = ItemsMobileUI.getItems().find((i) => i.id === this.selectedId);
+    refine() {
+      const it = this.getSelected();
       if (!it) return;
       const idx = RARITIES.indexOf(it.rarity);
-      if (idx >= RARITIES.length - 1) {
-        this.statusMsg = `${it.name} is already at max Gold rarity!`;
-      } else {
-        it.rarity = RARITIES[idx + 1];
-        it.atk = Math.round(it.atk * 1.18);
-        it.def = Math.round(it.def * 1.18);
-        ItemsMobileUI.saveItems();
-        this.statusMsg = `Ascended ${it.name} to ${it.rarity}!`;
+      if (idx === -1 || idx >= RARITIES.length - 1) {
+        this.lastMsg = `${it.name} is already at max rarity (Gold).`;
+        this.render();
+        return;
       }
+      it.rarity = RARITIES[idx + 1];
+      it.atk = (Number(it.atk) || 0) + 10;
+      it.def = (Number(it.def) || 0) + 6;
+      it.spd = (Number(it.spd) || 0) + 4;
+      window.ItemsMobileUI.saveItems();
+      this.lastMsg = `Refined ${it.name} to ${it.rarity}! (ATK+10 DEF+6 SPD+4)`;
       this.render();
     },
 
-    toggleSacrifice(id) {
-      if (this.sacrificeSet.has(id)) this.sacrificeSet.delete(id);
-      else this.sacrificeSet.add(id);
-      this.render();
-    },
-
-    autoSelectLowest() {
-      this.sacrificeSet.clear();
-      const sorted = ItemsMobileUI.getItems()
-        .filter((i) => !i.locked)
-        .sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
-      if (sorted[0]) this.sacrificeSet.add(sorted[0].id);
-      this.render();
-    },
-
-    sacrificeSelected() {
-      if (!this.sacrificeSet.size) return;
-      const count = this.sacrificeSet.size;
-      ItemsMobileUI.items = ItemsMobileUI.items.filter((i) => !this.sacrificeSet.has(i.id));
-      this.sacrificeSet.clear();
-      ItemsMobileUI.saveItems();
-      this.selectedId = (ItemsMobileUI.items[0] && ItemsMobileUI.items[0].id) || '';
-      this.statusMsg = `Sacrificed ${count} item(s) for +${count * 450} HL & +${count * 25} Souls!`;
+    sacrifice() {
+      const items = window.ItemsMobileUI.getItems();
+      const it = this.getSelected();
+      if (!it) return;
+      if (it.locked) {
+        this.lastMsg = `${it.name} is locked and cannot be sacrificed.`;
+        this.render();
+        return;
+      }
+      if (items.length <= 1) {
+        this.lastMsg = `Cannot sacrifice your last remaining piece of gear.`;
+        this.render();
+        return;
+      }
+      const idx = items.findIndex((i) => i.id === it.id);
+      if (idx !== -1) {
+        items.splice(idx, 1);
+        window.ItemsMobileUI.saveItems();
+        this.selectedId = items[0].id;
+        this.lastMsg = `Sacrificed ${it.name} for Forge Shards.`;
+      }
       this.render();
     },
 
     render() {
       const el = ensureOverlay('forgeMobileOverlay');
-      const items = ItemsMobileUI.getItems();
-      const sel = items.find((i) => i.id === this.selectedId) || items[0];
+      const items = window.ItemsMobileUI.getItems();
+      const filtered = items.filter((it) => this.filterType === 'All' || it.type === this.filterType);
+      const sel = filtered.find((i) => i.id === this.selectedId) || filtered[0] || items[0];
       if (sel) this.selectedId = sel.id;
 
       el.innerHTML = `
         <div class="as-topbar">
           <div style="display:flex;align-items:center;gap:10px;">
             <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
-            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Soul Forge &amp; Altar</strong></span>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Forge</strong></span>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="as-btn ${this.mode === 'refine' ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.mode='refine';ForgeMobileUI.render();">⚒ Refine</button>
-            <button class="as-btn ${this.mode === 'ascend' ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.mode='ascend';ForgeMobileUI.render();">↑ Ascend</button>
-            <button class="as-btn ${this.mode === 'sacrifice' ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.mode='sacrifice';ForgeMobileUI.render();">🔥 Sacrifice</button>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${['All', 'Weapon', 'Accessory'].map((ft) => `
+              <button class="as-btn ${this.filterType === ft ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.filterType='${ft}';ForgeMobileUI.render();">${ft === 'All' ? 'All Gear' : ft + 's'}</button>
+            `).join('')}
           </div>
         </div>
         <div class="as-body">
-          <div class="as-panel" style="flex:1;overflow:auto;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <span style="font-size:12px;color:#94a3b8;">${this.mode === 'sacrifice' ? 'Select unlocked items to sacrifice.' : 'Select gear to place on the Soul Altar.'}</span>
-              ${this.mode === 'sacrifice' ? `<button class="as-btn as-btn-purple" onclick="ForgeMobileUI.autoSelectLowest();">Auto-Select Lowest</button>` : ''}
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">
-              ${items.map((it) => {
-                const active = this.mode === 'sacrifice' ? this.sacrificeSet.has(it.id) : it.id === this.selectedId;
-                return `
-                  <button type="button" data-item-id="${it.id}" data-forge-locked="${it.locked ? '1' : '0'}" style="text-align:left;padding:10px;border-radius:10px;background:${active ? '#172554' : '#1e293b'};border:${active ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
-                    <div style="font-size:10px;color:#fbbf24;font-weight:700;pointer-events:none;">${it.locked ? '🔒 Locked • ' : ''}${it.rarity}</div>
-                    <div style="font-size:12px;font-weight:800;margin-top:2px;pointer-events:none;">${it.name} +${it.lv || 0}</div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
+          <div class="as-panel" style="flex:1;overflow:auto;gap:8px;">
+            ${filtered.map((it) => `
+              <button type="button" onclick="ForgeMobileUI.selectedId='${it.id}';ForgeMobileUI.lastMsg='';ForgeMobileUI.render();" style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:${sel && sel.id === it.id ? '2px solid #fbbf24' : '1px solid #334155'};background:${sel && sel.id === it.id ? '#172554' : '#1e293b'};color:#f8fafc;cursor:pointer;text-align:left;">
+                <div>
+                  <div style="font-size:13px;font-weight:800;">${it.name} <span style="color:#94a3b8;">+${it.lv || 0}</span>${it.locked ? ' 🔒' : ''}</div>
+                  <div style="font-size:11px;color:#fbbf24;font-weight:700;">${it.rarity} • ${it.type}</div>
+                </div>
+                <div style="font-size:12px;color:#cbd5e1;font-weight:700;">ATK+${it.atk || 0} DEF+${it.def || 0} SPD+${it.spd || 0}</div>
+              </button>
+            `).join('')}
           </div>
-          <div class="as-panel" style="width:380px;min-width:300px;justify-content:space-between;gap:12px;">
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              ${this.statusMsg ? `<div style="padding:8px 10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#a7f3d0;font-size:12px;font-weight:700;">${this.statusMsg}</div>` : ''}
-              ${sel ? `
-                <div style="border:1px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;background:#020617;">
-                  <div style="font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:0.06em;">SOUL ALTAR PEDESTAL</div>
-                  <div style="font-size:20px;font-weight:800;margin-top:4px;">${sel.name} +${sel.lv || 0}</div>
-                  <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Rarity: <strong style="color:#fbbf24;">${sel.rarity}</strong></div>
+          <div class="as-panel" style="width:360px;min-width:300px;justify-content:space-between;gap:14px;">
+            ${sel ? `
+              <div>
+                <div style="font-size:11px;color:#fbbf24;font-weight:800;text-transform:uppercase;">${sel.rarity} • ${sel.type}${sel.locked ? ' • LOCKED' : ''}</div>
+                <div style="font-size:22px;font-weight:900;margin-top:4px;">${sel.name} +${sel.lv || 0}</div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;">
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK</div><div style="font-weight:900;font-size:16px;">+${sel.atk || 0}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF</div><div style="font-weight:900;font-size:16px;">+${sel.def || 0}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD</div><div style="font-weight:900;font-size:16px;">+${sel.spd || 0}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV</div><div style="font-weight:900;font-size:16px;">+${sel.mov || 0}</div></div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK</div><div style="font-weight:800;">+${sel.atk}</div></div>
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF</div><div style="font-weight:800;">+${sel.def}</div></div>
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD</div><div style="font-weight:800;">+${sel.spd}</div></div>
-                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV</div><div style="font-weight:800;">+${sel.mov || 0}</div></div>
-                </div>
-              ` : ''}
-            </div>
-            ${this.mode === 'refine' ? `<button class="as-btn as-btn-gold" style="padding:12px;" onclick="ForgeMobileUI.refineSelected();">⚒ +1 Refine</button>` : ''}
-            ${this.mode === 'ascend' ? `<button class="as-btn as-btn-purple" style="padding:12px;" onclick="ForgeMobileUI.ascendSelected();">↑ Ascend Rarity</button>` : ''}
-            ${this.mode === 'sacrifice' ? `<button class="as-btn as-btn-red" style="padding:12px;" onclick="ForgeMobileUI.sacrificeSelected();">🔥 Sacrifice Selected (${this.sacrificeSet.size})</button>` : ''}
+                ${this.lastMsg ? `<div style="margin-top:12px;padding:10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#34d399;font-size:12px;font-weight:700;">${this.lastMsg}</div>` : ''}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="as-btn as-btn-gold" style="padding:10px;font-size:13px;" onclick="ForgeMobileUI.enhance();">Enhance (+1 Lv)</button>
+                <button class="as-btn as-btn-purple" style="padding:10px;font-size:13px;" onclick="ForgeMobileUI.refine();">Refine Rarity</button>
+                <button class="as-btn as-btn-red" style="padding:10px;font-size:13px;" onclick="ForgeMobileUI.sacrifice();">Sacrifice Gear</button>
+              </div>
+            ` : `<div style="color:#94a3b8;font-size:13px;">Select an item to enhance, refine, or sacrifice.</div>`}
           </div>
         </div>
       `;
-
-      el.querySelectorAll('button[data-item-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.itemId;
-          const locked = btn.dataset.forgeLocked === '1';
-          if (this.mode === 'sacrifice') {
-            if (!locked) this.toggleSacrifice(id);
-          } else {
-            this.selectItem(id);
-          }
-        });
-      });
     },
   };
 
   /* ==================== SUMMON MOBILE UI ==================== */
-  const BANNERS = [
-    {
-      id: 'sin_ex',
-      title: 'Sin [EX] Advent',
-      subtitle: 'Rate-Up Sovereign Banner',
-      cardArt: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'],
-      fullArt: ['assets/banners/sin_ex_full.png', 'assets/banners/sin_ex_full.jpg'],
-    },
-    {
-      id: 'valkyrie',
-      title: 'Valkyrie Ascendance',
-      subtitle: 'Aerial Vanguard Rate-Up',
-      cardArt: ['assets/banners/valkyrie_card.png', 'assets/banners/valkyrie_card.jpg'],
-      fullArt: ['assets/banners/valkyrie_full.png', 'assets/banners/valkyrie_full.jpg'],
-    },
+  const SUMMON_BANNERS = [
+    { id: 'sin_ex', title: 'Sin [EX] Advent', subtitle: 'Rate-Up • 11-Hit Advent of Destruction', accent: '#fb7185', cardCandidates: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'] },
+    { id: 'valkyrie', title: 'Valkyrie Ascendance', subtitle: 'Featured • Skyward Lance & Aegis Ward', accent: '#fbbf24', cardCandidates: ['assets/banners/valkyrie_card.png', 'assets/banners/valkyrie_card.jpg'] },
   ];
 
   window.SummonMobileUI = {
     isOpen: false,
-    bannerIdx: 0,
-    pity: Number(localStorage.getItem('aether_summon_pity_v1') || '0'),
-    history: loadJson('aether_summon_history_v1', []),
-    lastPull: [],
+    bannerId: 'sin_ex',
+    pity: loadJson('aether_summon_pity_v1', 0),
+    lastPulls: [],
 
     open() {
       hideAllOverlays();
@@ -10629,76 +10766,78 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       const results = [];
       for (let i = 0; i < count; i++) {
         this.pity += 1;
-        const hitPity = this.pity >= 100;
-        if (hitPity) this.pity = 0;
-        const r = Math.random();
-        const rarity = hitPity || r < 0.03 ? 'Gold' : r < 0.15 ? 'Purple' : 'Blue';
-        const name = rarity === 'Gold' ? 'Sin [EX] Shard' : rarity === 'Purple' ? 'Valkyrie Crest' : 'Aether Relic';
-        results.push({ name, rarity, ts: new Date().toLocaleTimeString() });
+        if (this.pity >= 100) {
+          this.pity = 0;
+          results.push('★ GUARANTEED SSR: Sin [EX]');
+        } else if (Math.random() < 0.04) {
+          results.push('★ SSR: Valkyrie Shard');
+        } else {
+          results.push('SR: Relic Fragment');
+        }
       }
-      this.lastPull = results;
-      this.history = [...results, ...this.history].slice(0, 1000);
-      localStorage.setItem('aether_summon_pity_v1', String(this.pity));
-      saveJson('aether_summon_history_v1', this.history);
+      saveJson('aether_summon_pity_v1', this.pity);
+      this.lastPulls = results;
       this.render();
     },
 
     render() {
       const el = ensureOverlay('summonMobileOverlay');
-      const b = BANNERS[this.bannerIdx] || BANNERS[0];
+      const b = SUMMON_BANNERS.find((x) => x.id === this.bannerId) || SUMMON_BANNERS[0];
+      const embers = Array.from({ length: 12 }, (_, i) => {
+        const left = (i * 8 + 4) % 96;
+        const dur = (3.4 + (i % 4) * 0.9).toFixed(1);
+        const delay = ((i % 5) * 0.7).toFixed(1);
+        return `<span class="as-ember" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+      }).join('');
 
       el.innerHTML = `
-        <div class="as-topbar">
+        <div class="as-topbar" style="position:relative;z-index:20;">
           <div style="display:flex;align-items:center;gap:10px;">
             <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
             <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Summon</strong></span>
           </div>
-          <div style="font-size:12px;color:#94a3b8;font-weight:700;">${b.title}</div>
+          <div style="font-size:12px;color:#94a3b8;font-weight:700;">${b.subtitle}</div>
         </div>
-        <div class="as-body" style="flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+        <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:24px 20px 84px 20px;background:#020617;">
           <div class="as-banner-fx">
-            <img class="as-banner-art" src="${b.fullArt[0]}" onerror="this.style.display='none'" />
             <div class="as-lightning-flash"></div>
-            <svg class="as-lightning-bolt" style="left:12%;animation-delay:0.05s;" viewBox="0 0 100 140" fill="none">
-              <path d="M58 0 L38 48 L56 48 L26 108 L44 108 L20 140" stroke="#fff1f2" stroke-width="2.5" stroke-linejoin="round" />
-            </svg>
-            <svg class="as-lightning-bolt" style="right:14%;animation-delay:0.12s;" viewBox="0 0 100 140" fill="none">
-              <path d="M44 0 L62 42 L42 48 L74 102 L52 104 L78 140" stroke="#fff1f2" stroke-width="2.8" stroke-linejoin="round" />
+            <svg class="as-lightning-bolt" style="left:62%;" viewBox="0 0 120 200" fill="none">
+              <path d="M58 0 L34 68 L62 68 L24 185 L84 82 L54 82 Z" fill="#fb7185" opacity="0.7"/>
             </svg>
             <div class="as-scythe-glow"></div>
-            ${Array.from({ length: 12 }).map((_, idx) => {
-              const left = 6 + idx * 8;
-              const dur = (4.2 + (idx % 4) * 1.1).toFixed(1);
-              const delay = ((idx * 0.7) % 5).toFixed(1);
-              return `<span class="as-ember" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
-            }).join('')}
+            ${embers}
           </div>
-          <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
-            <div>
-              <div style="font-size:28px;font-weight:900;color:#fbbf24;">${b.title}</div>
-              <div style="font-size:13px;color:#cbd5e1;">${b.subtitle}</div>
-            </div>
+
+          <div style="position:relative;z-index:10;">
+            <div style="font-size:28px;font-weight:900;color:${b.accent};text-shadow:0 2px 16px rgba(0,0,0,0.85);">${b.title}</div>
+            <div style="font-size:13px;color:#e2e8f0;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,0.9);">${b.subtitle}</div>
+            ${this.lastPulls.length ? `
+              <div style="margin-top:12px;max-width:460px;background:rgba(15,23,42,0.88);border:1px solid #fbbf24;border-radius:12px;padding:10px 12px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px;">
+                ${this.lastPulls.map((p) => `<span style="padding:3px 8px;border-radius:6px;background:#1e293b;border:1px solid #334155;font-weight:700;color:${p.includes('GUARANTEED') ? '#fbbf24' : '#f8fafc'};">${p}</span>`).join('')}
+              </div>
+            ` : ''}
           </div>
-          ${this.lastPull.length ? `
-            <div style="position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;">
-              ${this.lastPull.map((p) => `<div style="padding:8px 12px;border-radius:10px;background:#0f172a;border:1px solid ${p.rarity === 'Gold' ? '#fbbf24' : p.rarity === 'Purple' ? '#a855f7' : '#38bdf8'};font-size:12px;font-weight:700;">${p.rarity} • ${p.name}</div>`).join('')}
-            </div>
-          ` : ''}
-          <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;width:100%;margin-top:auto;">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-              <div style="padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:800;color:#fbbf24;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+
+          <div style="position:relative;z-index:10;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+              <div style="padding:7px 14px;border-radius:9999px;background:rgba(15,23,42,0.9);border:1px solid #fbbf24;color:#fbbf24;font-weight:800;font-size:12px;">
                 Pity: ${this.pity} / 100
               </div>
-              <div style="display:flex;gap:10px;justify-content:center;">
-                <button class="as-btn" style="padding:10px 20px;font-size:13px;" onclick="SummonMobileUI.pull(1);">1× Summon</button>
-                <button class="as-btn as-btn-gold" style="padding:10px 24px;font-size:13px;" onclick="SummonMobileUI.pull(10);">10× Summon</button>
+              <div style="display:flex;justify-content:center;align-items:center;gap:12px;">
+                <button class="as-btn" style="padding:10px 18px;" onclick="SummonMobileUI.pull(1);">1× Summon</button>
+                <button class="as-btn as-btn-gold" style="padding:10px 22px;" onclick="SummonMobileUI.pull(10);">10× Summon</button>
               </div>
             </div>
-            <div style="display:flex;gap:10px;overflow-x:auto;padding-top:4px;">
-              ${BANNERS.map((bn, i) => `
-                <button onclick="SummonMobileUI.bannerIdx=${i};SummonMobileUI.render();" style="min-width:200px;text-align:left;padding:10px;border-radius:12px;background:#0f172a;border:${i === this.bannerIdx ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;position:relative;overflow:hidden;">
-                  <img src="${bn.cardArt[0]}" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.32;pointer-events:none;" />
-                  <div style="position:relative;z-index:2;font-weight:800;font-size:13px;">${bn.title}</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              ${SUMMON_BANNERS.map((bn) => `
+                <button type="button" onclick="SummonMobileUI.bannerId='${bn.id}';SummonMobileUI.lastPulls=[];SummonMobileUI.render();" style="position:relative;overflow:hidden;width:220px;padding:10px 12px;border-radius:10px;text-align:left;cursor:pointer;background:rgba(15,23,42,0.9);border:${bn.id === b.id ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;">
+                  <img
+                    src="${bn.cardCandidates[0]}"
+                    data-candidates='${JSON.stringify(bn.cardCandidates.slice(1))}'
+                    onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}"
+                    style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;pointer-events:none;"
+                  />
+                  <div style="position:relative;z-index:2;font-size:13px;font-weight:800;">${bn.title}</div>
                   <div style="position:relative;z-index:2;font-size:11px;color:#cbd5e1;">${bn.subtitle}</div>
                 </button>
               `).join('')}
@@ -10714,14 +10853,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     hideAllOverlays();
     setBeltActive(tab);
     if (tab === 'quest') {
-      if (window.App && typeof window.App.navigate === 'function') {
-        window.App.navigate('quest');
-      } else {
-        const nativeQuestBtn = Array.from(document.querySelectorAll('button, a')).find(
-          (b) => !b.closest('#aetherBelt') && (b.textContent || '').trim().toLowerCase().includes('quest')
-        );
-        if (nativeQuestBtn) nativeQuestBtn.click();
-      }
+      QuestMobileUI.open();
     } else if (tab === 'orphans') {
       UnitsMobileUI.open();
     } else if (tab === 'sanctum') {

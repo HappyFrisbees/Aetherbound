@@ -10467,7 +10467,7 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
 
   function resolvePortraitSrc(u, mode) {
     if (!u) return '';
-    const keys = [u.visualId, u.id, String(u.name || '').toLowerCase(), 'sin_tan_female'].filter(Boolean);
+    const keys = [u.visualId, u.id, String(u.name || '').toLowerCase()].filter(Boolean);
     try {
       const sb = window.SpriteBakery;
       const map = mode === 'sprite' ? sb?.externalSprites : sb?.externalPortraits;
@@ -10483,8 +10483,12 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
     } catch (_e) {}
     const imgs = document.querySelectorAll('img');
     for (const img of imgs) {
-      const src = img.getAttribute('src') || '';
-      if (keys.some((k) => k && src.toLowerCase().includes(String(k).toLowerCase()))) return img.src;
+      const src = (img.getAttribute('src') || '').toLowerCase();
+      if (!src) continue;
+      const isSpriteImg = src.includes('sprite') || src.includes('_idle');
+      if (mode === 'sprite' && !isSpriteImg) continue;
+      if (mode !== 'sprite' && isSpriteImg) continue;
+      if (keys.some((k) => k && src.includes(String(k).toLowerCase()))) return img.src;
     }
     return mode === 'sprite'
       ? `assets/sprites/${keys[0]}_idle.png`
@@ -10657,7 +10661,7 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
         <div class="as-header">
           <div class="as-header-left">
             <button class="as-btn" onclick="SanctumMobileUI.close();">◀ Back</button>
-            <span style="font-size:12px;color:#94a3b8;">Home &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong></span>
+            <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong></span>
           </div>
           <div class="as-header-right">
             <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">Opacity
@@ -10763,88 +10767,110 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
         <div class="as-header">
           <div class="as-header-left">
             <button class="as-btn" onclick="UnitsMobileUI.handleBack();">◀ Back</button>
-            <span style="font-size:12px;color:#94a3b8;">Home &gt; <strong style="color:#fbbf24;">Units</strong></span>
+            <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">Units</strong></span>
           </div>
-          <div class="as-header-right">
-            <button class="as-btn as-btn-blue" onclick="UnitsMobileUI.showSkillsView=!UnitsMobileUI.showSkillsView;UnitsMobileUI.render();">${this.showSkillsView ? '← Roster' : 'Skills & D.I. →'}</button>
+  window.ItemsMobileUI = {
+    isOpen: false,
+    filter: 'all',
+    selectedIdx: 0,
+
+    getItems() {
+      const st = window.GameState || window.state || window.App?.state || {};
+      const live = st.inventory || st.items || st.gear || [];
+      if (Array.isArray(live) && live.length) return live;
+      return [
+        { name: 'Excalibur Edge +1', cat: 'weapon', rarity: 'Blue', assigned: 'Sin', hp: 95, atk: 55, def: 24, spd: 21, crit: 4, throwRange: 2, locked: true },
+        { name: 'Aegis Sunblade +2', cat: 'weapon', rarity: 'Gold', assigned: 'Marcus', hp: 110, atk: 48, def: 40, spd: 12, crit: 6, throwRange: 1, locked: true },
+        { name: 'Nether Censer +6', cat: 'weapon', rarity: 'Purple', assigned: 'Elena', hp: 70, atk: 88, def: 18, spd: 19, crit: 9, throwRange: 1, locked: true },
+        { name: 'Cinder Claws +1', cat: 'weapon', rarity: 'Green', assigned: 'Vex', hp: 45, atk: 42, def: 14, spd: 32, crit: 12, throwRange: 2, locked: true },
+        { name: 'Valkyrie Winged Helm', cat: 'armor', rarity: 'Blue', assigned: 'Sin', hp: 120, atk: 10, def: 46, spd: 14, crit: 2, throwRange: 0, locked: false },
+        { name: 'Aegis Tactical Plate', cat: 'armor', rarity: 'Blue', assigned: 'Marcus', hp: 210, atk: 0, def: 78, spd: 4, crit: 0, throwRange: 0, locked: false },
+        { name: 'Shadowstep Boots', cat: 'armor', rarity: 'Green', assigned: 'Vex', hp: 65, atk: 8, def: 22, spd: 38, crit: 5, throwRange: 1, locked: false },
+        { name: 'Valkyrie Wing Ring', cat: 'acc', rarity: 'Blue', assigned: 'Sin', hp: 55, atk: 18, def: 18, spd: 20, crit: 8, throwRange: 1, locked: false },
+        { name: 'Abyssal Focus Orb', cat: 'acc', rarity: 'Purple', assigned: 'Elena', hp: 40, atk: 34, def: 12, spd: 15, crit: 11, throwRange: 0, locked: false },
+      ];
+    },
+
+    open() {
+      closeAllOverlays();
+      this.isOpen = true;
+      let el = document.getElementById('aetherItemsOverlay');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'aetherItemsOverlay';
+        document.body.appendChild(el);
+      }
+      this.render();
+      el.style.display = 'flex';
+      updateActiveBeltBtn('items');
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('aetherItemsOverlay');
+      if (el) el.style.display = 'none';
+      updateActiveBeltBtn('');
+    },
+
+    render() {
+      const el = document.getElementById('aetherItemsOverlay');
+      if (!el) return;
+      const all = this.getItems();
+      const filtered = this.filter === 'all' ? all : all.filter((it) => (it.cat || it.type || '').toLowerCase().startsWith(this.filter));
+      const item = filtered[this.selectedIdx] || filtered[0] || all[0];
+
+      const rarityColor = (r) => ({ Gold: '#fbbf24', Purple: '#c084fc', Blue: '#38bdf8', Green: '#34d399' }[r] || '#94a3b8');
+
+      el.innerHTML = `
+        <div class="as-header">
+          <div class="as-header-left">
+            <button class="as-btn" onclick="ItemsMobileUI.close();">◀ Back</button>
+            <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">Items &amp; Armory</strong></span>
+          </div>
+          <div class="as-header-right" style="flex-wrap:wrap;">
+            ${[['all', 'All Gear'], ['weapon', 'Weapons'], ['armor', 'Armor'], ['acc', 'Accessories']].map(([k, lbl]) => `
+              <button class="as-btn ${this.filter === k ? 'as-btn-gold' : ''}" onclick="ItemsMobileUI.filter='${k}';ItemsMobileUI.selectedIdx=0;ItemsMobileUI.render();">${lbl}</button>
+            `).join('')}
+            <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('forge');">Altar &amp; Forge ⚒</button>
           </div>
         </div>
-        <div class="as-body" style="grid-template-columns:${this.showSkillsView ? 'minmax(260px,1fr) minmax(300px,1.1fr) minmax(300px,1.1fr)' : 'minmax(150px,190px) minmax(260px,1fr) minmax(300px,1.2fr)'};">
-          ${this.showSkillsView ? '' : `
-            <div class="as-panel">
-              <div class="as-roster-grid">
-                ${roster.map((r) => `
-                  <button class="as-roster-tile ${r.id === u.id ? 'active' : ''}" onclick="UnitsMobileUI.selectedId='${r.id}';UnitsMobileUI.showSkillsView=true;UnitsMobileUI.render();">
-                    <span style="font-size:10px;color:#fbbf24;text-align:left;">L${r.level}</span>
-                    <span>${r.name}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          `}
-          <div class="as-panel" style="display:flex;flex-direction:column;">
-            <div class="as-portrait-box">
-              ${src ? `<img class="as-portrait-art ${this.previewMode === 'sprite' ? 'sprite-mode' : ''}" src="${src}" onerror="this.style.display='none'" />` : ''}
-              <div class="as-portrait-scrim"></div>
-              <div class="as-portrait-actions">
-                <button class="as-icon-btn" title="Toggle Portrait / Sprite" onclick="UnitsMobileUI.previewMode=UnitsMobileUI.previewMode==='portrait'?'sprite':'portrait';UnitsMobileUI.render();">⇆</button>
-                <button class="as-icon-btn" title="Skins / Local Assets" onclick="window.__openSkinsForCurrent('units');">👕</button>
-              </div>
-              <div class="as-portrait-meta">
-                <div style="font-size:18px;font-weight:900;">${u.name}</div>
-                <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${u.level} • ${u.role || 'Unit'} • Apt ${u.apt || 100}%</div>
-                <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">EXP: ${u.exp || 0} / ${u.maxExp || 1000} • Banked: ${u.bankedLv || 0} Lv</div>
-              </div>
-            </div>
-          </div>
+        <div class="as-body" style="grid-template-columns:minmax(280px,1.35fr) minmax(260px,1fr);">
           <div class="as-panel">
-            <strong style="color:#fbbf24;font-size:14px;display:block;margin-bottom:8px;">Account-Ranked Stats</strong>
-            <div class="as-stat-grid" style="margin-bottom:14px;">
-              ${[['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'], ['spd', 'SPD'], ['crit', 'CRIT'], ['throwRange', 'THROW']].map(([k, lbl]) => `
-                <div class="as-stat-card">
-                  <div style="font-size:10px;color:#94a3b8;font-weight:700;">${lbl}</div>
-                  <div style="font-size:16px;font-weight:900;">${u[k] || 0}${k === 'crit' ? '%' : ''}</div>
-                  <span class="as-rank-pill">${getAccountRankBadge(roster, u, k)}</span>
-                </div>
-              `).join('')}
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-              <strong style="color:#fbbf24;font-size:14px;">Equipped Gear</strong>
-              <div style="display:flex;gap:6px;">
-                <select class="as-select" style="width:auto;padding:4px 8px;" onchange="UnitsMobileUI.gearLean=this.value;">
-                  ${['Balanced', 'ATK Focus', 'Aegis Bastion', 'Speedster'].map((g) => `<option ${g === this.gearLean ? 'selected' : ''}>${g}</option>`).join('')}
-                </select>
-                <button class="as-btn as-btn-gold" onclick="window.__openGearRoute('items');">Optimize</button>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              ${['WEAPON', 'GEAR 1', 'GEAR 2', 'GEAR 3'].map((slot) => `
-                <button class="as-btn" style="text-align:left;padding:10px;" onclick="window.__openGearRoute('items');">
-                  <div style="font-size:10px;color:#38bdf8;">${slot}</div>
-                  <div style="font-size:12px;margin-top:2px;">Tap to Change Gear</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;">
+              ${filtered.map((it, idx) => `
+                <button onclick="ItemsMobileUI.selectedIdx=${idx};ItemsMobileUI.render();" style="text-align:left;padding:10px;border-radius:10px;background:#1e293b;border:1px solid ${idx === this.selectedIdx ? '#fbbf24' : '#334155'};color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;">
+                    <span style="color:${rarityColor(it.rarity)};">${it.rarity || 'Common'}</span>
+                    <span style="color:#cbd5e1;">${it.assigned || 'Bag'}</span>
+                  </div>
+                  <div style="font-size:12px;font-weight:800;line-height:1.25;">${it.name}</div>
                 </button>
               `).join('')}
             </div>
           </div>
-          ${this.showSkillsView ? `
-            <div class="as-panel">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-                <strong style="color:#fbbf24;font-size:14px;">Combat Skills & D.I.</strong>
-                <select class="as-select" style="width:auto;padding:4px 8px;" onchange="(function(v){var r=getRoster().find(function(x){return x.id==='${u.id}';});if(r)r.di=v;})(this.value)">
-                  ${uniqueDi.map((opt) => `<option value="${opt}" ${u.di === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-                </select>
-              </div>
-              ${skills.map((sk) => `
-                <div class="as-skill-card">
-                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-                    <strong>${sk.name}</strong>
-                    <span style="font-size:11px;color:#fbbf24;">Lv.${sk.level || 1}</span>
-                  </div>
-                  <div style="font-size:11px;color:#cbd5e1;">${formatSkillDesc(sk.desc || ALL_SKILL_DESCS[sk.name] || 'Tactical combat skill.')}</div>
+          <div class="as-panel" style="display:flex;flex-direction:column;gap:12px;">
+            ${item ? `
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:10px;">
+                <div>
+                  <div style="font-size:18px;font-weight:900;">${item.name}</div>
+                  <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Assigned: <strong style="color:#34d399;">${item.assigned || 'Unassigned'}</strong> • Rarity: <strong style="color:${rarityColor(item.rarity)};">${item.rarity || 'Common'}</strong></div>
                 </div>
-              `).join('')}
-            </div>
-          ` : ''}
+                <span class="as-mastered">${item.locked ? '🔒 Locked' : 'Unlocked'}</span>
+              </div>
+              <div class="as-stat-grid">
+                ${[['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'], ['spd', 'SPD'], ['crit', 'CRIT'], ['throwRange', 'THROW']].map(([k, lbl]) => `
+                  <div class="as-stat-card">
+                    <div style="font-size:10px;color:#94a3b8;font-weight:700;">${lbl}</div>
+                    <div style="font-size:16px;font-weight:900;">+${item[k] || 0}${k === 'crit' ? '%' : ''}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;">
+                <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('items');">Enter Spire</button>
+                <button class="as-btn as-btn-gold" onclick="window.__openNativeRoute('forge');">Refine / Ascend</button>
+              </div>
+            ` : `<div style="color:#94a3b8;font-size:13px;">No items in this category.</div>`}
+          </div>
         </div>
       `;
     },
@@ -10863,7 +10889,7 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       <div class="as-header">
         <div class="as-header-left">
           <button class="as-btn" onclick="document.getElementById('${id}').style.display='none';">◀ Back</button>
-          <span style="font-size:12px;color:#94a3b8;">Home &gt; <strong style="color:#fbbf24;">${title}</strong></span>
+          <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">${title}</strong></span>
         </div>
         <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('${route}');">Open Full ${title}</button>
       </div>
@@ -10893,8 +10919,8 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       window.App.navigate(route);
     }
   };
-  window.__openGearRoute = function (route) {
-    openSimpleOverlay(route, 'Items & Gear');
+  window.__openGearRoute = function () {
+    window.ItemsMobileUI.open();
   };
 
   function mountSkinnyBelt() {
@@ -10915,7 +10941,7 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       const route = btn.dataset.route;
       if (route === 'units') return window.UnitsMobileUI.open();
       if (route === 'sanctum') return window.SanctumMobileUI.open();
-      if (route === 'items') return openSimpleOverlay('items', 'Items & Armory');
+      if (route === 'items') return window.ItemsMobileUI.open();
       if (route === 'summon') return openSimpleOverlay('summon', 'Summon Gate');
       if (route === 'forge') return openSimpleOverlay('forge', 'Forge & Altar');
       window.__openNativeRoute(route);

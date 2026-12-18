@@ -9422,6 +9422,7 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
           <div class="as-portrait-box">
             <div style="font-size:20px;font-weight:800;color:#f8fafc;">${u.name}</div>
             <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role}</div>
+            <button onclick="SanctumMobileUI.openSkinsModal();" style="margin-top:8px;padding:4px 10px;border-radius:6px;background:#334155;border:1px solid #64748b;color:#f8fafc;font-size:11px;font-weight:700;cursor:pointer;">🎨 Skins / Assets</button>
           </div>
           <div class="as-exp-bar">
             <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(1);">+1 Lv</button>
@@ -9479,6 +9480,58 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt {
         `;
       } else {
         const acc = JOBS.map((j) => {
+          const isOpen = this.expandedJob === j;
+          const skills = (JOB_SKILLS[j] || []).map((sk) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#e2e8f0;padding:4px 6px;border-radius:6px;background:#1e293b;">
+              <span>${sk}</span>
+              <span style="color:#fbbf24;font-size:11px;font-weight:700;">Lv.1</span>
+            </div>
+          `).join('');
+          return `
+            <div class="as-acc-item">
+              <button class="as-acc-head" onclick="SanctumMobileUI.expandedJob = '${isOpen ? '' : j}'; SanctumMobileUI.render();">
+                <span style="color:#fbbf24;font-weight:900;width:14px;display:inline-block;">${isOpen ? '−' : '+'}</span>
+                <span>${j}</span>
+              </button>
+              ${isOpen ? `<div class="as-acc-body">${skills}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        body = `
+          <div class="as-body page-2">
+            ${unitCard}
+            <div class="as-accordion-panel">
+              <div style="font-weight:800;color:#fbbf24;border-bottom:1px solid #1e293b;padding-bottom:6px;">Job Skill Accordion</div>
+              ${acc}
+            </div>
+          </div>
+        `;
+      }
+
+      const footer = `
+        <div class="as-footer">
+          <span id="asStatusText" style="font-size:12px;color:#94a3b8;">Adjust sliders or skills, then hit Submit.</span>
+          <button onclick="SanctumMobileUI.submitAll();" style="padding:7px 18px;border-radius:8px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;font-size:13px;">Submit</button>
+        </div>
+      `;
+
+      el.innerHTML = header + body + footer;
+    },
+
+    openSkinsModal() {
+      const u = this.units[this.selectedIdx] || this.units[0];
+      if (!u) return;
+      this.toast(`Skins / Assets slot opened for ${u.name} (portrait, sprite & cut-in ready).`);
+      if (window.App && typeof window.App.openAssetsModal === 'function') {
+        window.App.openAssetsModal(u.id);
+      } else if (window.App && typeof window.App.navigate === 'function') {
+        this.close();
+        window.App.navigate('assets');
+      }
+    },
+  };
+
   const _origDockButtons = {};
 
   function hideOriginalBeltAndCaptureButtons() {

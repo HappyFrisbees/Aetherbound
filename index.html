@@ -8877,7 +8877,8 @@ window.addEventListener('DOMContentLoaded', () => App.init());
         const controls = this.activeTab === 'grid'
           ? `
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-              <span style="font-size:12px;color:#cbd5e1;">Brush:</span>
+              <span style="font-size:12px;color:#cbd5e1;">Use your full built-in <strong>Grid Architect</strong> (now with <strong>Ring-Out Arena 30×20</strong> preset):</span>
+              <button onclick="ArchitectHub.openNativeGridArchitect();" style="padding:5px 12px;border-radius:6px;background:#0ea5e9;color:#fff;font-weight:700;border:none;cursor:pointer;">Open Native Grid Architect</button>
               <button onclick="ArchitectHub.paintBrush=${TILE.FLOOR};ArchitectHub.render();" style="padding:4px 10px;border-radius:6px;background:${this.paintBrush === TILE.FLOOR ? '#0ea5e9' : '#334155'};color:#fff;border:none;cursor:pointer;">Floor</button>
               <button onclick="ArchitectHub.paintBrush=${TILE.WALL};ArchitectHub.render();" style="padding:4px 10px;border-radius:6px;background:${this.paintBrush === TILE.WALL ? '#0ea5e9' : '#334155'};color:#fff;border:none;cursor:pointer;">Destructible Wall (100 HP)</button>
               <button onclick="ArchitectHub.paintBrush=${TILE.VOID};ArchitectHub.render();" style="padding:4px 10px;border-radius:6px;background:${this.paintBrush === TILE.VOID ? '#0ea5e9' : '#334155'};color:#fff;border:none;cursor:pointer;">Ring-Out Void</button>
@@ -8893,6 +8894,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
                 </select>
               </label>
               <span style="font-size:12px;color:#94a3b8;">Enemies Alive: <strong>${aliveCount}/8</strong></span>
+              <button onclick="ArchitectHub.openNativeGridArchitect('ring_out_30x20');" style="padding:4px 10px;border-radius:6px;background:#7c3aed;color:#fff;font-weight:700;border:none;cursor:pointer;">Play in Grid Architect</button>
               <button onclick="ArchitectHub.resetArena();" style="padding:4px 10px;border-radius:6px;background:#dc2626;color:#fff;border:none;cursor:pointer;margin-left:auto;">Reset Arena</button>
             </div>
           `;
@@ -8918,17 +8920,35 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
         bodyHtml = `
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
-            <input id="sfName" placeholder="Skill Name" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
-            <input id="sfMult" type="number" step="0.1" value="2.5" placeholder="Multiplier" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
-            <input id="sfRange" type="number" value="3" placeholder="Range" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
-            <input id="sfKnockback" type="number" value="2" placeholder="Knockback" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
-            <input id="sfHits" type="number" value="1" placeholder="Hits" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;" />
-            <select id="sfShape" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;">
-              <option value="single">single</option>
-              <option value="line">line</option>
-              <option value="cross">cross</option>
-              <option value="diamond10">diamond10</option>
-            </select>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.04em;">
+              Skill Name
+              <input id="sfName" placeholder="e.g. Void Cleave" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:13px;font-weight:400;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.04em;">
+              Damage Multiplier
+              <input id="sfMult" type="number" step="0.1" value="2.5" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:13px;font-weight:400;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.04em;">
+              Range (Tiles)
+              <input id="sfRange" type="number" value="3" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:13px;font-weight:400;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.04em;">
+              Knockback Distance
+              <input id="sfKnockback" type="number" value="2" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:13px;font-weight:400;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.04em;">
+              Hit Count
+              <input id="sfHits" type="number" value="1" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:13px;font-weight:400;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.04em;">
+              AoE Shape
+              <select id="sfShape" style="padding:8px;border-radius:8px;background:#1e293b;border:1px solid #475569;color:#fff;font-size:13px;font-weight:400;">
+                <option value="single">single</option>
+                <option value="line">line</option>
+                <option value="cross">cross</option>
+                <option value="diamond10">diamond10</option>
+              </select>
+            </label>
           </div>
           <button onclick="ArchitectHub.saveCustomSkill();" style="padding:8px 16px;border-radius:8px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;margin-bottom:14px;">+ Save Forged Skill</button>
           <div style="display:flex;flex-direction:column;gap:8px;">${list}</div>
@@ -8937,22 +8957,54 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
       inner.innerHTML = tabsHtml + bodyHtml;
     },
+
+    openNativeGridArchitect(preset) {
+      this.close();
+      if (window.App && typeof window.App.navigate === 'function') {
+        if (preset) window.__pendingArchitectPreset = preset;
+        const candidates = ['grid_architect', 'gridArchitect', 'architect'];
+        for (const route of candidates) {
+          try {
+            window.App.navigate(route);
+            return;
+          } catch (_e) {}
+        }
+      }
+    },
   };
 
-  function mountButton() {
-    if (document.getElementById('architectLauncherBtn')) return;
-    const btn = document.createElement('button');
-    btn.id = 'architectLauncherBtn';
-    btn.textContent = '📐 Architect';
-    btn.onclick = () => window.ArchitectHub.open('arena');
-    btn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9990;padding:8px 14px;border-radius:999px;border:1px solid #fbbf24;background:linear-gradient(135deg,#1e1b4b,#581c87);color:#fef3c7;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.45);';
-    document.body.appendChild(btn);
+  function hookTopRightDropdown() {
+    // Remove floating bottom-right button if it was ever mounted
+    const oldBtn = document.getElementById('architectLauncherBtn');
+    if (oldBtn) oldBtn.remove();
+
+    // Replace existing "Grid Architect" dropdown entry label with "Architect" and open ArchitectHub
+    document.querySelectorAll('button, a').forEach((el) => {
+      const txt = (el.textContent || '').trim();
+      if (txt.includes('Grid Architect') && !el.dataset.architectHooked) {
+        el.dataset.architectHooked = '1';
+        el.innerHTML = el.innerHTML.replace(/Grid Architect/g, 'Architect');
+        const origClick = el.onclick;
+        el.onclick = (e) => {
+          if (e) e.stopPropagation();
+          window.ArchitectHub.open('grid');
+          if (typeof origClick === 'function') {
+            window.ArchitectHub._origGridClick = origClick;
+          }
+        };
+      }
+    });
   }
 
+  const observer = new MutationObserver(() => hookTopRightDropdown());
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountButton);
+    document.addEventListener('DOMContentLoaded', () => {
+      hookTopRightDropdown();
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
   } else {
-    mountButton();
+    hookTopRightDropdown();
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 })();
 </script>

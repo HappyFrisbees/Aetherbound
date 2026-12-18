@@ -8951,6 +8951,10 @@ window.addEventListener('DOMContentLoaded', () => App.init());
             </label>
           </div>
           <button onclick="ArchitectHub.saveCustomSkill();" style="padding:8px 16px;border-radius:8px;background:#10b981;color:#022c22;font-weight:800;border:none;cursor:pointer;margin-bottom:14px;">+ Save Forged Skill</button>
+          <div style="display:flex;flex-direction:column;gap:8px;">${list}</div>
+        `;
+      }
+
       inner.innerHTML = tabsHtml + `<div style="flex:1;overflow:auto;min-height:0;">${bodyHtml}</div>`;
     },
 
@@ -8977,21 +8981,13 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     const oldBtn = document.getElementById('architectLauncherBtn');
     if (oldBtn) oldBtn.remove();
 
-    // Replace existing "Grid Architect" dropdown entry label with "Architect" and open ArchitectHub
+    // Hide "Grid Architect" from the top-right triangle dropdown so it stays
+    // exclusively inside Commander Profile (unlocked via tapping Build x10).
     document.querySelectorAll('button, a').forEach((el) => {
       const txt = (el.textContent || '').trim();
-      if (txt.includes('Grid Architect') && !el.dataset.architectHooked) {
-        el.dataset.architectHooked = '1';
-        const origClick = el.onclick;
-        const origAttr = el.getAttribute('onclick') || '';
-        el.innerHTML = el.innerHTML.replace(/Grid Architect/g, 'Architect');
-        el.onclick = (e) => {
-          if (e) e.stopPropagation();
-          window.ArchitectHub._origGridBtn = el;
-          window.ArchitectHub._origGridClick = origClick;
-          window.ArchitectHub._origGridAttr = origAttr;
-          window.ArchitectHub.open('grid');
-        };
+      const inCommander = Boolean(el.closest('#commanderModal, [data-view="commander"], .commander-profile'));
+      if (txt.includes('Grid Architect') && !inCommander) {
+        el.style.display = 'none';
       }
     });
   }
@@ -9010,1119 +9006,6 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 </script>
 
 
-<style id="aether-ui-sanctum-styles">
-/* Skinny single-row Home-only bottom belt */
-body[data-aether-view]:not([data-aether-view="home"]) #aetherBottomDock,
-body[data-aether-view]:not([data-aether-view="home"]) .bottom-dock-bar {
-  display: none !important;
-}
-#aetherSkinnyHomeBelt {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 44px;
-  z-index: 9600;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 8px;
-  background: rgba(15, 23, 42, 0.96);
-  border-top: 1px solid rgba(251, 191, 36, 0.35);
-  backdrop-filter: blur(8px);
-}
-body[data-aether-view="home"] #aetherSkinnyHomeBelt,
-body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
-  display: flex;
-}
-.aether-skinny-btn {
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: rgba(30, 41, 59, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  color: #f8fafc;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-}
-.aether-skinny-btn:hover {
-  border-color: #fbbf24;
-  background: rgba(51, 65, 85, 0.96);
-  color: #fbbf24;
-}
-.aether-breadcrumb-home-icon {
-  background: #1e293b;
-  border: 1px solid #475569;
-  color: #fbbf24;
-  border-radius: 6px;
-  padding: 2px 7px;
-  cursor: pointer;
-  font-size: 13px;
-  line-height: 1.2;
-}
-#aetherSanctumOverlay,
-#aetherUnitsOverlay {
-  padding-bottom: 44px;
-}
-/* Floating Submit button in Soul Sanctum (replaces .as-footer) */
-.as-fab-submit {
-  position: fixed;
-  right: 14px;
-  bottom: 54px;
-  z-index: 9700;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: #10b981;
-  color: #022c22;
-  font-weight: 900;
-  font-size: 13px;
-  border: 2px solid #6ee7b7;
-  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
-  cursor: pointer;
-}
-.as-fab-submit:hover {
-  background: #34d399;
-}
-/* Floating Langrisser-style Portrait/Sprite & Costume icon stack */
-.as-portrait-box {
-  position: relative;
-  width: 100%;
-  flex: 1;
-  min-height: 180px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 10px 10px 12px;
-  border-radius: 12px;
-  background: radial-gradient(circle at center, rgba(124,58,237,0.22), rgba(2,6,23,0.9));
-  border: 1px solid #334155;
-  overflow: hidden;
-}
-.as-portrait-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-.as-portrait-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 0%, rgba(2, 6, 23, 0.58) 42%, rgba(2, 6, 23, 0.1) 100%);
-  pointer-events: none;
-}
-.as-portrait-meta {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 8px 10px 9px;
-  border-radius: 10px;
-  background: rgba(2, 6, 23, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  backdrop-filter: blur(4px);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-}
-.as-portrait-meta {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-}
-.as-portrait-tools {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 3;
-}
-.as-portrait-tools {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 2;
-}
-.as-mini-icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.55);
-  color: #fbbf24;
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-.as-mini-icon-btn:hover {
-  border-color: #fbbf24;
-  background: rgba(30, 41, 59, 0.96);
-}
-#asStatusToast {
-  position: fixed;
-  left: 14px;
-  bottom: 56px;
-  z-index: 9650;
-  font-size: 12px;
-  color: #e2e8f0;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 4px 10px;
-  max-width: 65vw;
-  pointer-events: none;
-}
-#aetherSanctumOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9500;
-  background: rgba(2, 6, 23, 0.92);
-  color: #f8fafc;
-  display: none;
-  flex-direction: column;
-  font-family: Inter, system-ui, sans-serif;
-  backdrop-filter: blur(6px);
-}
-.as-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: #0f172a;
-  border-bottom: 1px solid #1e293b;
-  font-size: 13px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.as-body {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  display: grid;
-  gap: 10px;
-  padding: 10px;
-}
-.as-body.page-1 {
-  grid-template-columns: minmax(140px, 240px) minmax(180px, 1fr) minmax(200px, 1fr);
-}
-.as-body.page-2 {
-  grid-template-columns: minmax(200px, 320px) 1fr;
-}
-@media (max-width: 760px) {
-  .as-body.page-1 {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
-  .as-body.page-2 {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
-}
-.as-roster-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-  gap: 6px;
-  align-content: start;
-  overflow-y: auto;
-  padding: 6px;
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
-}
-.as-rank-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
-  margin-left: 4px;
-}
-.as-rank-1 { background: rgba(251, 191, 36, 0.22); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.55); }
-.as-rank-2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.45); }
-.as-rank-n { background: rgba(71, 85, 105, 0.35); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.4); }
-.as-mastered-pill {
-  margin-left: auto;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
-  background: rgba(251, 191, 36, 0.2);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.55);
-}
-.as-progress-pill {
-  margin-left: auto;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  background: rgba(51, 65, 85, 0.6);
-  color: #94a3b8;
-}
-
-/* Sliding 4-Column Mobile Units Overlay */
-#aetherUnitsOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9400;
-  background: rgba(2, 6, 23, 0.94);
-  color: #f8fafc;
-  display: none;
-  flex-direction: column;
-  font-family: Inter, system-ui, sans-serif;
-  backdrop-filter: blur(6px);
-}
-.au-body {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  display: grid;
-  gap: 10px;
-  padding: 10px;
-}
-.au-body.view-roster {
-  grid-template-columns: minmax(160px, 260px) minmax(200px, 1fr) minmax(220px, 1.15fr);
-}
-.au-body.view-detail {
-  grid-template-columns: minmax(200px, 280px) minmax(220px, 1.1fr) minmax(220px, 1.1fr);
-}
-@media (max-width: 760px) {
-  .au-body.view-roster,
-  .au-body.view-detail {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
-}
-.au-panel {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-}
-.au-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 6px;
-}
-.au-stat-box {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 6px 8px;
-  text-align: center;
-}
-.au-gear-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.au-gear-slot {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 11px;
-  text-align: center;
-}
-.as-roster-card {
-  aspect-ratio: 3 / 4;
-  border-radius: 8px;
-  background: #1e293b;
-  border: 1px solid #334155;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-.as-roster-card.selected {
-  border-color: #fbbf24;
-  box-shadow: 0 0 0 1px #fbbf24;
-}
-.as-unit-stage {
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 16px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.as-select {
-  width: 100%;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #1e293b;
-  color: #f8fafc;
-  border: 1px solid #475569;
-  font-size: 12px;
-  font-weight: 700;
-}
-.as-exp-bar {
-  display: flex;
-  gap: 4px;
-  width: 100%;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.as-exp-btn {
-  flex: 1;
-  min-width: 54px;
-  padding: 5px 6px;
-  border-radius: 6px;
-  background: #f59e0b;
-  color: #020617;
-  font-size: 11px;
-  font-weight: 800;
-  border: none;
-  cursor: pointer;
-}
-.as-sliders-panel, .as-accordion-panel {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow-y: auto;
-}
-.as-slider-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-}
-.as-slider-row input[type="range"] {
-  width: 100%;
-  accent-color: #10b981;
-}
-.as-acc-item {
-  border: 1px solid #334155;
-  border-radius: 8px;
-  background: #1e293b;
-  overflow: hidden;
-}
-.as-acc-head {
-  width: 100%;
-  padding: 8px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  border: none;
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: left;
-}
-.as-acc-body {
-  padding: 6px 10px 10px 26px;
-  border-top: 1px solid #334155;
-  background: #0f172a;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.as-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: #0f172a;
-  border-top: 1px solid #1e293b;
-  flex-shrink: 0;
-}
-</style>
-
-<script>
-/* === AETHERBOUND_UI_SANCTUM_V1 === */
-(function () {
-  const VESSELS = ['Dim Ember', 'Kindled Spark', 'Tempered Flame', 'Radiant Core', 'Transcendent Soul'];
-  const JOBS = ['Valkyrie', 'Shinobi', 'Arcane Mage', 'Shadow Scavenger', 'Ursine Barbarian'];
-  const JOB_SKILLS = {
-    'Valkyrie': ['Aegis Thrust', 'Skyfall Dive', 'Valkyrie Oath'],
-    'Shinobi': ['Shadow Step', 'Kunai Flurry', 'Smoke Veil'],
-    'Arcane Mage': ['Arc Bolt', 'Fire Cyclone', 'Hex Burst'],
-    'Shadow Scavenger': ['Backstab', 'Lockpick Strike', 'Loot Snatch'],
-    'Ursine Barbarian': ['Glacial Cleave', 'Roar Break', 'Titanic Slam'],
-  };
-
-  window.SanctumMobileUI = {
-    page: 1, // 1 = Units & Stats, 2 = Skills Accordion
-    selectedIdx: 0,
-    bgOpacity: 0.92,
-    previewMode: 'portrait', // 'portrait' | 'sprite'
-    vessel: VESSELS[0],
-    job: JOBS[0],
-    expandedJob: 'Shadow Scavenger',
-    totalPts: 12,
-    stats: { HP: 0, ATK: 0, DEF: 0, SPD: 0, CRIT: 0 },
-    units: [],
-
-    togglePreviewMode() {
-      this.previewMode = this.previewMode === 'portrait' ? 'sprite' : 'portrait';
-      this.render();
-      if (window.UnitsMobileUI && document.getElementById('aetherUnitsOverlay')?.style.display === 'flex') {
-        window.UnitsMobileUI.render();
-      }
-    },
-
-    getUnitPreviewHtml(u) {
-      const wantSprite = this.previewMode === 'sprite';
-      const spr = wantSprite && window.SpriteBakery?.externalSprites?.[u.id]?.src
-        ? window.SpriteBakery.externalSprites[u.id].src
-        : '';
-      const port = window.SpriteBakery?.externalPortraits?.[u.id]?.src
-        || window.SpriteBakery?.externalPortraits?.[u.name?.toLowerCase()]?.src
-        || u.portrait
-        || '';
-      const src = wantSprite ? (spr || port) : (port || spr);
-      if (src) {
-        return `<img class="as-portrait-bg" src="${src}" style="object-fit:${wantSprite && spr ? 'contain' : 'cover'};object-position:center top;" /><div class="as-portrait-scrim"></div>`;
-      }
-      return `<div class="as-portrait-bg" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#64748b;">${wantSprite ? 'No Sprite Loaded' : 'No Portrait Loaded'}</div><div class="as-portrait-scrim"></div>`;
-    },
-
-    syncUnitsFromGame() {
-      const candidates = [
-        window.GameState?.roster,
-        window.GameState?.units,
-        window.State?.roster,
-        window.State?.units,
-        window.App?.state?.roster,
-        window.App?.state?.units,
-        window.App?.roster,
-        window.roster,
-      ];
-      const live = candidates.find((arr) => Array.isArray(arr) && arr.length > 0);
-      if (live) {
-        this.units = live.map((u, idx) => ({
-          id: u.id || `unit_${idx}`,
-          name: u.name || u.displayName || `Unit ${idx + 1}`,
-          lv: u.level || u.lv || 1,
-          role: u.className || u.classId || u.role || 'Adventurer',
-          apt: u.apt || u.aptitude || 100,
-          exp: u.exp || 0,
-          expMax: u.expMax || u.nextExp || (u.level || 1) * 100,
-          bankedLv: u.bankedLv || u.bankedLevels || 0,
-          portrait: u.portrait || u.portraitUrl || u.avatar || '',
-          deployed: Boolean(u.deployed || u.inSquad),
-          baseStats: {
-            HP: u.stats?.hp ?? u.hp ?? u.maxHp ?? 800 + idx * 90,
-            ATK: u.stats?.atk ?? u.atk ?? 180 + idx * 24,
-            DEF: u.stats?.def ?? u.def ?? 140 + idx * 18,
-            SPD: u.stats?.spd ?? u.spd ?? 110 + idx * 10,
-            CRIT: u.stats?.crit ?? u.crit ?? 20 + idx * 5,
-            THROW: u.stats?.throw ?? u.throw ?? 5 + (idx % 4),
-          },
-          masteredJobs: Array.isArray(u.masteredJobs) ? u.masteredJobs : ['Valkyrie'],
-          jobProgress: u.jobProgress || { Valkyrie: 3, Shinobi: 2, 'Arcane Mage': 1, 'Shadow Scavenger': 1, 'Ursine Barbarian': 0 },
-          gear: u.gear || ['Excalibur Edge', 'Valkyrie Winged Helm', 'Valkyrie Wing Ring', '+ Empty'],
-          diGambit: u.diGambit || 'Balanced Tactical',
-        }));
-      } else if (!this.units.length) {
-        this.units = [
-          {
-            id: 'sin', name: 'Sin', lv: 20, role: 'Sin Sovereign', apt: 100, exp: 1600, expMax: 2000, bankedLv: 0, deployed: true,
-            baseStats: { HP: 1126, ATK: 252, DEF: 189, SPD: 134, CRIT: 33, THROW: 9 },
-            masteredJobs: ['Valkyrie'], jobProgress: { Valkyrie: 3, Shinobi: 2, 'Arcane Mage': 1, 'Shadow Scavenger': 1, 'Ursine Barbarian': 0 },
-            gear: ['Excalibur Edge', 'Valkyrie Winged Helm', 'Valkyrie Wing Ring', '+ Empty'], diGambit: 'Balanced Tactical',
-          },
-          {
-            id: 'marcus', name: 'Marcus', lv: 20, role: 'Vanguard', apt: 95, exp: 920, expMax: 2000, bankedLv: 1, deployed: true,
-            baseStats: { HP: 1340, ATK: 210, DEF: 245, SPD: 102, CRIT: 18, THROW: 7 },
-            masteredJobs: ['Ursine Barbarian'], jobProgress: { Valkyrie: 2, Shinobi: 1, 'Arcane Mage': 0, 'Shadow Scavenger': 0, 'Ursine Barbarian': 3 },
-            gear: ['Iron Bastion Blade', 'Knight Plate', 'Guard Signet', '+ Empty'], diGambit: 'Protect Allies',
-          },
-          {
-            id: 'elena', name: 'Elena', lv: 20, role: 'Arcane Wife', apt: 98, exp: 1200, expMax: 2000, bankedLv: 0, deployed: true,
-            baseStats: { HP: 890, ATK: 278, DEF: 130, SPD: 122, CRIT: 29, THROW: 5 },
-            masteredJobs: ['Arcane Mage'], jobProgress: { Valkyrie: 0, Shinobi: 1, 'Arcane Mage': 3, 'Shadow Scavenger': 0, 'Ursine Barbarian': 0 },
-            gear: ['Starweaver Staff', 'Arcane Veil', 'Mana Prism', '+ Empty'], diGambit: 'AoE Burst',
-          },
-          {
-            id: 'vex', name: 'Vex', lv: 11, role: 'Scavenger', apt: 90, exp: 410, expMax: 1100, bankedLv: 0, deployed: false,
-            baseStats: { HP: 670, ATK: 168, DEF: 105, SPD: 148, CRIT: 41, THROW: 8 },
-            masteredJobs: [], jobProgress: { Valkyrie: 0, Shinobi: 2, 'Arcane Mage': 0, 'Shadow Scavenger': 2, 'Ursine Barbarian': 0 },
-            gear: ['Rusty Twinblade', 'Hooded Cloak', '+ Empty', '+ Empty'], diGambit: 'Pick Off Low HP',
-          },
-        ];
-      }
-      if (this.selectedIdx >= this.units.length) this.selectedIdx = 0;
-    },
-
-    getStatRankBadge(unitIdx, statKey) {
-      const target = this.units[unitIdx]?.baseStats?.[statKey] ?? 0;
-      const rank = 1 + this.units.filter((x) => (x.baseStats?.[statKey] ?? 0) > target).length;
-      if (rank === 1) return `<span class="as-rank-badge as-rank-1" title="Rank #1 on account">👑 #1</span>`;
-      if (rank === 2) return `<span class="as-rank-badge as-rank-2" title="Rank #2 on account">🥈 #2</span>`;
-      if (rank <= 10) return `<span class="as-rank-badge as-rank-n" title="Rank #${rank} on account">#${rank}</span>`;
-      return '';
-    },
-
-    open(unitIdOrIdx) {
-      this.syncUnitsFromGame();
-      if (typeof unitIdOrIdx === 'number' && unitIdOrIdx >= 0 && unitIdOrIdx < this.units.length) {
-        this.selectedIdx = unitIdOrIdx;
-      } else if (typeof unitIdOrIdx === 'string' && unitIdOrIdx) {
-        const found = this.units.findIndex((x) => x.id === unitIdOrIdx || x.name.toLowerCase() === unitIdOrIdx.toLowerCase());
-        if (found >= 0) this.selectedIdx = found;
-      }
-      const uEl = document.getElementById('aetherUnitsOverlay');
-      if (uEl) uEl.style.display = 'none';
-      this.ensureOverlay();
-      this.render();
-      const el = document.getElementById('aetherSanctumOverlay');
-      el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
-      el.style.display = 'flex';
-      document.body.dataset.aetherView = 'overlay';
-    },
-
-    close() {
-      const el = document.getElementById('aetherSanctumOverlay');
-      if (el) el.style.display = 'none';
-      document.body.dataset.aetherView = 'home';
-      syncActiveView();
-    },
-
-    setOpacity(val) {
-      this.bgOpacity = parseFloat(val) || 0.92;
-      const el = document.getElementById('aetherSanctumOverlay');
-      if (el) el.style.background = `rgba(2, 6, 23, ${this.bgOpacity})`;
-    },
-
-    getSpent() {
-      return Object.values(this.stats).reduce((a, b) => a + b, 0);
-    },
-
-    setStat(key, rawVal) {
-      const val = Math.max(0, parseInt(rawVal, 10) || 0);
-      const otherSpent = this.getSpent() - this.stats[key];
-      const maxAllowed = Math.max(0, this.totalPts - otherSpent);
-      this.stats[key] = Math.min(val, maxAllowed);
-      this.render();
-    },
-
-    feedExp(amount) {
-      const u = this.units[this.selectedIdx];
-      if (!u) return;
-      u.lv += amount === 'MAX' ? 50 : amount;
-      this.toast(`Fed +${amount} Lv to ${u.name} (Now L${u.lv})`);
-      this.render();
-    },
-
-    submitAll() {
-      const u = this.units[this.selectedIdx];
-      const spent = this.getSpent();
-      this.toast(`Submitted ${u?.name || 'Unit'}: ${this.vessel} • ${this.job} • ${spent}/${this.totalPts} pts`);
-    },
-
-    toast(msg) {
-      const el = document.getElementById('asStatusToast');
-      if (el) el.textContent = msg;
-    },
-
-    ensureOverlay() {
-      if (document.getElementById('aetherSanctumOverlay')) return;
-      const div = document.createElement('div');
-      div.id = 'aetherSanctumOverlay';
-      document.body.appendChild(div);
-    },
-
-    render() {
-      const el = document.getElementById('aetherSanctumOverlay');
-      if (!el) return;
-      const u = this.units[this.selectedIdx] || this.units[0];
-      const remaining = Math.max(0, this.totalPts - this.getSpent());
-
-      const header = `
-        <div class="as-header">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button class="aether-breadcrumb-home-icon" title="Home" onclick="SanctumMobileUI.close(); if(window.App?.navigate) App.navigate('home');">⌂</button>
-            <button onclick="SanctumMobileUI.close();" style="background:#1e293b;border:1px solid #475569;color:#fbbf24;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;">◀ Back</button>
-            <span style="color:#94a3b8;">Home &gt;</span>
-            <span style="color:#fbbf24;">Soul Sanctum</span>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#cbd5e1;font-weight:600;">
-              Opacity
-              <input type="range" min="0.25" max="1" step="0.05" value="${this.bgOpacity}" oninput="SanctumMobileUI.setOpacity(this.value);" style="width:70px;accent-color:#fbbf24;" />
-            </label>
-            ${this.page === 1
-              ? `<button onclick="SanctumMobileUI.page=2;SanctumMobileUI.render();" style="background:#7c3aed;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">Skills →</button>`
-              : `<button onclick="SanctumMobileUI.page=1;SanctumMobileUI.render();" style="background:#0ea5e9;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">← Units</button>`
-            }
-          </div>
-        </div>
-      `;
-
-      const unitCard = `
-        <div class="as-unit-stage">
-          <select class="as-select" onchange="SanctumMobileUI.vessel=this.value;">
-            ${VESSELS.map((v) => `<option value="${v}" ${this.vessel === v ? 'selected' : ''}>${v}</option>`).join('')}
-          </select>
-          <div class="as-portrait-box">
-            <div class="as-portrait-tools">
-              <button class="as-mini-icon-btn" title="Toggle Portrait / Sprite" onclick="SanctumMobileUI.togglePreviewMode();">⇆</button>
-              <button class="as-mini-icon-btn" title="Skins / Assets" onclick="SanctumMobileUI.openSkinsModal();">👕</button>
-            </div>
-            ${this.getUnitPreviewHtml(u)}
-            <div class="as-portrait-meta">
-              <div style="font-size:20px;font-weight:800;color:#f8fafc;">${u.name}</div>
-              <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
-              <div style="width:92%;margin-top:6px;">
-                <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;margin-bottom:2px;">
-                  <span>EXP: ${u.exp} / ${u.expMax}</span>
-                  <span>Banked: ${u.bankedLv} Lv</span>
-                </div>
-                <div style="height:6px;border-radius:999px;background:#1e293b;overflow:hidden;">
-                  <div style="height:100%;width:${Math.min(100, Math.round((u.exp / Math.max(1, u.expMax)) * 100))}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="as-exp-bar">
-            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(1);">+1 Lv</button>
-            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(10);">+10 Lv</button>
-            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp(100);">+100 Lv</button>
-            <button class="as-exp-btn" onclick="SanctumMobileUI.feedExp('MAX');">MAX</button>
-          </div>
-          <select class="as-select" onchange="SanctumMobileUI.job=this.value;">
-            ${JOBS.map((j) => `<option value="${j}" ${this.job === j ? 'selected' : ''}>${j}</option>`).join('')}
-          </select>
-        </div>
-      `;
-
-      let body = '';
-      if (this.page === 1) {
-        const cards = this.units.map((item, i) => `
-          <div class="as-roster-card ${this.selectedIdx === i ? 'selected' : ''}" onclick="SanctumMobileUI.selectedIdx=${i};SanctumMobileUI.render();">
-            <span style="position:absolute;top:3px;left:4px;font-size:9px;color:#fbbf24;">L${item.lv}</span>
-            ${item.deployed ? `<span style="position:absolute;top:3px;right:4px;font-size:8px;color:#10b981;font-weight:900;">IN</span>` : ''}
-            <span style="color:#fff;">${item.name}</span>
-          </div>
-        `);
-        const sliderRows = Object.keys(this.stats).map((k) => {
-          const val = this.stats[k];
-          const base = u.baseStats?.[k] ?? 0;
-          const maxForKey = val + remaining;
-          return `
-            <div class="as-slider-row">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-                <span>${k} <span style="color:#94a3b8;font-weight:600;">${base}${k === 'CRIT' ? '%' : ''}</span>${this.getStatRankBadge(this.selectedIdx, k)}</span>
-                <span style="color:#10b981;">+${val}</span>
-              </div>
-              <input type="range" min="0" max="${this.totalPts}" value="${val}" oninput="SanctumMobileUI.setStat('${k}', this.value);" />
-              <div style="font-size:10px;color:#64748b;">Max available: ${maxForKey}</div>
-            </div>
-          `;
-        }).join('');
-
-        body = `
-          <div class="as-body page-1">
-            <div class="as-roster-grid">${cards.join('')}</div>
-            ${unitCard}
-            <div class="as-sliders-panel">
-              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:6px;">
-                <span style="font-weight:800;color:#fbbf24;">Stat Allocation</span>
-                <span style="font-size:12px;color:#10b981;font-weight:700;">Pts left: ${remaining}/${this.totalPts}</span>
-              </div>
-              ${sliderRows}
-            </div>
-          </div>
-        `;
-      } else {
-        const acc = JOBS.map((j) => {
-          const isOpen = this.expandedJob === j;
-          const list = JOB_SKILLS[j] || [];
-          const prog = u.jobProgress?.[j] ?? 0;
-          const isMastered = (u.masteredJobs || []).includes(j) || prog >= list.length;
-          const badge = isMastered
-            ? `<span class="as-mastered-pill">★ MASTERED</span>`
-            : `<span class="as-progress-pill">${prog}/${list.length}</span>`;
-          const skills = list.map((sk) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#e2e8f0;padding:6px 8px;border-radius:6px;background:#1e293b;">
-              <div>
-                <div style="font-weight:700;">${sk}</div>
-                <div style="font-size:10px;color:#94a3b8;">AP 1 • Rng 2–3 • 1.85×</div>
-              </div>
-              <span style="color:#fbbf24;font-size:11px;font-weight:700;">${isMastered ? 'MAX' : 'Lv.1'}</span>
-            </div>
-          `).join('');
-          return `
-            <div class="as-acc-item">
-              <button class="as-acc-head" onclick="SanctumMobileUI.expandedJob = '${isOpen ? '' : j}'; SanctumMobileUI.render();">
-                <span style="color:#fbbf24;font-weight:900;width:14px;display:inline-block;">${isOpen ? '−' : '+'}</span>
-                <span>${j}</span>
-                ${badge}
-              </button>
-              ${isOpen ? `<div class="as-acc-body">${skills}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-
-        body = `
-          <div class="as-body page-2">
-            ${unitCard}
-            <div class="as-accordion-panel">
-              <div style="font-weight:800;color:#fbbf24;border-bottom:1px solid #1e293b;padding-bottom:6px;">Job Skill Accordion</div>
-              ${acc}
-            </div>
-          </div>
-        `;
-      }
-
-      const floatingSubmit = `
-        <div id="asStatusToast">Adjust sliders or skills, then hit Submit.</div>
-        <button class="as-fab-submit" onclick="SanctumMobileUI.submitAll();">Submit</button>
-      `;
-
-      el.innerHTML = header + body + floatingSubmit;
-    },
-
-    openSkinsModal() {
-      const u = this.units[this.selectedIdx] || this.units[0];
-      if (!u) return;
-      this.toast(`Skins / Assets slot opened for ${u.name} (portrait, sprite & cut-in ready).`);
-      if (window.App && typeof window.App.openAssetsModal === 'function') {
-        window.App.openAssetsModal(u.id);
-      } else if (window.App && typeof window.App.navigate === 'function') {
-        this.close();
-        window.App.navigate('assets');
-      }
-    },
-  };
-
-  // Sliding 4-Column Units Glow-Up (mirrors Sanctum responsive roster + account-ranked stats)
-  window.UnitsMobileUI = {
-    view: 'roster', // 'roster' (Cols 1-3) | 'detail' (Cols 2-4)
-    selectedIdx: 0,
-
-    open(unitIdOrIdx) {
-      window.SanctumMobileUI.syncUnitsFromGame();
-      const units = window.SanctumMobileUI.units;
-      if (typeof unitIdOrIdx === 'number' && unitIdOrIdx >= 0 && unitIdOrIdx < units.length) {
-        this.selectedIdx = unitIdOrIdx;
-      }
-      const sEl = document.getElementById('aetherSanctumOverlay');
-      if (sEl) sEl.style.display = 'none';
-      this.ensureOverlay();
-      this.render();
-      document.getElementById('aetherUnitsOverlay').style.display = 'flex';
-      document.body.dataset.aetherView = 'overlay';
-    },
-
-    close() {
-      const el = document.getElementById('aetherUnitsOverlay');
-      if (el) el.style.display = 'none';
-      document.body.dataset.aetherView = 'home';
-      syncActiveView();
-    },
-
-    ensureOverlay() {
-      if (document.getElementById('aetherUnitsOverlay')) return;
-      const div = document.createElement('div');
-      div.id = 'aetherUnitsOverlay';
-      document.body.appendChild(div);
-    },
-
-    render() {
-      const el = document.getElementById('aetherUnitsOverlay');
-      if (!el) return;
-      const units = window.SanctumMobileUI.units;
-      const u = units[this.selectedIdx] || units[0];
-      if (!u) return;
-
-      const header = `
-        <div class="as-header">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <button class="aether-breadcrumb-home-icon" title="Home" onclick="UnitsMobileUI.close(); if(window.App?.navigate) App.navigate('home');">⌂</button>
-            <button onclick="UnitsMobileUI.close();" style="background:#1e293b;border:1px solid #475569;color:#fbbf24;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;">◀ Back</button>
-            <span style="color:#94a3b8;">Home &gt;</span>
-            <span style="color:#fbbf24;">Units</span>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            ${this.view === 'detail'
-              ? `<button onclick="UnitsMobileUI.view='roster';UnitsMobileUI.render();" style="background:#0ea5e9;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">← Roster</button>`
-              : `<button onclick="UnitsMobileUI.view='detail';UnitsMobileUI.render();" style="background:#7c3aed;border:none;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer;">Skills &amp; D.I. →</button>`
-            }
-          </div>
-        </div>
-      `;
-
-      const col1Roster = `
-        <div class="as-roster-grid">
-          ${units.map((item, i) => `
-            <div class="as-roster-card ${this.selectedIdx === i ? 'selected' : ''}" onclick="UnitsMobileUI.selectedIdx=${i};UnitsMobileUI.view='detail';UnitsMobileUI.render();">
-              <span style="position:absolute;top:3px;left:4px;font-size:9px;color:#fbbf24;">L${item.lv}</span>
-              ${item.deployed ? `<span style="position:absolute;top:3px;right:4px;font-size:8px;color:#10b981;font-weight:900;">IN</span>` : ''}
-              <span style="color:#fff;">${item.name}</span>
-            </div>
-          `).join('')}
-        </div>
-      `;
-
-      const col2Card = `
-        <div class="as-unit-stage">
-          <div class="as-portrait-box">
-            <div class="as-portrait-tools">
-              <button class="as-mini-icon-btn" title="Toggle Portrait / Sprite" onclick="SanctumMobileUI.togglePreviewMode();">⇆</button>
-              <button class="as-mini-icon-btn" title="Skins / Assets" onclick="SanctumMobileUI.selectedIdx=${this.selectedIdx};SanctumMobileUI.openSkinsModal();">👕</button>
-            </div>
-            ${window.SanctumMobileUI.getUnitPreviewHtml(u)}
-            <div class="as-portrait-meta">
-              <div style="font-size:20px;font-weight:800;">${u.name}</div>
-              <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
-              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">EXP: ${u.exp}/${u.expMax} • Banked: ${u.bankedLv} Lv</div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const statKeys = ['HP', 'ATK', 'DEF', 'SPD', 'CRIT', 'THROW'];
-      const col3StatsGear = `
-        <div class="au-panel">
-          <div style="font-weight:800;color:#fbbf24;border-bottom:1px solid #1e293b;padding-bottom:6px;">Account-Ranked Stats</div>
-          <div class="au-stat-grid">
-            ${statKeys.map((k) => `
-              <div class="au-stat-box">
-                <div style="font-size:10px;color:#94a3b8;font-weight:700;">${k}</div>
-                <div style="font-size:15px;font-weight:800;color:#f8fafc;">${u.baseStats?.[k] ?? 0}${k === 'CRIT' ? '%' : ''}</div>
-                <div style="margin-top:2px;">${window.SanctumMobileUI.getStatRankBadge(this.selectedIdx, k)}</div>
-              </div>
-            `).join('')}
-          </div>
-          <div style="font-weight:800;color:#fbbf24;border-bottom:1px solid #1e293b;padding-bottom:6px;margin-top:6px;">Equipped Gear</div>
-          <div class="au-gear-grid">
-            ${['WEAPON', 'GEAR 1', 'GEAR 2', 'GEAR 3'].map((slot, idx) => `
-              <div class="au-gear-slot">
-                <div style="font-size:9px;color:#94a3b8;font-weight:700;">${slot}</div>
-                <div style="font-weight:700;color:#e2e8f0;margin-top:2px;">${u.gear?.[idx] || '+ Empty'}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-
-      const col4SkillsDI = `
-        <div class="au-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:6px;">
-            <span style="font-weight:800;color:#fbbf24;">Combat Skills &amp; D.I.</span>
-            <select class="as-select" style="width:auto;padding:4px 8px;">
-              <option>${u.diGambit}</option>
-              <option>Protect Allies</option>
-              <option>AoE Burst</option>
-              <option>Pick Off Low HP</option>
-            </select>
-          </div>
-          ${(u.masteredJobs || []).concat(['Active Kit']).slice(0, 3).map((sk) => `
-            <div style="padding:8px 10px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:12px;">
-              <div style="font-weight:700;color:#f8fafc;">${sk}</div>
-              <div style="font-size:10px;color:#94a3b8;">AP 1 • Rng 2–3 • Ready</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-
-      const body = this.view === 'roster'
-        ? `<div class="au-body view-roster">${col1Roster}${col2Card}${col3StatsGear}</div>`
-        : `<div class="au-body view-detail">${col2Card}${col3StatsGear}${col4SkillsDI}</div>`;
-
-      el.innerHTML = header + body;
-    },
-  };
-
-  const _origDockButtons = {};
-
-  function hideOriginalBeltAndCaptureButtons() {
-    const labels = ['Quest', 'Units', 'Sanctum', 'Items', 'Summon', 'Forge'];
-    const found = [];
-    document.querySelectorAll('button').forEach((btn) => {
-      if (btn.closest('#aetherSkinnyHomeBelt') || btn.closest('#aetherSanctumOverlay')) return;
-      const txt = (btn.textContent || '').trim();
-      const match = labels.find((l) => txt === l || txt.endsWith(l));
-      if (match) {
-        const rect = btn.getBoundingClientRect();
-        if (rect.bottom > window.innerHeight - 140) {
-          _origDockButtons[match.toLowerCase()] = btn;
-          found.push(btn);
-        }
-      }
-    });
-    if (found.length >= 3) {
-      let container = found[0].parentElement;
-      while (container && container !== document.body) {
-        const containsAll = found.every((b) => container.contains(b));
-        if (containsAll) {
-          container.style.display = 'none';
-          break;
-        }
-        container = container.parentElement;
-      }
-    }
-  }
-
-  function ensureSkinnyHomeBelt() {
-    if (document.getElementById('aetherSkinnyHomeBelt')) return;
-    const belt = document.createElement('div');
-    belt.id = 'aetherSkinnyHomeBelt';
-    const items = [
-      { label: 'Quest', view: 'quest' },
-      { label: 'Units', view: 'units', action: () => window.UnitsMobileUI.open() },
-      { label: 'Sanctum', view: 'sanctum', action: () => window.SanctumMobileUI.open() },
-      { label: 'Items', view: 'items' },
-      { label: 'Summon', view: 'summon' },
-      { label: 'Forge', view: 'forge' },
-    ];
-    items.forEach((it) => {
-      const btn = document.createElement('button');
-      btn.className = 'aether-skinny-btn';
-      btn.textContent = it.label;
-      btn.onclick = () => {
-        if (it.action) {
-          it.action();
-          return;
-        }
-        // Close any open overlay first so switching back to native views (Quest, Items, Summon, Forge) works cleanly
-        const sEl = document.getElementById('aetherSanctumOverlay');
-        if (sEl) sEl.style.display = 'none';
-        const uEl = document.getElementById('aetherUnitsOverlay');
-        if (uEl) uEl.style.display = 'none';
-        document.body.dataset.aetherView = 'sub';
-
-        const orig = _origDockButtons[it.view];
-        if (orig && typeof orig.click === 'function') {
-          orig.click();
-          return;
-        }
-        if (window.App && typeof window.App.navigate === 'function') {
-          window.App.navigate(it.view);
-        }
-      };
-      belt.appendChild(btn);
-    });
-    document.body.appendChild(belt);
-  }
-
-  function injectBreadcrumbHomeIcon() {
-    document.querySelectorAll('button, div, nav, header').forEach((el) => {
-      if (el.dataset.homeIconInjected) return;
-      if (el.closest('#aetherSanctumOverlay') || el.closest('#aetherUnitsOverlay')) return;
-      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (txt.includes('Back') && txt.includes('Home >') && el.children.length >= 2) {
-        el.dataset.homeIconInjected = '1';
-        const icon = document.createElement('button');
-        icon.className = 'aether-breadcrumb-home-icon';
-        icon.title = 'Home';
-        icon.textContent = '⌂';
-        icon.onclick = (e) => {
-          e.stopPropagation();
-          if (window.App && typeof window.App.navigate === 'function') window.App.navigate('home');
-        };
-        el.insertBefore(icon, el.firstChild);
-      }
-    });
-  }
-
-  function interceptNativeSanctumButtons() {
-    document.querySelectorAll('button, a').forEach((btn) => {
-      if (btn.dataset.sanctumIntercepted) return;
-      if (btn.closest('#aetherSanctumOverlay') || btn.closest('#aetherUnitsOverlay') || btn.closest('#aetherSkinnyHomeBelt')) return;
-      const txt = (btn.textContent || '').trim();
-      if (txt === 'Soul Sanctum' || txt.endsWith('Soul Sanctum') || txt === 'Sanctum') {
-        btn.dataset.sanctumIntercepted = '1';
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          window.SanctumMobileUI.open();
-        }, true);
-      } else if (txt === 'Units' || txt.endsWith('Units')) {
-        btn.dataset.sanctumIntercepted = '1';
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          window.UnitsMobileUI.open();
-        }, true);
-      }
-    });
-  }
-
-  function syncActiveView() {
-    try {
-      const sOpen = document.getElementById('aetherSanctumOverlay')?.style.display === 'flex';
-      const uOpen = document.getElementById('aetherUnitsOverlay')?.style.display === 'flex';
-      if (sOpen || uOpen) {
-        document.body.dataset.aetherView = 'overlay';
-        return;
-      }
-      // Check visible native text outside our overlays so closing returns cleanly to 'home'
-      const hasSubBreadcrumb = Array.from(document.querySelectorAll('div, nav, header, span')).some((el) => {
-        if (el.closest('#aetherSanctumOverlay') || el.closest('#aetherUnitsOverlay') || el.closest('#aetherSkinnyHomeBelt')) return false;
-        if (el.offsetParent === null) return false;
-        return (el.textContent || '').includes('Home >');
-      });
-      document.body.dataset.aetherView = hasSubBreadcrumb ? 'sub' : 'home';
-    } catch (_e) {
-      document.body.dataset.aetherView = 'home';
-    }
-  }
-
-  const origInit = () => {
-    hideOriginalBeltAndCaptureButtons();
-    ensureSkinnyHomeBelt();
-    injectBreadcrumbHomeIcon();
-    syncActiveView();
-    const obs = new MutationObserver(() => {
-      hideOriginalBeltAndCaptureButtons();
-      injectBreadcrumbHomeIcon();
-      interceptNativeSanctumButtons();
-      syncActiveView();
-    });
-    interceptNativeSanctumButtons();
-    obs.observe(document.body, { childList: true, subtree: true });
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', origInit);
-  } else {
-    origInit();
-  }
-})();
-</script>
-
-
 <style>
 /* === AETHERBOUND_UI_SANCTUM_V1 === */
 #aetherSkinnyHomeBelt {
@@ -10130,7 +9013,7 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   left: 50%;
   bottom: 8px;
   transform: translateX(-50%);
-  z-index: 9700;
+  z-index: 9990;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -10140,6 +9023,7 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   border-radius: 14px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
+  pointer-events: auto;
 }
 .aether-skinny-btn {
   padding: 6px 12px;
@@ -10394,566 +9278,1510 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   margin-bottom: 4px;
 }
 </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="aether-ui-sanctum-styles">
+  .as-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: #020617;
+    color: #f8fafc;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .as-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid #1e293b;
+    background: rgba(15, 23, 42, 0.96);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .as-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 16px 84px 16px;
+    display: flex;
+    gap: 14px;
+  }
+  .as-panel {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .as-roster-col {
+    width: 190px;
+    min-width: 190px;
+    flex-shrink: 0;
+  }
+  .as-roster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .as-unit-tile {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+  }
+  .as-unit-tile.active {
+    border: 2px solid #fbbf24;
+    background: #172554;
+  }
+  .as-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .as-btn-gold {
+    background: #f59e0b;
+    color: #020617;
+    border-color: #fbbf24;
+  }
+  .as-btn-purple {
+    background: #7c3aed;
+    color: #fff;
+    border-color: #a78bfa;
+  }
+  .as-btn-red {
+    background: #be123c;
+    color: #fff;
+    border-color: #fb7185;
+  }
+  .as-belt {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 12px;
+    z-index: 9800;
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(2, 6, 23, 0.96);
+    border: 1px solid #334155;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  }
+  .as-belt button {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #cbd5e1;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .as-belt button.active {
+    border-color: #fbbf24;
+    color: #fbbf24;
+    background: #1e293b;
+  }
+  .as-gear-picker-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .as-gear-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .as-gear-row:hover {
+    border-color: #fbbf24;
+    background: #172554;
+  }
+  /* Always hide the old native bottom dock bar behind our new belt */
+  #bottomNav,
+  .bottom-nav,
+  footer,
+  nav[class*="fixed"][class*="bottom-"],
+  div[class*="fixed"][class*="bottom-"]:not(#aetherBelt) {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+
 <script>
 /* === AETHERBOUND_UI_SANCTUM_V1 === */
 (function () {
+  const DEFAULT_ROSTER = [
+    { id: 'sin',    name: 'Sin',    lv: 20, job: 'Sin Sovereign', apt: 100, hp: 1420, atk: 248, def: 210, spd: 118, crit: 24, throw: 6, mov: 5, di: 'Aggressive Burst', uniqueNoWeapon: true },
+    { id: 'marcus', name: 'Marcus', lv: 20, job: 'Vanguard',      apt: 95,  hp: 1680, atk: 210, def: 268, spd: 96,  crit: 15, throw: 7, mov: 4, di: 'Protect Allies',   uniqueNoWeapon: false },
+    { id: 'elena',  name: 'Elena',  lv: 20, job: 'Arcane Mage',   apt: 98,  hp: 1180, atk: 262, def: 168, spd: 108, crit: 22, throw: 5, mov: 4, di: 'AOE Focus',        uniqueNoWeapon: false },
+    { id: 'vex',    name: 'Vex',    lv: 11, job: 'Shinobi',       apt: 92,  hp: 940,  atk: 192, def: 138, spd: 132, crit: 28, throw: 6, mov: 5, di: 'Flank Backstab',   uniqueNoWeapon: false },
+  ];
+
+  const DEFAULT_ITEMS = [
+    { id: 'windstep_ring', name: 'Windstep Stride Ring', type: 'Accessory', rarity: 'Gold',   lv: 0, atk: 12, def: 12, spd: 28, mov: 1, locked: true },
+    { id: 'aegis_blade',   name: 'Aegis Sunblade',       type: 'Weapon',    rarity: 'Gold',   lv: 2, atk: 68, def: 18, spd: 8,  mov: 0, locked: false },
+    { id: 'excalibur',     name: 'Excalibur Edge',       type: 'Weapon',    rarity: 'Purple', lv: 0, atk: 54, def: 10, spd: 12, mov: 0, locked: false },
+    { id: 'nether_censer', name: 'Nether Censer',        type: 'Weapon',    rarity: 'Purple', lv: 0, atk: 46, def: 24, spd: 14, mov: 0, locked: false },
+    { id: 'riot_wraps',    name: 'Riot Knuckle Wraps',   type: 'Weapon',    rarity: 'Green',  lv: 0, atk: 28, def: 12, spd: 22, mov: 0, locked: false },
+    { id: 'valk_ring',     name: 'Valkyrie Wing Ring',   type: 'Accessory', rarity: 'Gold',   lv: 0, atk: 25, def: 25, spd: 25, mov: 0, locked: false },
+    { id: 'abyss_orb',     name: 'Abyssal Focus Orb',    type: 'Accessory', rarity: 'Purple', lv: 0, atk: 32, def: 16, spd: 18, mov: 0, locked: false },
+    { id: 'signet_band',   name: 'Signet Band',          type: 'Accessory', rarity: 'Green',  lv: 0, atk: 14, def: 14, spd: 10, mov: 0, locked: false },
+    { id: 'shadow_boots',  name: 'Shadowstep Boots',     type: 'Accessory', rarity: 'Blue',   lv: 0, atk: 10, def: 16, spd: 26, mov: 0, locked: false },
+  ];
+
   const JOB_SKILLS = {
     'Valkyrie': [
-      { name: 'Aegis Thrust', desc: 'A Phys Damage - Piercing lance strike that ignores 25% DEF and grants self +15% DEF for 2T.' },
-      { name: 'Skyfall Dive', desc: 'S Wind Damage - 2T Duration - 1T Cooldown - Leaps high and crashes down in a Cross AoE, knocking enemies back 1 tile.' },
-      { name: 'Valkyrie Oath', desc: 'SS Buff - 3T Duration - 2T Cooldown - Raises all allies ATK & DEF by 40% for 3T and restores 15% HP.' },
+      { name: 'Skyward Thrust', rank: 'S ★',  desc: 'Range 2 • Single. Launches a piercing aerial lance for {MULT}x ATK that ignores {PCT}% DEF and deals bonus damage to armored foes.' },
+      { name: 'Aegis Ward',     rank: 'A',    desc: 'Self / Ally • Buff. Projects a golden barrier that raises DEF by {PCT}% and reduces incoming ranged damage for 2 turns.' },
+      { name: 'Valkyrie Dive',  rank: 'SS ★', desc: 'Range 3 • Leap. Soars over obstacles to slam a target for {MULT}x ATK, knocking adjacent enemies back 1 tile.' },
     ],
     'Shinobi': [
-      { name: 'Shadow Step', desc: 'B Dark Damage - 1T Duration - Blink behind target within 3 tiles. CRIT Rate +35% on this attack.' },
-      { name: 'Kunai Flurry', desc: 'S Phys Damage - 1T Cooldown - Fires 3–5 rapid blades hitting random enemies in range for 0.6× each.' },
-      { name: 'Smoke Veil', desc: 'A Utility - 2T Duration - 2T Cooldown - Shrouds self in shadow. Evasion +50% and immune to counterattacks for 2T.' },
+      { name: 'Shadow Step',    rank: 'SS ★', desc: 'Range 3 • Blink. Teleports behind the target and delivers a guaranteed-crit backstab for {MULT}x ATK.' },
+      { name: 'Twin Shuriken',  rank: 'S',    desc: 'Range 3 • Multi-Hit. Hurls two razored stars that strike twice at {MULT}x ATK each and apply Bleed.' },
+      { name: 'Smoke Veil',     rank: 'A',    desc: 'Self • Stealth. Blankets the tile in shadow, granting +{PCT}% evasion and +1 MOV for 2 turns.' },
     ],
     'Arcane Mage': [
-      { name: 'Arc Bolt', desc: 'B Star Damage - Fires a crackling bolt at a single target with +20% damage vs. Armored.' },
-      { name: 'Fire Cyclone', desc: 'S Fire Damage - 2T Duration - 1T Cooldown - Engulfs a 3×3 area in flames, inflicting Burn (-10% HP/T) for 2T.' },
-      { name: 'Hex Burst', desc: 'SS Star Damage - 3T Duration - 1T Cooldown - Meteors rain down dealing random damage, hitting random enemies 3–5 times. Increases own ATK by 80% for 3T.' },
+      { name: 'Aether Bolt',    rank: 'A',    desc: 'Range 4 • Single. Fires a condensed bolt of mana for {MULT}x ATK with bonus damage against low-RES foes.' },
+      { name: 'Gravity Well',   rank: 'S ★',  desc: 'Range 4 • AoE. Pulls enemies within 1 tile inward and deals {MULT}x ATK dark-element damage.' },
+      { name: 'Astral Surge',   rank: 'SS ★', desc: 'Range 3 • Cross. Unleashes a radiant cross blast dealing {MULT}x ATK and lowering enemy DEF by {PCT}%.' },
     ],
     'Shadow Scavenger': [
-      { name: 'Backstab', desc: 'A Dark Damage - Deals 2.2× damage when attacking from behind or flank.' },
-      { name: 'Lockpick Strike', desc: 'B Phys Damage - 2T Duration - 1T Cooldown - Strips 1 random buff and lowers target DEF by 30% for 2T.' },
-      { name: 'Loot Snatch', desc: 'A Utility - 2T Cooldown - Strikes target and steals extra HL or a crafting shard on hit.' },
+      { name: 'Pilfer Strike',  rank: 'A',    desc: 'Range 1 • Single. Strikes for {MULT}x ATK and steals {PCT}% HL or drops bonus loot from weakened foes.' },
+      { name: 'Ambush Fang',    rank: 'S ★',  desc: 'Range 2 • Backstab. Lunges from shadow for {MULT}x ATK with +{PCT}% bonus damage against debuffed targets.' },
+      { name: 'Night Reap',     rank: 'SS ★', desc: 'Range 2 • Sweep. Slashes in a dark arc for {MULT}x ATK, restoring HP equal to {PCT}% of damage dealt.' },
     ],
-    'Ursine Barbarian': [
-      { name: 'Glacial Cleave', desc: 'A Ice Damage - 1T Duration - Wide 3-tile horizontal sweep. Slows hit enemies (-2 Move) for 1T.' },
-      { name: 'Roar Break', desc: 'S Debuff - 3T Duration - 2T Cooldown - Intimidates all enemies within 2 tiles, lowering ATK & DEF by 35% for 3T.' },
-      { name: 'Titanic Slam', desc: 'SS Phys Damage - 1T Cooldown - Massive overhead smash dealing 3.0× damage with 2-tile knockback.' },
+    'Vanguard': [
+      { name: 'Shield Bash',    rank: 'S',    desc: 'Range 1 • Knockback. Slams a target with a tower shield for {MULT}x ATK, pushing them back 2 tiles.' },
+      { name: 'Iron Bulwark',   rank: 'SS ★', desc: 'Self • Stance. Roots in place to boost DEF by {PCT}% and intercept attacks for adjacent allies.' },
+      { name: 'Rallying Cry',   rank: 'A',    desc: 'Aura • Buff. Inspires allies within 2 tiles, boosting ATK and DEF by {PCT}% for 2 turns.' },
     ],
   };
 
-  const REINCARNATION_TIERS = [
-    { id: 'dim', name: 'Dim Ember', pts: 12, bankPct: 50, souls: 100 },
-    { id: 'kindled', name: 'Kindled Spark', pts: 24, bankPct: 75, souls: 500 },
-    { id: 'tempered', name: 'Tempered Flame', pts: 38, bankPct: 90, souls: 2000 },
-    { id: 'radiant', name: 'Radiant Core', pts: 55, bankPct: 100, souls: 8000 },
-    { id: 'transcendent', name: 'Transcendent Soul', pts: 80, bankPct: 100, souls: 25000 },
-  ];
+  const EMBER_TIERS = ['Dim Ember', 'Kindled Ember', 'Blazing Ember', 'Sovereign Ember'];
+  const JOB_CLASSES = Object.keys(JOB_SKILLS);
+  const DI_PRESETS = ['Aggressive Burst', 'Protect Allies', 'AOE Focus', 'Flank Backstab', 'Balanced'];
+  const RARITIES = ['Green', 'Blue', 'Purple', 'Gold'];
 
-  const ALL_SKILL_DESCS = {};
-  Object.values(JOB_SKILLS).forEach((arr) => arr.forEach((s) => { ALL_SKILL_DESCS[s.name] = s.desc; }));
-
-  function formatSkillDesc(desc) {
-    return String(desc || '')
-      .replace(/0T Duration\s*-\s*/gi, '')
-      .replace(/0T Cooldown\s*-\s*/gi, '')
-      .trim();
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed || fallback;
+    } catch (_e) {
+      return fallback;
+    }
   }
 
-  function calcSkillTemperCost(curLv, targetLv) {
-    let hl = 0;
-    let souls = 0;
-    for (let lv = curLv; lv < targetLv; lv++) {
-      hl += Math.round(500 * Math.pow(1.45, lv - 1));
-      souls += Math.round(120 * Math.pow(1.38, lv - 1));
-    }
-    return { hl, souls };
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_e) {}
   }
 
   function getRoster() {
-    const st = window.GameState || window.state || {};
-    if (Array.isArray(st.roster) && st.roster.length) return st.roster;
-    if (Array.isArray(window.App?.state?.roster) && window.App.state.roster.length) return window.App.state.roster;
-    return [
-      { id: 'sin', visualId: 'sin_tan_female', name: 'Sin', level: 20, role: 'Sin Sovereign', apt: 100, exp: 1600, maxExp: 2000, bankedLv: 0, hp: 1126, atk: 252, def: 189, spd: 134, crit: 33, throwRange: 9, di: 'Balanced Tactical', skills: [{ name: 'Severance Scythe', level: 1, desc: 'A Phys Damage - Wide cleave dealing 1.35× ATK.' }, { name: 'Reality Fracture', level: 1, desc: 'S Star Damage - Line rift dealing 1.85× ATK.' }, { name: '[Ex] Advent of Destruction', level: 3, desc: 'SS Star Damage - 1T Cooldown - 11-hit cataclysm (10×10% + 100% finisher) with 2-tile knockback.' }] },
-      { id: 'marcus', visualId: 'marcus', name: 'Marcus', level: 20, role: 'Vanguard', apt: 95, exp: 920, maxExp: 2000, bankedLv: 1, hp: 1340, atk: 210, def: 245, spd: 102, crit: 18, throwRange: 7, di: 'Guard Frontline', skills: [{ name: 'Shield Bash', level: 1, desc: 'B Phys Damage - Heavy strike with 1-tile knockback.' }] },
-      { id: 'elena', visualId: 'elena', name: 'Elena', level: 20, role: 'Arcane Wife', apt: 98, exp: 1200, maxExp: 2000, bankedLv: 0, hp: 890, atk: 268, def: 140, spd: 126, crit: 24, throwRange: 5, di: 'AoE Burst', skills: [{ name: 'Fire Cyclone', level: 2, desc: JOB_SKILLS['Arcane Mage'][1].desc }, { name: 'Hex Burst', level: 1, desc: JOB_SKILLS['Arcane Mage'][2].desc }] },
-      { id: 'vex', visualId: 'vex', name: 'Vex', level: 11, role: 'Shinobi', apt: 92, exp: 400, maxExp: 1100, bankedLv: 0, hp: 720, atk: 184, def: 112, spd: 158, crit: 38, throwRange: 6, di: 'Flank Assassin', skills: [{ name: 'Shadow Step', level: 1, desc: JOB_SKILLS['Shinobi'][0].desc }] },
-    ];
+    return DEFAULT_ROSTER;
   }
 
-  function resolvePortraitSrc(u, mode) {
-    if (!u) return '';
-    const keys = [u.visualId, u.id, String(u.name || '').toLowerCase()].filter(Boolean);
-    try {
-      const sb = window.SpriteBakery;
-      const map = mode === 'sprite' ? sb?.externalSprites : sb?.externalPortraits;
-      if (map) {
-        for (const k of keys) {
-          if (map[k] && map[k].src) return map[k].src;
-        }
-      }
-      if (mode !== 'sprite' && sb && typeof sb.getIllustratedCutInPortrait === 'function') {
-        const gen = sb.getIllustratedCutInPortrait(u.palette, u.classId, u.hueShift || 0, u.visualId);
-        if (gen) return gen;
-      }
-    } catch (_e) {}
-    const imgs = document.querySelectorAll('img');
-    for (const img of imgs) {
-      const src = (img.getAttribute('src') || '').toLowerCase();
-      if (!src) continue;
-      const isSpriteImg = src.includes('sprite') || src.includes('_idle');
-      if (mode === 'sprite' && !isSpriteImg) continue;
-      if (mode !== 'sprite' && isSpriteImg) continue;
-      if (keys.some((k) => k && src.includes(String(k).toLowerCase()))) return img.src;
-    }
-    return mode === 'sprite'
-      ? `assets/sprites/${keys[0]}_idle.png`
-      : `assets/portraits/${keys[0]}.jpg`;
-  }
-
-  function getAccountRankBadge(roster, u, statKey) {
-    const vals = roster.map((r) => Number(r[statKey] || 0)).sort((a, b) => b - a);
-    const rank = vals.indexOf(Number(u[statKey] || 0)) + 1;
-    if (rank === 1) return '👑 #1';
-    if (rank === 2) return '🥈 #2';
-    return `#${rank}`;
-  }
-
-  function closeAllOverlays() {
-    ['aetherSanctumOverlay', 'aetherUnitsOverlay', 'aetherItemsOverlay', 'aetherSummonOverlay', 'aetherForgeOverlay'].forEach((id) => {
+  function hideAllOverlays() {
+    document.body.classList.remove('as-overlay-open');
+    ['unitsMobileOverlay', 'sanctumMobileOverlay', 'itemsMobileOverlay', 'forgeMobileOverlay', 'summonMobileOverlay'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
-    if (window.SanctumMobileUI) window.SanctumMobileUI.isOpen = false;
-    if (window.UnitsMobileUI) window.UnitsMobileUI.isOpen = false;
-    updateActiveBeltBtn('');
   }
 
-  function updateActiveBeltBtn(activeKey) {
-    document.querySelectorAll('.aether-skinny-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.route === activeKey);
+  function setBeltActive(tab) {
+    const belt = document.getElementById('aetherBelt');
+    if (!belt) return;
+    belt.querySelectorAll('button').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
     });
   }
 
-  function openNativeSkinsOrPicker(u) {
-    const btns = Array.from(document.querySelectorAll('button, a'));
-    const assetsBtn = btns.find((b) => /assets|packs|skins/i.test(b.textContent || ''));
-    if (assetsBtn) {
-      closeAllOverlays();
-      assetsBtn.click();
-      return;
-    }
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = () => {
-      const file = input.files && input.files[0];
-      if (!file || !u) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (window.SpriteBakery) {
-          window.SpriteBakery.externalPortraits = window.SpriteBakery.externalPortraits || {};
-          window.SpriteBakery.externalPortraits[u.visualId || u.id] = { src: reader.result };
-        }
-        if (window.UnitsMobileUI?.isOpen) window.UnitsMobileUI.render();
-        if (window.SanctumMobileUI?.isOpen) window.SanctumMobileUI.render();
-      };
-      reader.readAsDataURL(file);
-    };
-    input.click();
-  }
-
-  window.SanctumMobileUI = {
-    isOpen: false,
-    activePage: 'stats',
-    selectedId: null,
-    previewMode: 'portrait',
-    tierId: 'dim',
-    jobName: 'Valkyrie',
-    openJob: 'Valkyrie',
-    opacity: 0.96,
-    skillTargets: {},
-
-    open(unitId) {
-      closeAllOverlays();
-      const roster = getRoster();
-      this.selectedId = unitId || this.selectedId || roster[0]?.id;
-      this.isOpen = true;
-      this.ensureOverlay();
-      this.render();
-      document.getElementById('aetherSanctumOverlay').style.display = 'flex';
-      updateActiveBeltBtn('sanctum');
-    },
-    close() {
-      this.isOpen = false;
-      const el = document.getElementById('aetherSanctumOverlay');
-      if (el) el.style.display = 'none';
-      updateActiveBeltBtn('');
-    },
-    ensureOverlay() {
-      if (document.getElementById('aetherSanctumOverlay')) return;
-      const div = document.createElement('div');
-      div.id = 'aetherSanctumOverlay';
-      document.body.appendChild(div);
-    },
-    submitChanges() {
-      const roster = getRoster();
-      const u = roster.find((x) => x.id === this.selectedId) || roster[0];
-      if (!u) return;
-      Object.keys(this.skillTargets).forEach((skName) => {
-        const tgt = this.skillTargets[skName];
-        if (!Array.isArray(u.skills)) u.skills = [];
-        const existing = u.skills.find((s) => s.name === skName);
-        if (existing) existing.level = tgt;
-        else u.skills.push({ name: skName, level: tgt, desc: ALL_SKILL_DESCS[skName] || '' });
-      });
-      this.skillTargets = {};
-      this.render();
-    },
-    render() {
-      const el = document.getElementById('aetherSanctumOverlay');
-      if (!el) return;
-      const roster = getRoster();
-      const u = roster.find((x) => x.id === this.selectedId) || roster[0];
-      const src = resolvePortraitSrc(u, this.previewMode);
-      const tier = REINCARNATION_TIERS.find((t) => t.id === this.tierId) || REINCARNATION_TIERS[0];
-      el.style.background = `rgba(2, 6, 23, ${this.opacity})`;
-
-      const rightHtml = this.activePage === 'stats'
-        ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <strong style="color:#fbbf24;font-size:15px;">Reincarnation Stat Allocation</strong>
-            <span style="font-size:12px;color:#34d399;font-weight:700;">Pts: ${tier.pts}/${tier.pts} • Bank ${tier.bankPct}%</span>
-          </div>
-          ${[['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'], ['spd', 'SPD'], ['crit', 'CRIT']].map(([k, lbl]) => `
-            <div style="margin-bottom:12px;">
-              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                <span><strong>${lbl}</strong> ${u[k] || 0} <span class="as-rank-pill">${getAccountRankBadge(roster, u, k)}</span></span>
-                <span style="color:#34d399;">+0</span>
-              </div>
-              <input type="range" min="0" max="${tier.pts}" value="0" style="width:100%;accent-color:#10b981;" />
-            </div>
-          `).join('')}
-        `
-        : `
-          <strong style="color:#fbbf24;font-size:15px;display:block;margin-bottom:10px;">Job Skill Accordion & Temper Sliders</strong>
-          ${Object.keys(JOB_SKILLS).map((job) => {
-            const isOpen = this.openJob === job;
-            const isMastered = job === 'Valkyrie';
-            return `
-              <div style="margin-bottom:8px;border:1px solid #334155;border-radius:10px;overflow:hidden;">
-                <button onclick="SanctumMobileUI.openJob='${isOpen ? '' : job}';SanctumMobileUI.render();" style="width:100%;padding:9px 12px;background:#1e293b;color:#f8fafc;border:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;">
-                  <span>${isOpen ? '−' : '+'} ${job}</span>
-                  ${isMastered ? '<span class="as-mastered">★ MASTERED</span>' : '<span style="font-size:11px;color:#94a3b8;">1/3</span>'}
-                </button>
-                ${isOpen ? `<div style="padding:10px;background:#0f172a;">
-                  ${JOB_SKILLS[job].map((sk) => {
-                    const live = (u.skills || []).find((s) => s.name === sk.name);
-                    const curLv = live ? (live.level || 1) : 1;
-                    const tgtLv = this.skillTargets[sk.name] || curLv;
-                    const cost = calcSkillTemperCost(curLv, tgtLv);
-                    return `
-                      <div class="as-skill-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                          <strong>${sk.name}</strong>
-                          <span style="color:#fbbf24;font-size:12px;font-weight:800;">Lv.${curLv} → Lv.${tgtLv}</span>
-                        </div>
-                        <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">${formatSkillDesc(sk.desc)}</div>
-                        <input type="range" min="${curLv}" max="10" value="${tgtLv}" oninput="SanctumMobileUI.skillTargets['${sk.name}']=Number(this.value);SanctumMobileUI.render();" style="width:100%;accent-color:#f59e0b;" />
-                        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:4px;">
-                          <span>Temper Cost: <strong style="color:#fbbf24;">${cost.hl.toLocaleString()} HL</strong> + <strong style="color:#c084fc;">${cost.souls.toLocaleString()} Souls</strong></span>
-                          <span>Max Lv.10</span>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>` : ''}
-              </div>
-            `;
-          }).join('')}
-        `;
-
-      el.innerHTML = `
-        <div class="as-header">
-          <div class="as-header-left">
-            <button class="as-btn" onclick="SanctumMobileUI.close();">◀ Back</button>
-            <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong></span>
-          </div>
-          <div class="as-header-right">
-            <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">Opacity
-              <input type="range" min="0.5" max="1" step="0.02" value="${this.opacity}" oninput="SanctumMobileUI.opacity=Number(this.value);document.getElementById('aetherSanctumOverlay').style.background='rgba(2,6,23,'+this.value+')';" />
-            </label>
-            <button class="as-btn as-btn-purple" onclick="SanctumMobileUI.activePage=SanctumMobileUI.activePage==='stats'?'skills':'stats';SanctumMobileUI.render();">${this.activePage === 'stats' ? 'Skills →' : '← Stats'}</button>
-          </div>
-        </div>
-        <div class="as-body" style="grid-template-columns:minmax(140px,180px) minmax(260px,1fr) minmax(300px,1.2fr);">
-          <div class="as-panel">
-            <div class="as-roster-grid">
-              ${roster.map((r) => `
-                <button class="as-roster-tile ${r.id === u.id ? 'active' : ''}" onclick="SanctumMobileUI.selectedId='${r.id}';SanctumMobileUI.skillTargets={};SanctumMobileUI.render();">
-                  <span style="font-size:10px;color:#fbbf24;text-align:left;">L${r.level}</span>
-                  <span>${r.name}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-          <div class="as-panel" style="display:flex;flex-direction:column;gap:8px;">
-            <div>
-              <label class="as-field-label">Reincarnation Tier:</label>
-              <select class="as-select" onchange="SanctumMobileUI.tierId=this.value;SanctumMobileUI.render();">
-                ${REINCARNATION_TIERS.map((t) => `<option value="${t.id}" ${t.id === this.tierId ? 'selected' : ''}>${t.name} (+${t.pts} pts • ${t.souls} Souls)</option>`).join('')}
-              </select>
-            </div>
-            <div class="as-portrait-box">
-              ${src ? `<img class="as-portrait-art ${this.previewMode === 'sprite' ? 'sprite-mode' : ''}" src="${src}" onerror="this.style.display='none'" />` : ''}
-              <div class="as-portrait-scrim"></div>
-              <div class="as-portrait-actions">
-                <button class="as-icon-btn" title="Toggle Portrait / Sprite" onclick="SanctumMobileUI.previewMode=SanctumMobileUI.previewMode==='portrait'?'sprite':'portrait';SanctumMobileUI.render();">⇆</button>
-                <button class="as-icon-btn" title="Skins / Local Assets" onclick="window.__openSkinsForCurrent('sanctum');">👕</button>
-              </div>
-              <div class="as-portrait-meta">
-                <div style="font-size:18px;font-weight:900;">${u.name}</div>
-                <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${u.level} • ${u.role || 'Unit'} • Apt ${u.apt || 100}%</div>
-                <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">EXP: ${u.exp || 0} / ${u.maxExp || 1000} • Banked: ${u.bankedLv || 0} Lv</div>
-              </div>
-            </div>
-            <div>
-              <label class="as-field-label">Combat Job:</label>
-              <select class="as-select" onchange="SanctumMobileUI.jobName=this.value;">
-                ${Object.keys(JOB_SKILLS).map((j) => `<option value="${j}" ${j === this.jobName ? 'selected' : ''}>${j}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="as-panel">${rightHtml}</div>
-        </div>
-        <button class="as-floating-submit" onclick="SanctumMobileUI.submitChanges();">${this.activePage === 'stats' ? 'Reincarnate' : 'Submit'}</button>
-      `;
-    },
-  };
-
-  window.UnitsMobileUI = {
-    isOpen: false,
-    selectedId: null,
-    previewMode: 'portrait',
-    showSkillsView: false,
-    gearLean: 'Balanced',
-
-    open(unitId) {
-      closeAllOverlays();
-      const roster = getRoster();
-      this.selectedId = unitId || this.selectedId || roster[0]?.id;
-      this.isOpen = true;
-      this.ensureOverlay();
-      this.render();
-      document.getElementById('aetherUnitsOverlay').style.display = 'flex';
-      updateActiveBeltBtn('units');
-    },
-    close() {
-      this.isOpen = false;
-      const el = document.getElementById('aetherUnitsOverlay');
-      if (el) el.style.display = 'none';
-      updateActiveBeltBtn('');
-    },
-    handleBack() {
-      if (this.showSkillsView) {
-        this.showSkillsView = false;
-        this.render();
-        return;
-      }
-      this.close();
-    },
-    ensureOverlay() {
-      if (document.getElementById('aetherUnitsOverlay')) return;
-      const div = document.createElement('div');
-      div.id = 'aetherUnitsOverlay';
-      document.body.appendChild(div);
-    },
-    render() {
-      const el = document.getElementById('aetherUnitsOverlay');
-      if (!el) return;
-      const roster = getRoster();
-      const u = roster.find((x) => x.id === this.selectedId) || roster[0];
-      const src = resolvePortraitSrc(u, this.previewMode);
-
-      const diOptions = ['Balanced Tactical', 'AoE Burst', 'Guard Frontline', 'Flank Assassin', 'Support Healer'];
-      const uniqueDi = Array.from(new Set(diOptions));
-      const skills = Array.isArray(u.skills) && u.skills.length ? u.skills : [{ name: 'Basic Strike', level: 1, desc: 'C Phys Damage - Standard melee attack.' }];
-
-      el.innerHTML = `
-        <div class="as-header">
-          <div class="as-header-left">
-            <button class="as-btn" onclick="UnitsMobileUI.handleBack();">◀ Back</button>
-            <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">Units</strong></span>
-          </div>
-  window.ItemsMobileUI = {
-    isOpen: false,
-    filter: 'all',
-    selectedIdx: 0,
-
-    getItems() {
-      const st = window.GameState || window.state || window.App?.state || {};
-      const live = st.inventory || st.items || st.gear || [];
-      if (Array.isArray(live) && live.length) return live;
-      return [
-        { name: 'Excalibur Edge +1', cat: 'weapon', rarity: 'Blue', assigned: 'Sin', hp: 95, atk: 55, def: 24, spd: 21, crit: 4, throwRange: 2, locked: true },
-        { name: 'Aegis Sunblade +2', cat: 'weapon', rarity: 'Gold', assigned: 'Marcus', hp: 110, atk: 48, def: 40, spd: 12, crit: 6, throwRange: 1, locked: true },
-        { name: 'Nether Censer +6', cat: 'weapon', rarity: 'Purple', assigned: 'Elena', hp: 70, atk: 88, def: 18, spd: 19, crit: 9, throwRange: 1, locked: true },
-        { name: 'Cinder Claws +1', cat: 'weapon', rarity: 'Green', assigned: 'Vex', hp: 45, atk: 42, def: 14, spd: 32, crit: 12, throwRange: 2, locked: true },
-        { name: 'Valkyrie Winged Helm', cat: 'armor', rarity: 'Blue', assigned: 'Sin', hp: 120, atk: 10, def: 46, spd: 14, crit: 2, throwRange: 0, locked: false },
-        { name: 'Aegis Tactical Plate', cat: 'armor', rarity: 'Blue', assigned: 'Marcus', hp: 210, atk: 0, def: 78, spd: 4, crit: 0, throwRange: 0, locked: false },
-        { name: 'Shadowstep Boots', cat: 'armor', rarity: 'Green', assigned: 'Vex', hp: 65, atk: 8, def: 22, spd: 38, crit: 5, throwRange: 1, locked: false },
-        { name: 'Valkyrie Wing Ring', cat: 'acc', rarity: 'Blue', assigned: 'Sin', hp: 55, atk: 18, def: 18, spd: 20, crit: 8, throwRange: 1, locked: false },
-        { name: 'Abyssal Focus Orb', cat: 'acc', rarity: 'Purple', assigned: 'Elena', hp: 40, atk: 34, def: 12, spd: 15, crit: 11, throwRange: 0, locked: false },
-      ];
-    },
-
-    open() {
-      closeAllOverlays();
-      this.isOpen = true;
-      let el = document.getElementById('aetherItemsOverlay');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'aetherItemsOverlay';
-        document.body.appendChild(el);
-      }
-      this.render();
-      el.style.display = 'flex';
-      updateActiveBeltBtn('items');
-    },
-
-    close() {
-      this.isOpen = false;
-      const el = document.getElementById('aetherItemsOverlay');
-      if (el) el.style.display = 'none';
-      updateActiveBeltBtn('');
-    },
-
-    render() {
-      const el = document.getElementById('aetherItemsOverlay');
-      if (!el) return;
-      const all = this.getItems();
-      const filtered = this.filter === 'all' ? all : all.filter((it) => (it.cat || it.type || '').toLowerCase().startsWith(this.filter));
-      const item = filtered[this.selectedIdx] || filtered[0] || all[0];
-
-      const rarityColor = (r) => ({ Gold: '#fbbf24', Purple: '#c084fc', Blue: '#38bdf8', Green: '#34d399' }[r] || '#94a3b8');
-
-      el.innerHTML = `
-        <div class="as-header">
-          <div class="as-header-left">
-            <button class="as-btn" onclick="ItemsMobileUI.close();">◀ Back</button>
-            <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">Items &amp; Armory</strong></span>
-          </div>
-          <div class="as-header-right" style="flex-wrap:wrap;">
-            ${[['all', 'All Gear'], ['weapon', 'Weapons'], ['armor', 'Armor'], ['acc', 'Accessories']].map(([k, lbl]) => `
-              <button class="as-btn ${this.filter === k ? 'as-btn-gold' : ''}" onclick="ItemsMobileUI.filter='${k}';ItemsMobileUI.selectedIdx=0;ItemsMobileUI.render();">${lbl}</button>
-            `).join('')}
-            <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('forge');">Altar &amp; Forge ⚒</button>
-          </div>
-        </div>
-        <div class="as-body" style="grid-template-columns:minmax(280px,1.35fr) minmax(260px,1fr);">
-          <div class="as-panel">
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;">
-              ${filtered.map((it, idx) => `
-                <button onclick="ItemsMobileUI.selectedIdx=${idx};ItemsMobileUI.render();" style="text-align:left;padding:10px;border-radius:10px;background:#1e293b;border:1px solid ${idx === this.selectedIdx ? '#fbbf24' : '#334155'};color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;gap:6px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;">
-                    <span style="color:${rarityColor(it.rarity)};">${it.rarity || 'Common'}</span>
-                    <span style="color:#cbd5e1;">${it.assigned || 'Bag'}</span>
-                  </div>
-                  <div style="font-size:12px;font-weight:800;line-height:1.25;">${it.name}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-          <div class="as-panel" style="display:flex;flex-direction:column;gap:12px;">
-            ${item ? `
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:10px;">
-                <div>
-                  <div style="font-size:18px;font-weight:900;">${item.name}</div>
-                  <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Assigned: <strong style="color:#34d399;">${item.assigned || 'Unassigned'}</strong> • Rarity: <strong style="color:${rarityColor(item.rarity)};">${item.rarity || 'Common'}</strong></div>
-                </div>
-                <span class="as-mastered">${item.locked ? '🔒 Locked' : 'Unlocked'}</span>
-              </div>
-              <div class="as-stat-grid">
-                ${[['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'], ['spd', 'SPD'], ['crit', 'CRIT'], ['throwRange', 'THROW']].map(([k, lbl]) => `
-                  <div class="as-stat-card">
-                    <div style="font-size:10px;color:#94a3b8;font-weight:700;">${lbl}</div>
-                    <div style="font-size:16px;font-weight:900;">+${item[k] || 0}${k === 'crit' ? '%' : ''}</div>
-                  </div>
-                `).join('')}
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;">
-                <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('items');">Enter Spire</button>
-                <button class="as-btn as-btn-gold" onclick="window.__openNativeRoute('forge');">Refine / Ascend</button>
-              </div>
-            ` : `<div style="color:#94a3b8;font-size:13px;">No items in this category.</div>`}
-          </div>
-        </div>
-      `;
-    },
-  };
-
-  function openSimpleOverlay(route, title) {
-    closeAllOverlays();
-    const id = 'aether' + route.charAt(0).toUpperCase() + route.slice(1) + 'Overlay';
+  function ensureOverlay(id) {
     let el = document.getElementById(id);
     if (!el) {
       el = document.createElement('div');
       el.id = id;
+      el.className = 'as-overlay';
+      el.style.display = 'none';
       document.body.appendChild(el);
     }
-    el.innerHTML = `
-      <div class="as-header">
-        <div class="as-header-left">
-          <button class="as-btn" onclick="document.getElementById('${id}').style.display='none';">◀ Back</button>
-          <span style="font-size:12px;color:#94a3b8;"><button onclick="window.__openNativeRoute('home');" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font:inherit;text-decoration:underline;">Home</button> &gt; <strong style="color:#fbbf24;">${title}</strong></span>
-        </div>
-        <button class="as-btn as-btn-purple" onclick="window.__openNativeRoute('${route}');">Open Full ${title}</button>
-      </div>
-      <div class="as-body" style="grid-template-columns:1fr;">
-        <div class="as-panel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;">
-          <div style="font-size:20px;font-weight:900;color:#fbbf24;">${title}</div>
-          <div style="font-size:13px;color:#cbd5e1;max-width:460px;">Unified ${title} chrome matching <strong>Units</strong> and <strong>Soul Sanctum</strong>. Click below to jump into your live ${title} inventory/banner actions.</div>
-          <button class="as-btn as-btn-gold" onclick="window.__openNativeRoute('${route}');">Launch ${title}</button>
-        </div>
-      </div>
-    `;
-    el.style.display = 'flex';
-    updateActiveBeltBtn(route);
+    return el;
   }
 
-  window.__openSkinsForCurrent = function (src) {
-    const roster = getRoster();
-    const id = src === 'sanctum' ? window.SanctumMobileUI.selectedId : window.UnitsMobileUI.selectedId;
-    const u = roster.find((r) => r.id === id) || roster[0];
-    openSkinsOrPicker(u);
-  };
-  function openSkinsOrPicker(u) { openNativeSkinsOrPicker(u); }
+  /* ==================== ITEMS MOBILE UI ==================== */
+  window.ItemsMobileUI = {
+    isOpen: false,
+    selectedId: 'windstep_ring',
+    filterType: 'All',
+    items: (function () {
+      const saved = loadJson('aether_ui_items_v1', DEFAULT_ITEMS);
+      const byId = Object.fromEntries(DEFAULT_ITEMS.map((d) => [d.id, d]));
+      const byName = Object.fromEntries(DEFAULT_ITEMS.map((d) => [d.name, d]));
+      return saved.map((it, idx) => {
+        const base = byId[it.id] || byName[it.name] || {};
+        return {
+          ...base,
+          ...it,
+          id: it.id || base.id || `item_${idx}`,
+          type: it.type || base.type || 'Accessory',
+        };
+      });
+    })(),
 
-  window.__openNativeRoute = function (route) {
-    closeAllOverlays();
-    if (window.App && typeof window.App.navigate === 'function') {
-      window.App.navigate(route);
+    getItems() {
+      return this.items;
+    },
+
+    saveItems() {
+      saveJson('aether_ui_items_v1', this.items);
+    },
+
+    open() {
+      hideAllOverlays();
+      document.body.classList.add('as-overlay-open');
+      this.isOpen = true;
+      setBeltActive('items');
+      const el = ensureOverlay('itemsMobileOverlay');
+      el.style.display = 'flex';
+      this.render();
+    },
+
+    selectItem(id) {
+      this.selectedId = id;
+      this.render();
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('itemsMobileOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    enterSpire() {
+      const sel = this.getItems().find((i) => i.id === this.selectedId) || this.getItems()[0];
+      const floorNum = sel ? (sel.lv || 0) + 1 : 1;
+      const overlay = document.getElementById('itemsMobileOverlay');
+      if (overlay) {
+        overlay.innerHTML = `
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#020617;color:#f8fafc;">
+            <div style="font-size:20px;font-weight:800;color:#fbbf24;">Entering Dreaming Spire…</div>
+            <div style="font-size:13px;color:#94a3b8;">${sel ? sel.name : 'TW001'} • Floor ${floorNum}</div>
+          </div>
+        `;
+      }
+      setBeltActive('quest');
+      if (window.App && typeof window.App.navigate === 'function') {
+        window.App.navigate('quest');
+      } else {
+        const qBtn = Array.from(document.querySelectorAll('button, a')).find(
+          (b) => !b.closest('#aetherBelt') && (b.textContent || '').trim().toLowerCase().includes('quest')
+        );
+        if (qBtn) qBtn.click();
+      }
+      setTimeout(() => {
+        const spireBtn = Array.from(document.querySelectorAll('button, a')).find((b) => {
+          if (b.closest('#aetherBelt')) return false;
+          const t = (b.textContent || '').trim().toLowerCase();
+          return t.includes('enter spire') || (t.includes('dreaming spire') && !t.includes('floor'));
+        });
+        if (spireBtn) {
+          spireBtn.click();
+          setTimeout(() => {
+            const launchBtn = Array.from(document.querySelectorAll('button, a')).find((b) => {
+              if (b.closest('#aetherBelt')) return false;
+              const t = (b.textContent || '').trim().toLowerCase();
+              return t.includes('enter tw001') || (t.includes('enter') && t.includes('floor'));
+            });
+            if (launchBtn) launchBtn.click();
+            hideAllOverlays();
+            this.isOpen = false;
+          }, 180);
+        } else {
+          hideAllOverlays();
+          this.isOpen = false;
+        }
+      }, 150);
+    },
+
+    render() {
+      const el = ensureOverlay('itemsMobileOverlay');
+      const allItems = this.getItems();
+      const items = this.filterType === 'All'
+        ? allItems
+        : allItems.filter((it) => it.type === this.filterType);
+      const sel = items.find((i) => i.id === this.selectedId) || items[0] || allItems[0];
+      if (sel) this.selectedId = sel.id;
+      const floorNum = sel ? (sel.lv || 0) + 1 : 1;
+
+      el.innerHTML = `
+        <div class="as-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Items</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="as-btn as-btn-purple" onclick="ItemsMobileUI.enterSpire();">Enter Spire (Floor ${floorNum})</button>
+            <button class="as-btn as-btn-gold" onclick="ForgeMobileUI.selectedId='${sel ? sel.id : ''}';ForgeMobileUI.open();">⚒ Open Soul Forge</button>
+          </div>
+        </div>
+        <div class="as-body">
+          <div class="as-panel" style="flex:1.2;overflow:auto;">
+            ${this.statusMsg ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:#020617;border:1px solid #a78bfa;color:#e9d5ff;font-size:12px;font-weight:700;">${this.statusMsg}</div>` : ''}
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              ${['All', 'Weapon', 'Accessory'].map((ft) => `
+                <button type="button" class="as-btn ${this.filterType === ft ? 'as-btn-gold' : ''}" data-filter-type="${ft}">${ft === 'All' ? 'All Gear' : ft === 'Weapon' ? 'Weapons' : 'Accessories'}</button>
+              `).join('')}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;">
+              ${items.map((it, idx) => `
+                <button type="button" data-item-id="${it.id}" data-item-idx="${idx}" style="text-align:left;padding:10px;border-radius:10px;background:${it.id === this.selectedId ? '#172554' : '#1e293b'};border:${it.id === this.selectedId ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
+                  <div style="font-size:11px;color:#fbbf24;font-weight:700;pointer-events:none;">${it.rarity} • +${it.lv || 0}</div>
+                  <div style="font-size:13px;font-weight:800;margin-top:2px;pointer-events:none;">${it.name}</div>
+                  ${it.mov ? `<div style="font-size:11px;color:#34d399;margin-top:4px;font-weight:700;pointer-events:none;">+${it.mov} MOV</div>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="as-panel" style="flex:0.9;justify-content:space-between;gap:12px;">
+            ${sel ? `
+              <div>
+                <div style="font-size:20px;font-weight:800;">${sel.name}</div>
+                <div style="font-size:12px;color:#fbbf24;font-weight:700;margin-top:2px;">${sel.type || 'Gear'} • ${sel.rarity} • +${sel.lv || 0}</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;font-weight:700;">
+                  <span>ATK +${sel.atk}</span>
+                  <span>DEF +${sel.def}</span>
+                  <span>SPD +${sel.spd}</span>
+                  ${sel.mov ? `<span style="color:#34d399;">MOV +${sel.mov}</span>` : ''}
+                </div>
+              </div>
+              <button class="as-btn as-btn-gold" style="padding:12px;" onclick="ForgeMobileUI.selectedId='${sel.id}';ForgeMobileUI.open();">⚒ Refine / Ascend</button>
+            ` : `<div style="color:#94a3b8;">Select an item to inspect.</div>`}
+          </div>
+        </div>
+      `;
+
+      el.onclick = (ev) => {
+        const filterBtn = ev.target.closest('[data-filter-type]');
+        if (filterBtn) {
+          this.filterType = filterBtn.getAttribute('data-filter-type');
+          this.render();
+          return;
+        }
+        const itemBtn = ev.target.closest('[data-item-id]');
+        if (itemBtn) {
+          const idx = Number(itemBtn.getAttribute('data-item-idx'));
+          const id = itemBtn.getAttribute('data-item-id') || (items[idx] && items[idx].id);
+          console.log('[Items] Selected:', id);
+          if (id) this.selectItem(id);
+        }
+      };
+    },
+  };
+
+  /* ==================== UNITS / ORPHANS MOBILE UI ==================== */
+  window.UnitsMobileUI = {
+    isOpen: false,
+    selectedId: 'sin',
+    activeSlot: null,
+    hideEquipped: false,
+    equippedMap: loadJson('aether_ui_equipped_v1', {}),
+
+    getUnitSlots(u) {
+      if (u && u.uniqueNoWeapon) {
+        return ['Accessory 1', 'Accessory 2', 'Accessory 3', 'Accessory 4'];
+      }
+      return ['Weapon', 'Accessory 1', 'Accessory 2', 'Accessory 3'];
+    },
+
+    getEquippedItemName(unitId, slot) {
+      const id = (this.equippedMap[unitId] && this.equippedMap[unitId][slot]) || '';
+      if (!id) return '';
+      const found = ItemsMobileUI.getItems().find((i) => i.id === id);
+      return found ? found.name : '';
+    },
+
+    isItemEquippedAnywhere(itemId) {
+      return Object.values(this.equippedMap).some((slots) => Object.values(slots || {}).includes(itemId));
+    },
+
+    getUnitStats(u) {
+      const base = {
+        hp: u.hp || 0,
+        atk: u.atk || 0,
+        def: u.def || 0,
+        spd: u.spd || 0,
+        crit: u.crit || 0,
+        mov: u.mov || 4,
+      };
+      const eq = this.equippedMap[u.id] || {};
+      const items = ItemsMobileUI.getItems();
+      Object.values(eq).forEach((itemId) => {
+        const it = items.find((i) => i.id === itemId);
+        if (!it) return;
+        base.atk += Number(it.atk || 0);
+        base.def += Number(it.def || 0);
+        base.spd += Number(it.spd || 0);
+        base.mov += Number(it.mov || 0);
+      });
+      return base;
+    },
+
+    getStatRankBadge(unitId, statKey) {
+      const roster = getRoster();
+      const ranked = roster
+        .map((r) => ({ id: r.id, val: this.getUnitStats(r)[statKey] || 0 }))
+        .sort((a, b) => b.val - a.val);
+      const idx = ranked.findIndex((entry) => entry.id === unitId);
+      if (idx === -1 || idx >= 10) return '';
+      const rank = idx + 1;
+      if (rank === 1) {
+        return `<span style="display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:900;color:#fbbf24;margin-left:4px;" title="Rank #1 in ${statKey.toUpperCase()}">👑 #1</span>`;
+      }
+      if (rank === 2) {
+        return `<span style="display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:900;color:#cbd5e1;margin-left:4px;" title="Rank #2 in ${statKey.toUpperCase()}">🥈 #2</span>`;
+      }
+      return `<span style="display:inline-flex;align-items:center;font-size:10px;font-weight:800;color:#94a3b8;margin-left:4px;" title="Top 10 Rank #${rank} in ${statKey.toUpperCase()}">#${rank}</span>`;
+    },
+
+    equipItemById(unitId, slot, itemId) {
+      if (!this.equippedMap[unitId]) this.equippedMap[unitId] = {};
+      if (!itemId) delete this.equippedMap[unitId][slot];
+      else this.equippedMap[unitId][slot] = itemId;
+      saveJson('aether_ui_equipped_v1', this.equippedMap);
+      const u = getRoster().find((r) => r.id === unitId);
+      if (u) {
+        const st = this.getUnitStats(u);
+        console.log(`[Units] ${u.name} stats updated — ATK ${st.atk}, DEF ${st.def}, SPD ${st.spd}, MOV ${st.mov}`);
+      }
+      this.activeSlot = null;
+      this.render();
+    },
+
+    optimize(unitId) {
+      const u = getRoster().find((r) => r.id === unitId);
+      if (!u) return;
+      const slots = this.getUnitSlots(u);
+      const items = ItemsMobileUI.getItems();
+      if (!this.equippedMap[unitId]) this.equippedMap[unitId] = {};
+      const used = new Set();
+      slots.forEach((slot) => {
+        const wantsWeapon = slot === 'Weapon';
+        const pool = items
+          .filter((it) => (wantsWeapon ? it.type === 'Weapon' : it.type !== 'Weapon') && !used.has(it.id))
+          .sort((a, b) => (b.atk + b.def + b.spd) - (a.atk + a.def + a.spd));
+        if (pool[0]) {
+          this.equippedMap[unitId][slot] = pool[0].id;
+          used.add(pool[0].id);
+        }
+      });
+      saveJson('aether_ui_equipped_v1', this.equippedMap);
+      this.render();
+    },
+
+    cycleUnit(dir) {
+      const roster = getRoster();
+      const idx = Math.max(0, roster.findIndex((r) => r.id === this.selectedId));
+      const next = roster[(idx + dir + roster.length) % roster.length];
+      this.selectedId = next.id;
+      this.activeSlot = null;
+      this.render();
+    },
+
+    open() {
+      hideAllOverlays();
+      document.body.classList.add('as-overlay-open');
+      this.isOpen = true;
+      setBeltActive('orphans');
+      const el = ensureOverlay('unitsMobileOverlay');
+      el.style.display = 'flex';
+      this.render();
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('unitsMobileOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    render() {
+      const el = ensureOverlay('unitsMobileOverlay');
+      const roster = getRoster();
+      const u = roster.find((r) => r.id === this.selectedId) || roster[0];
+      const st = this.getUnitStats(u);
+      const slots = this.getUnitSlots(u);
+      const items = ItemsMobileUI.getItems();
+
+      const slotPickerHtml = this.activeSlot ? (() => {
+        const wantsWeapon = this.activeSlot === 'Weapon';
+        const filtered = items.filter((it) => {
+          if (wantsWeapon && it.type !== 'Weapon') return false;
+          if (!wantsWeapon && it.type === 'Weapon') return false;
+          if (this.hideEquipped && this.isItemEquippedAnywhere(it.id)) return false;
+          return true;
+        });
+        return `
+          <div style="margin-top:12px;background:#020617;border:1px solid #334155;border-radius:10px;padding:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:800;color:#fbbf24;">Pick Gear: ${this.activeSlot}</span>
+              <label style="font-size:11px;color:#cbd5e1;display:flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" ${this.hideEquipped ? 'checked' : ''} onchange="UnitsMobileUI.hideEquipped=this.checked;UnitsMobileUI.render();" /> Hide Equipped
+              </label>
+            </div>
+            <div class="as-gear-picker-grid">
+              <button type="button" class="as-gear-row" style="border-color:#fb7185;background:#4c0519;" onclick="UnitsMobileUI.equipItemById('${u.id}','${this.activeSlot}','');">
+                <strong style="color:#fda4af;">Unequip Slot</strong>
+                <span style="font-size:11px;color:#fecdd3;">Clear</span>
+                <span style="font-size:11px;color:#fecdd3;">—</span>
+              </button>
+              ${filtered.map((it) => `
+                <button type="button" class="as-gear-row" onclick="UnitsMobileUI.equipItemById('${u.id}','${this.activeSlot}','${it.id}');">
+                  <strong>${it.name}</strong>
+                  <span style="font-size:11px;color:#fbbf24;">${it.rarity} +${it.lv || 0}</span>
+                  <span style="font-size:11px;color:#94a3b8;">ATK ${it.atk} • DEF ${it.def} • SPD ${it.spd}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      })() : '';
+
+      el.innerHTML = `
+        <div class="as-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Orphans</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="as-btn" onclick="UnitsMobileUI.cycleUnit(-1);">◀ Prev</button>
+            <button class="as-btn" onclick="UnitsMobileUI.cycleUnit(1);">Next ▶</button>
+            <button class="as-btn as-btn-purple" onclick="SanctumMobileUI.selectedId='${u.id}';SanctumMobileUI.open();">Skills &amp; D.I. →</button>
+          </div>
+        </div>
+        <div class="as-body">
+          <div class="as-panel as-roster-col">
+            <div class="as-roster-grid">
+              ${roster.map((r) => `
+                <button class="as-unit-tile ${r.id === u.id ? 'active' : ''}" onclick="UnitsMobileUI.selectedId='${r.id}';UnitsMobileUI.activeSlot=null;UnitsMobileUI.render();">
+                  <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${r.lv}</div>
+                  <div style="font-size:13px;font-weight:800;">${r.name}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="as-panel" style="flex:1;justify-content:flex-end;align-items:center;background:radial-gradient(circle at center,#1e1b4b,#020617);">
+            <div style="width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:20px;font-weight:800;">${u.name}</div>
+              <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.job} • Apt ${u.apt}%</div>
+            </div>
+          </div>
+          <div class="as-panel" style="flex:1.2;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-weight:800;color:#fbbf24;">Equipped Gear</span>
+              <button class="as-btn as-btn-gold" onclick="UnitsMobileUI.optimize('${u.id}');">Optimize</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">HP ${this.getStatRankBadge(u.id, 'hp')}</div><div style="font-weight:800;">${st.hp}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK ${this.getStatRankBadge(u.id, 'atk')}</div><div style="font-weight:800;">${st.atk}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF ${this.getStatRankBadge(u.id, 'def')}</div><div style="font-weight:800;">${st.def}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD ${this.getStatRankBadge(u.id, 'spd')}</div><div style="font-weight:800;">${st.spd}</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">CRIT ${this.getStatRankBadge(u.id, 'crit')}</div><div style="font-weight:800;">${st.crit}%</div></div>
+              <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV ${this.getStatRankBadge(u.id, 'mov')}</div><div style="font-weight:800;color:${st.mov > u.mov ? '#34d399' : '#f8fafc'};">${st.mov}</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+              ${slots.map((sl) => {
+                const eqName = this.getEquippedItemName(u.id, sl);
+                const isActive = this.activeSlot === sl;
+                return `
+                  <button type="button" onclick="UnitsMobileUI.activeSlot=${isActive ? 'null' : `'${sl}'`};UnitsMobileUI.render();" style="text-align:left;padding:10px;border-radius:10px;background:${isActive ? '#172554' : '#1e293b'};border:${isActive ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
+                    <div style="font-size:11px;color:#fbbf24;font-weight:700;">${sl}</div>
+                    <div style="font-size:13px;font-weight:800;margin-top:2px;">${eqName || 'Empty'}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${slotPickerHtml}
+          </div>
+        </div>
+      `;
+    },
+  };
+
+  /* ==================== SANCTUM MOBILE UI ==================== */
+  window.SanctumMobileUI = {
+    isOpen: false,
+    view: 'units', // 'units' | 'skills'
+    selectedId: 'sin',
+    openJob: 'Shadow Scavenger',
+    temper: loadJson('aether_sanctum_temper_v1', {}),
+    statSliders: loadJson('aether_sanctum_stats_v1', {}),
+    emberMap: loadJson('aether_sanctum_ember_v1', {}),
+    jobMap: loadJson('aether_sanctum_job_v1', {}),
+    diMap: loadJson('aether_sanctum_di_v1', {}),
+    statusMsg: '',
+
+    findMatchingJob(u) {
+      const jobs = Object.keys(JOB_SKILLS);
+      const saved = this.jobMap[u && u.id];
+      if (saved && JOB_SKILLS[saved]) return saved;
+      const target = String((u && u.job) || '').toLowerCase();
+      return jobs.find((j) => j.toLowerCase() === target || target.includes(j.toLowerCase())) || 'Valkyrie';
+    },
+
+    selectUnit(unitId) {
+      this.selectedId = unitId;
+      const u = getRoster().find((r) => r.id === unitId);
+      this.openJob = this.findMatchingJob(u);
+      this.statusMsg = '';
+      this.render();
+    },
+
+    getStatVal(unitId, statKey) {
+      if (!this.statSliders[unitId]) return 0;
+      return Number(this.statSliders[unitId][statKey] || 0);
+    },
+
+    setStatVal(unitId, statKey, val) {
+      if (!this.statSliders[unitId]) this.statSliders[unitId] = {};
+      this.statSliders[unitId][statKey] = Number(val);
+      this.render();
+    },
+
+    setEmber(unitId, tier) {
+      this.emberMap[unitId] = tier;
+      this.render();
+    },
+
+    setJob(unitId, job) {
+      this.jobMap[unitId] = job;
+      this.openJob = job;
+      this.render();
+    },
+
+    getTemper(unitId, skillName) {
+      return (this.temper[unitId] && this.temper[unitId][skillName]) || 0;
+    },
+
+    setTemper(unitId, skillName, val) {
+      if (!this.temper[unitId]) this.temper[unitId] = {};
+      this.temper[unitId][skillName] = Number(val);
+      this.render();
+    },
+
+    setDI(unitId, preset) {
+      this.diMap[unitId] = preset;
+      this.render();
+    },
+
+    saveAll() {
+      saveJson('aether_sanctum_temper_v1', this.temper);
+      saveJson('aether_sanctum_stats_v1', this.statSliders);
+      saveJson('aether_sanctum_ember_v1', this.emberMap);
+      saveJson('aether_sanctum_job_v1', this.jobMap);
+      saveJson('aether_sanctum_di_v1', this.diMap);
+      this.statusMsg = 'Saved Soul Sanctum unit build, sliders & skills!';
+      this.render();
+    },
+
+    open() {
+      hideAllOverlays();
+      document.body.classList.add('as-overlay-open');
+      this.isOpen = true;
+      setBeltActive('sanctum');
+      const u = getRoster().find((r) => r.id === this.selectedId) || getRoster()[0];
+      this.openJob = this.openJob || this.findMatchingJob(u);
+      const el = ensureOverlay('sanctumMobileOverlay');
+      el.style.display = 'flex';
+      this.render();
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('sanctumMobileOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    render() {
+      const el = ensureOverlay('sanctumMobileOverlay');
+      const roster = getRoster();
+      const u = roster.find((r) => r.id === this.selectedId) || roster[0];
+      const activeEmber = this.emberMap[u.id] || 'Dim Ember';
+      const activeJob = this.findMatchingJob(u);
+      const activeDI = this.diMap[u.id] || u.di || 'Balanced';
+      const statDefs = [
+        ['hp', 'HP', u.hp],
+        ['atk', 'ATK', u.atk],
+        ['def', 'DEF', u.def],
+        ['spd', 'SPD', u.spd],
+        ['crit', 'CRIT', u.crit],
+      ];
+
+      const unitCardHtml = `
+        <div class="as-panel" style="width:300px;min-width:260px;justify-content:space-between;gap:12px;background:radial-gradient(circle at center,#1e1b4b,#020617);border-radius:18px;border:1px solid #334155;">
+          <div>
+            ${this.view === 'skills' ? `<button class="as-btn as-btn-purple" style="margin-bottom:8px;" onclick="SanctumMobileUI.view='units';SanctumMobileUI.render();">← Units</button>` : ''}
+            <select onchange="SanctumMobileUI.setEmber('${u.id}',this.value);" style="width:100%;padding:8px 10px;border-radius:10px;background:#0f172a;color:#fbbf24;border:1px solid #fbbf24;font-weight:800;font-size:12px;">
+              ${EMBER_TIERS.map((t) => `<option value="${t}" ${activeEmber === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div style="text-align:center;padding:24px 10px;">
+            <div style="font-size:28px;font-weight:900;color:#f8fafc;">${u.name}</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">L${u.lv} • ${activeEmber} • Apt ${u.apt}%</div>
+          </div>
+          <select onchange="SanctumMobileUI.setJob('${u.id}',this.value);" style="width:100%;padding:8px 10px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #475569;font-weight:800;font-size:12px;">
+            ${JOB_CLASSES.map((j) => `<option value="${j}" ${activeJob === j ? 'selected' : ''}>${j}</option>`).join('')}
+          </select>
+        </div>
+      `;
+
+      el.innerHTML = `
+        <div class="as-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Soul Sanctum</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            ${this.view === 'units'
+              ? `<button class="as-btn as-btn-purple" onclick="SanctumMobileUI.view='skills';SanctumMobileUI.render();">Skills →</button>`
+              : `<button class="as-btn as-btn-purple" onclick="SanctumMobileUI.view='units';SanctumMobileUI.render();">← Units</button>`}
+          </div>
+        </div>
+        <div class="as-body">
+          ${this.view === 'units' ? `
+            <div class="as-panel as-roster-col">
+              <div class="as-roster-grid">
+                ${roster.map((r) => `
+                  <button class="as-unit-tile ${r.id === u.id ? 'active' : ''}" onclick="SanctumMobileUI.selectUnit('${r.id}');">
+                    <div style="font-size:11px;color:#fbbf24;font-weight:700;">L${r.lv}</div>
+                    <div style="font-size:13px;font-weight:800;">${r.name}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            ${unitCardHtml}
+            <div class="as-panel" style="flex:1;justify-content:space-between;gap:12px;overflow:auto;">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                ${this.statusMsg ? `<div style="padding:6px 10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#a7f3d0;font-size:11px;font-weight:700;">${this.statusMsg}</div>` : ''}
+                ${statDefs.map(([key, label, base]) => {
+                  const pct = this.getStatVal(u.id, key);
+                  const isCrit = key === 'crit';
+                  const boosted = isCrit ? base + Math.round(pct * 0.5) : Math.round(base * (1 + pct / 100));
+                  return `
+                    <div style="display:flex;flex-direction:column;gap:4px;">
+                      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+                        <span style="color:#fbbf24;">${label}</span>
+                        <span>${boosted}${isCrit ? '%' : ''} <span style="color:#34d399;">(+${pct}%)</span></span>
+                      </div>
+                      <input type="range" min="0" max="50" value="${pct}" oninput="SanctumMobileUI.setStatVal('${u.id}','${key}',this.value);" style="width:100%;accent-color:#fbbf24;cursor:pointer;" />
+                    </div>
+                  `;
+                }).join('')}
+                <label style="font-size:11px;font-weight:700;color:#94a3b8;margin-top:6px;">D.I. (AUTO-BATTLE PRESET)
+                  <select onchange="SanctumMobileUI.setDI('${u.id}',this.value);" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;background:#1e293b;color:#f8fafc;border:1px solid #334155;">
+                    ${DI_PRESETS.map((p) => `<option value="${p}" ${activeDI === p ? 'selected' : ''}>${p}</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="as-btn as-btn-gold" style="padding:10px 22px;" onclick="SanctumMobileUI.saveAll();">Submit</button>
+              </div>
+            </div>
+          ` : `
+            ${unitCardHtml}
+            <div class="as-panel" style="flex:1;justify-content:space-between;gap:10px;overflow:auto;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${this.statusMsg ? `<div style="padding:6px 10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#a7f3d0;font-size:11px;font-weight:700;">${this.statusMsg}</div>` : ''}
+                ${Object.entries(JOB_SKILLS).map(([job, skills]) => {
+                  const isOpen = this.openJob === job;
+                  return `
+                    <div style="background:#1e293b;border:1px solid ${isOpen ? '#fbbf24' : '#334155'};border-radius:10px;overflow:hidden;">
+                      <button onclick="SanctumMobileUI.openJob='${isOpen ? '' : job}';SanctumMobileUI.render();" style="width:100%;text-align:left;padding:10px 12px;background:none;border:none;color:#f8fafc;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;">
+                        <span>${isOpen ? '−' : '+'} ${job}</span>
+                        <span style="font-size:11px;color:#94a3b8;">${skills.length} skills</span>
+                      </button>
+                      ${isOpen ? `
+                        <div style="padding:0 12px 10px 12px;display:flex;flex-direction:column;gap:8px;">
+                          ${skills.map((s) => {
+                            const lv = this.getTemper(u.id, s.name);
+                            const mult = (2.0 + lv * 0.15).toFixed(2);
+                            const pct = 25 + lv * 3;
+                            const safeName = s.name.replace(/'/g, "\\'");
+                            return `
+                              <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                  <div style="display:flex;align-items:center;gap:6px;">
+                                    <span style="font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:${(s.rank || '').includes('SS') ? '#7c3aed' : (s.rank || '').includes('S') ? '#b45309' : '#334155'};color:#fff;">${s.rank || 'A'}</span>
+                                    <span style="font-size:12px;font-weight:800;color:#fbbf24;">${s.name}</span>
+                                  </div>
+                                  <div style="font-size:11px;font-weight:800;color:#34d399;">Lv ${lv} / 10</div>
+                                </div>
+                                <div style="font-size:11px;color:#cbd5e1;line-height:1.4;">${s.desc.replace('{MULT}', mult).replace('{PCT}', String(pct))}</div>
+                                <input type="range" min="0" max="10" value="${lv}" oninput="SanctumMobileUI.setTemper('${u.id}','${safeName}',this.value);" style="width:100%;accent-color:#fbbf24;cursor:pointer;" />
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="as-btn as-btn-gold" style="padding:10px 22px;" onclick="SanctumMobileUI.saveAll();">Submit</button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    },
+  };
+
+  /* ==================== FORGE MOBILE UI ==================== */
+  window.ForgeMobileUI = {
+    isOpen: false,
+    mode: 'refine', // 'refine' | 'ascend' | 'sacrifice'
+    selectedId: 'windstep_ring',
+    sacrificeSet: new Set(),
+    statusMsg: '',
+
+    open() {
+      hideAllOverlays();
+      document.body.classList.add('as-overlay-open');
+      this.isOpen = true;
+      setBeltActive('forge');
+      const el = ensureOverlay('forgeMobileOverlay');
+      el.style.display = 'flex';
+      this.render();
+    },
+
+    selectItem(id) {
+      this.selectedId = id;
+      this.render();
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('forgeMobileOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    refineSelected() {
+      const it = ItemsMobileUI.getItems().find((i) => i.id === this.selectedId);
+      if (!it) return;
+      it.lv = (it.lv || 0) + 1;
+      it.atk += 8;
+      it.def += 6;
+      it.spd += 4;
+      ItemsMobileUI.saveItems();
+      this.statusMsg = `Refined ${it.name} to +${it.lv}! (+8 ATK, +6 DEF, +4 SPD)`;
+      this.render();
+    },
+
+    ascendSelected() {
+      const it = ItemsMobileUI.getItems().find((i) => i.id === this.selectedId);
+      if (!it) return;
+      const idx = RARITIES.indexOf(it.rarity);
+      if (idx >= RARITIES.length - 1) {
+        this.statusMsg = `${it.name} is already at max Gold rarity!`;
+      } else {
+        it.rarity = RARITIES[idx + 1];
+        it.atk = Math.round(it.atk * 1.18);
+        it.def = Math.round(it.def * 1.18);
+        ItemsMobileUI.saveItems();
+        this.statusMsg = `Ascended ${it.name} to ${it.rarity}!`;
+      }
+      this.render();
+    },
+
+    toggleSacrifice(id) {
+      if (this.sacrificeSet.has(id)) this.sacrificeSet.delete(id);
+      else this.sacrificeSet.add(id);
+      this.render();
+    },
+
+    autoSelectLowest() {
+      this.sacrificeSet.clear();
+      const sorted = ItemsMobileUI.getItems()
+        .filter((i) => !i.locked)
+        .sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
+      if (sorted[0]) this.sacrificeSet.add(sorted[0].id);
+      this.render();
+    },
+
+    sacrificeSelected() {
+      if (!this.sacrificeSet.size) return;
+      const count = this.sacrificeSet.size;
+      ItemsMobileUI.items = ItemsMobileUI.items.filter((i) => !this.sacrificeSet.has(i.id));
+      this.sacrificeSet.clear();
+      ItemsMobileUI.saveItems();
+      this.selectedId = (ItemsMobileUI.items[0] && ItemsMobileUI.items[0].id) || '';
+      this.statusMsg = `Sacrificed ${count} item(s) for +${count * 450} HL & +${count * 25} Souls!`;
+      this.render();
+    },
+
+    render() {
+      const el = ensureOverlay('forgeMobileOverlay');
+      const items = ItemsMobileUI.getItems();
+      const sel = items.find((i) => i.id === this.selectedId) || items[0];
+      if (sel) this.selectedId = sel.id;
+
+      el.innerHTML = `
+        <div class="as-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Soul Forge &amp; Altar</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="as-btn ${this.mode === 'refine' ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.mode='refine';ForgeMobileUI.render();">⚒ Refine</button>
+            <button class="as-btn ${this.mode === 'ascend' ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.mode='ascend';ForgeMobileUI.render();">↑ Ascend</button>
+            <button class="as-btn ${this.mode === 'sacrifice' ? 'as-btn-gold' : ''}" onclick="ForgeMobileUI.mode='sacrifice';ForgeMobileUI.render();">🔥 Sacrifice</button>
+          </div>
+        </div>
+        <div class="as-body">
+          <div class="as-panel" style="flex:1;overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-size:12px;color:#94a3b8;">${this.mode === 'sacrifice' ? 'Select unlocked items to sacrifice.' : 'Select gear to place on the Soul Altar.'}</span>
+              ${this.mode === 'sacrifice' ? `<button class="as-btn as-btn-purple" onclick="ForgeMobileUI.autoSelectLowest();">Auto-Select Lowest</button>` : ''}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">
+              ${items.map((it) => {
+                const active = this.mode === 'sacrifice' ? this.sacrificeSet.has(it.id) : it.id === this.selectedId;
+                return `
+                  <button type="button" data-item-id="${it.id}" data-forge-locked="${it.locked ? '1' : '0'}" style="text-align:left;padding:10px;border-radius:10px;background:${active ? '#172554' : '#1e293b'};border:${active ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;">
+                    <div style="font-size:10px;color:#fbbf24;font-weight:700;pointer-events:none;">${it.locked ? '🔒 Locked • ' : ''}${it.rarity}</div>
+                    <div style="font-size:12px;font-weight:800;margin-top:2px;pointer-events:none;">${it.name} +${it.lv || 0}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="as-panel" style="width:380px;min-width:300px;justify-content:space-between;gap:12px;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${this.statusMsg ? `<div style="padding:8px 10px;border-radius:8px;background:#020617;border:1px solid #34d399;color:#a7f3d0;font-size:12px;font-weight:700;">${this.statusMsg}</div>` : ''}
+              ${sel ? `
+                <div style="border:1px solid #fbbf24;border-radius:12px;padding:14px;text-align:center;background:#020617;">
+                  <div style="font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:0.06em;">SOUL ALTAR PEDESTAL</div>
+                  <div style="font-size:20px;font-weight:800;margin-top:4px;">${sel.name} +${sel.lv || 0}</div>
+                  <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Rarity: <strong style="color:#fbbf24;">${sel.rarity}</strong></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">ATK</div><div style="font-weight:800;">+${sel.atk}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">DEF</div><div style="font-weight:800;">+${sel.def}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">SPD</div><div style="font-weight:800;">+${sel.spd}</div></div>
+                  <div style="background:#020617;border:1px solid #1e293b;border-radius:8px;padding:8px;text-align:center;"><div style="font-size:10px;color:#94a3b8;">MOV</div><div style="font-weight:800;">+${sel.mov || 0}</div></div>
+                </div>
+              ` : ''}
+            </div>
+            ${this.mode === 'refine' ? `<button class="as-btn as-btn-gold" style="padding:12px;" onclick="ForgeMobileUI.refineSelected();">⚒ +1 Refine</button>` : ''}
+            ${this.mode === 'ascend' ? `<button class="as-btn as-btn-purple" style="padding:12px;" onclick="ForgeMobileUI.ascendSelected();">↑ Ascend Rarity</button>` : ''}
+            ${this.mode === 'sacrifice' ? `<button class="as-btn as-btn-red" style="padding:12px;" onclick="ForgeMobileUI.sacrificeSelected();">🔥 Sacrifice Selected (${this.sacrificeSet.size})</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll('button[data-item-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.itemId;
+          const locked = btn.dataset.forgeLocked === '1';
+          if (this.mode === 'sacrifice') {
+            if (!locked) this.toggleSacrifice(id);
+          } else {
+            this.selectItem(id);
+          }
+        });
+      });
+    },
+  };
+
+  /* ==================== SUMMON MOBILE UI ==================== */
+  const BANNERS = [
+    {
+      id: 'sin_ex',
+      title: 'Sin [EX] Advent',
+      subtitle: 'Rate-Up Sovereign Banner',
+      cardArt: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'],
+      fullArt: ['assets/banners/sin_ex_full.png', 'assets/banners/sin_ex_full.jpg'],
+    },
+    {
+      id: 'valkyrie',
+      title: 'Valkyrie Ascendance',
+      subtitle: 'Aerial Vanguard Rate-Up',
+      cardArt: ['assets/banners/valkyrie_card.png', 'assets/banners/valkyrie_card.jpg'],
+      fullArt: ['assets/banners/valkyrie_full.png', 'assets/banners/valkyrie_full.jpg'],
+    },
+  ];
+
+  window.SummonMobileUI = {
+    isOpen: false,
+    bannerIdx: 0,
+    pity: Number(localStorage.getItem('aether_summon_pity_v1') || '0'),
+    history: loadJson('aether_summon_history_v1', []),
+    lastPull: [],
+
+    open() {
+      hideAllOverlays();
+      document.body.classList.add('as-overlay-open');
+      this.isOpen = true;
+      setBeltActive('summon');
+      const el = ensureOverlay('summonMobileOverlay');
+      el.style.display = 'flex';
+      this.render();
+    },
+
+    close() {
+      this.isOpen = false;
+      const el = document.getElementById('summonMobileOverlay');
+      if (el) el.style.display = 'none';
+    },
+
+    pull(count) {
+      const results = [];
+      for (let i = 0; i < count; i++) {
+        this.pity += 1;
+        const hitPity = this.pity >= 100;
+        if (hitPity) this.pity = 0;
+        const r = Math.random();
+        const rarity = hitPity || r < 0.03 ? 'Gold' : r < 0.15 ? 'Purple' : 'Blue';
+        const name = rarity === 'Gold' ? 'Sin [EX] Shard' : rarity === 'Purple' ? 'Valkyrie Crest' : 'Aether Relic';
+        results.push({ name, rarity, ts: new Date().toLocaleTimeString() });
+      }
+      this.lastPull = results;
+      this.history = [...results, ...this.history].slice(0, 1000);
+      localStorage.setItem('aether_summon_pity_v1', String(this.pity));
+      saveJson('aether_summon_history_v1', this.history);
+      this.render();
+    },
+
+    render() {
+      const el = ensureOverlay('summonMobileOverlay');
+      const b = BANNERS[this.bannerIdx] || BANNERS[0];
+      el.innerHTML = `
+        <div class="as-topbar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="as-btn" onclick="window.__aetherBeltClick('quest');">◀ Back</button>
+            <span style="color:#94a3b8;font-size:13px;">Home &gt; <strong style="color:#fbbf24;">Summon</strong></span>
+          </div>
+          <div style="font-size:12px;color:#fbbf24;font-weight:800;">Pity: ${this.pity} / 100</div>
+        </div>
+        <div class="as-body" style="flex-direction:column;justify-content:space-between;position:relative;">
+          <img src="${b.fullArt[0]}" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.28;pointer-events:none;" />
+          <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:28px;font-weight:900;color:#fbbf24;">${b.title}</div>
+              <div style="font-size:13px;color:#cbd5e1;">${b.subtitle}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="as-btn" onclick="SummonMobileUI.pull(1);">1× Summon</button>
+              <button class="as-btn as-btn-gold" onclick="SummonMobileUI.pull(10);">10× Summon</button>
+            </div>
+          </div>
+          ${this.lastPull.length ? `
+            <div style="position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              ${this.lastPull.map((p) => `<div style="padding:8px 12px;border-radius:10px;background:#0f172a;border:1px solid ${p.rarity === 'Gold' ? '#fbbf24' : p.rarity === 'Purple' ? '#a855f7' : '#38bdf8'};font-size:12px;font-weight:700;">${p.rarity} • ${p.name}</div>`).join('')}
+            </div>
+          ` : ''}
+          <div style="position:relative;z-index:2;display:flex;gap:10px;overflow-x:auto;padding-top:12px;">
+            ${BANNERS.map((bn, i) => `
+              <button onclick="SummonMobileUI.bannerIdx=${i};SummonMobileUI.render();" style="min-width:200px;text-align:left;padding:10px;border-radius:12px;background:#0f172a;border:${i === this.bannerIdx ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;cursor:pointer;position:relative;overflow:hidden;">
+                <img src="${bn.cardArt[0]}" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.32;pointer-events:none;" />
+                <div style="position:relative;z-index:2;font-weight:800;font-size:13px;">${bn.title}</div>
+                <div style="position:relative;z-index:2;font-size:11px;color:#cbd5e1;">${bn.subtitle}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    },
+  };
+
+  /* ==================== BOTTOM BELT ROUTER ==================== */
+  window.__aetherBeltClick = function (tab) {
+    hideAllOverlays();
+    setBeltActive(tab);
+    if (tab === 'quest') {
+      if (window.App && typeof window.App.navigate === 'function') {
+        window.App.navigate('quest');
+      } else {
+        const nativeQuestBtn = Array.from(document.querySelectorAll('button, a')).find(
+          (b) => !b.closest('#aetherBelt') && (b.textContent || '').trim().toLowerCase().includes('quest')
+        );
+        if (nativeQuestBtn) nativeQuestBtn.click();
+      }
+    } else if (tab === 'orphans') {
+      UnitsMobileUI.open();
+    } else if (tab === 'sanctum') {
+      SanctumMobileUI.open();
+    } else if (tab === 'items') {
+      ItemsMobileUI.open();
+    } else if (tab === 'summon') {
+      SummonMobileUI.open();
+    } else if (tab === 'forge') {
+      ForgeMobileUI.open();
     }
   };
-  window.__openGearRoute = function () {
-    window.ItemsMobileUI.open();
-  };
 
-  function mountSkinnyBelt() {
-    if (document.getElementById('aetherSkinnyHomeBelt')) return;
+  function mountBelt() {
+    if (document.getElementById('aetherBelt')) return;
     const belt = document.createElement('div');
-    belt.id = 'aetherSkinnyHomeBelt';
-    belt.innerHTML = [
+    belt.id = 'aetherBelt';
+    belt.className = 'as-belt';
+    const tabs = [
       ['quest', 'Quest'],
-      ['units', 'Units'],
-      ['sanctum', 'Sanctum'],
+      ['orphans', 'Orphans'],
+      ['sanctum', 'Soul Sanctum'],
       ['items', 'Items'],
       ['summon', 'Summon'],
       ['forge', 'Forge'],
-    ].map(([route, label]) => `<button class="aether-skinny-btn" data-route="${route}">${label}</button>`).join('');
-    belt.addEventListener('click', (e) => {
-      const btn = e.target.closest('.aether-skinny-btn');
-      if (!btn) return;
-      const route = btn.dataset.route;
-      if (route === 'units') return window.UnitsMobileUI.open();
-      if (route === 'sanctum') return window.SanctumMobileUI.open();
-      if (route === 'items') return window.ItemsMobileUI.open();
-      if (route === 'summon') return openSimpleOverlay('summon', 'Summon Gate');
-      if (route === 'forge') return openSimpleOverlay('forge', 'Forge & Altar');
-      window.__openNativeRoute(route);
-    });
+    ];
+    belt.innerHTML = tabs
+      .map(([k, label]) => `<button data-tab="${k}" onclick="window.__aetherBeltClick('${k}');">${label}</button>`)
+      .join('');
     document.body.appendChild(belt);
+
+    // Hide any old native bottom bar that contains Quest + Forge buttons
+    document.querySelectorAll('div, nav, footer').forEach((el) => {
+      if (el.id === 'aetherBelt' || el.closest('#aetherBelt')) return;
+      const txt = (el.textContent || '').trim();
+      if (txt.includes('Quest') && txt.includes('Forge') && el.children.length >= 2 && el.children.length <= 8) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight - 140) {
+          el.style.display = 'none';
+        }
+      }
+    });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountSkinnyBelt);
-  } else {
-    mountSkinnyBelt();
+  // Direct inline onclick handlers on item cards handle selection cleanly once per click
+  function bridgeOverlayToCoreGame() {
+    try {
+      // 1. Expose helper so core battle engine or hooks can read overlay stat bonuses
+      window.__getOverlayUnitBonus = function (unitId) {
+        const key = String(unitId || '').toLowerCase();
+        const eq = (window.UnitsMobileUI && window.UnitsMobileUI.equippedMap && window.UnitsMobileUI.equippedMap[key]) || {};
+        const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems && window.ItemsMobileUI.getItems()) || [];
+        const bonus = { atk: 0, def: 0, spd: 0, mov: 0 };
+        Object.values(eq).forEach((itemId) => {
+          const it = items.find((i) => i.id === itemId);
+          if (!it) return;
+          bonus.atk += Number(it.atk || 0);
+          bonus.def += Number(it.def || 0);
+          bonus.spd += Number(it.spd || 0);
+          bonus.mov += Number(it.mov || 0);
+        });
+        return bonus;
+      };
+
+      // 2. Inject Windstep Stride Ring (+1 MOV) into any live core inventory array if missing
+      const windstep = DEFAULT_ITEMS.find((i) => i.id === 'windstep_ring');
+      const coreInventories = [
+        window.State && window.State.inventory,
+        window.State && window.State.items,
+        window.Game && window.Game.state && window.Game.state.inventory,
+        window.Game && window.Game.inventory,
+      ].filter((arr) => Array.isArray(arr));
+
+      coreInventories.forEach((inv) => {
+        const exists = inv.some((x) => x && (x.id === 'windstep_ring' || x.name === 'Windstep Stride Ring'));
+        if (!exists && windstep) {
+          inv.unshift({
+            id: windstep.id,
+            name: windstep.name,
+            type: 'Accessory',
+            slot: 'Accessory',
+            rarity: 'Gold',
+            lv: 0,
+            level: 0,
+            floor: 1,
+            atk: windstep.atk,
+            def: windstep.def,
+            spd: windstep.spd,
+            mov: windstep.mov,
+            locked: true,
+          });
+          console.log('[Bridge] Registered Windstep Stride Ring (+1 MOV) in core inventory.');
+        }
+      });
+
+      // 3. Apply Sin's equipped +MOV bonus onto live battle/roster unit objects when present
+      const coreRosters = [
+        window.State && window.State.units,
+        window.State && window.State.roster,
+        window.State && window.State.battle && window.State.battle.units,
+        window.Battle && window.Battle.units,
+        window.Battle && window.Battle.allies,
+        window.Battle && window.Battle.party,
+        window.BattleEngine && window.BattleEngine.units,
+        window.Game && window.Game.units,
+        window.Game && window.Game.battle && window.Game.battle.units,
+        window.App && window.App.battle && window.App.battle.units,
+        window.App && window.App.units,
+      ].filter((arr) => Array.isArray(arr));
+
+      const sinBonus = window.__getOverlayUnitBonus('sin');
+      let syncedCount = 0;
+
+      coreRosters.forEach((list) => {
+        list.forEach((u) => {
+          if (!u) return;
+          const uid = String(u.id || u.name || '').toLowerCase();
+          if (!uid.includes('sin')) return;
+          ['mov', 'move', 'moveRange', 'baseMove'].forEach((prop) => {
+            if (typeof u[prop] !== 'number') return;
+            const baseKey = `_aetherBase_${prop}`;
+            if (typeof u[baseKey] !== 'number') {
+              u[baseKey] = u[prop];
+            }
+            const targetVal = u[baseKey] + (sinBonus.mov || 0);
+            if (u[prop] !== targetVal) {
+              u[prop] = targetVal;
+              syncedCount++;
+              console.log(`[Bridge] Updated Sin.${prop}: ${u[baseKey]} -> ${u[prop]}`);
+            }
+          });
+        });
+      });
+
+      if (!window.__bridgeLoggedOnce) {
+        window.__bridgeLoggedOnce = true;
+        console.log(`[Bridge v4.8] Scanned ${coreRosters.length} core unit array(s); Sin +MOV bonus = +${sinBonus.mov || 0}; synced ${syncedCount} field(s).`);
+      }
+
+      // 4. Hook core global stat calculators discovered on window
+      if (typeof window.getUnitEquippedGearTotalStats === 'function' && !window.getUnitEquippedGearTotalStats.__aetherWrapped) {
+        const origGearStats = window.getUnitEquippedGearTotalStats;
+        const wrappedGearStats = function (...args) {
+          const res = origGearStats.apply(this, args);
+          try {
+            const uArg = args[0];
+            const uid = String((uArg && (uArg.id || uArg.name)) || uArg || '').toLowerCase();
+            const bonus = window.__getOverlayUnitBonus(uid);
+            if (res && typeof res === 'object' && bonus) {
+              res.atk = (Number(res.atk) || 0) + (bonus.atk || 0);
+              res.def = (Number(res.def) || 0) + (bonus.def || 0);
+              res.spd = (Number(res.spd) || 0) + (bonus.spd || 0);
+              res.mov = (Number(res.mov) || 0) + (bonus.mov || 0);
+              res.move = (Number(res.move) || 0) + (bonus.mov || 0);
+            }
+          } catch (_e) {}
+          return res;
+        };
+        wrappedGearStats.__aetherWrapped = true;
+        window.getUnitEquippedGearTotalStats = wrappedGearStats;
+        console.log('[Bridge v4.8] Wrapped window.getUnitEquippedGearTotalStats');
+      }
+
+      if (typeof window.calcLinearUnitStats === 'function' && !window.calcLinearUnitStats.__aetherWrapped) {
+        const origCalcStats = window.calcLinearUnitStats;
+        const wrappedCalcStats = function (...args) {
+          const res = origCalcStats.apply(this, args);
+          try {
+            const uArg = args[0];
+            const uid = String((uArg && (uArg.id || uArg.name)) || uArg || '').toLowerCase();
+            const bonus = window.__getOverlayUnitBonus(uid);
+            if (res && typeof res === 'object' && bonus) {
+              if (typeof res.atk === 'number') res.atk += bonus.atk || 0;
+              if (typeof res.def === 'number') res.def += bonus.def || 0;
+              if (typeof res.spd === 'number') res.spd += bonus.spd || 0;
+              if (typeof res.mov === 'number') res.mov += bonus.mov || 0;
+              if (typeof res.move === 'number') res.move += bonus.mov || 0;
+              if (typeof res.moveRange === 'number') res.moveRange += bonus.mov || 0;
+            }
+          } catch (_e) {}
+          return res;
+        };
+        wrappedCalcStats.__aetherWrapped = true;
+        window.calcLinearUnitStats = wrappedCalcStats;
+        console.log('[Bridge v4.8] Wrapped window.calcLinearUnitStats');
+      }
+    } catch (err) {
+      console.warn('[Bridge] Sync skipped:', err);
+    }
   }
+
+  window.__bridgeOverlayToCoreGame = bridgeOverlayToCoreGame;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      mountBelt();
+      bridgeOverlayToCoreGame();
+    });
+  } else {
+    mountBelt();
+    bridgeOverlayToCoreGame();
+  }
+
+  // Re-run bridge lightly when entering Spire/battles so newly spawned units receive +MOV
+  setInterval(bridgeOverlayToCoreGame, 2000);
 })();
 </script>
 

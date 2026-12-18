@@ -9036,6 +9036,32 @@ body[data-aether-view="home"] #aetherSkinnyHomeBelt,
 body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   display: flex;
 }
+.aether-skinny-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.aether-skinny-btn:hover {
+  border-color: #fbbf24;
+  background: rgba(51, 65, 85, 0.96);
+  color: #fbbf24;
+}
+.aether-breadcrumb-home-icon {
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #fbbf24;
+  border-radius: 6px;
+  padding: 2px 7px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.2;
+}
 #aetherSanctumOverlay,
 #aetherUnitsOverlay {
   padding-bottom: 44px;
@@ -9064,15 +9090,63 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 120px;
+  min-height: 180px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  padding: 10px 10px 12px;
   border-radius: 12px;
   background: radial-gradient(circle at center, rgba(124,58,237,0.22), rgba(2,6,23,0.9));
-  border: 1px dashed #334155;
+  border: 1px solid #334155;
   overflow: hidden;
+}
+.as-portrait-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.as-portrait-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(2, 6, 23, 0.96) 0%, rgba(2, 6, 23, 0.58) 42%, rgba(2, 6, 23, 0.1) 100%);
+  pointer-events: none;
+}
+.as-portrait-meta {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 10px 9px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(4px);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+.as-portrait-meta {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.as-portrait-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 3;
 }
 .as-portrait-tools {
   position: absolute;
@@ -9314,18 +9388,6 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
   font-size: 12px;
   font-weight: 700;
 }
-.as-portrait-box {
-  width: 100%;
-  flex: 1;
-  min-height: 110px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: radial-gradient(circle at center, rgba(124,58,237,0.22), rgba(2,6,23,0.9));
-  border: 1px dashed #334155;
-}
 .as-exp-bar {
   display: flex;
   gap: 4px;
@@ -9442,11 +9504,15 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
       const spr = wantSprite && window.SpriteBakery?.externalSprites?.[u.id]?.src
         ? window.SpriteBakery.externalSprites[u.id].src
         : '';
-      const src = spr || u.portrait || '';
+      const port = window.SpriteBakery?.externalPortraits?.[u.id]?.src
+        || window.SpriteBakery?.externalPortraits?.[u.name?.toLowerCase()]?.src
+        || u.portrait
+        || '';
+      const src = wantSprite ? (spr || port) : (port || spr);
       if (src) {
-        return `<img src="${src}" style="width:82px;height:82px;border-radius:12px;object-fit:${wantSprite ? 'contain' : 'cover'};border:2px solid #fbbf24;margin-bottom:6px;background:rgba(2,6,23,0.45);" />`;
+        return `<img class="as-portrait-bg" src="${src}" style="object-fit:${wantSprite && spr ? 'contain' : 'cover'};object-position:center top;" /><div class="as-portrait-scrim"></div>`;
       }
-      return `<div style="width:74px;height:74px;border-radius:12px;border:2px dashed #475569;display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8;margin-bottom:6px;">${wantSprite ? 'Sprite' : 'Portrait'}</div>`;
+      return `<div class="as-portrait-bg" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#64748b;">${wantSprite ? 'No Sprite Loaded' : 'No Portrait Loaded'}</div><div class="as-portrait-scrim"></div>`;
     },
 
     syncUnitsFromGame() {
@@ -9633,15 +9699,17 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
               <button class="as-mini-icon-btn" title="Skins / Assets" onclick="SanctumMobileUI.openSkinsModal();">👕</button>
             </div>
             ${this.getUnitPreviewHtml(u)}
-            <div style="font-size:20px;font-weight:800;color:#f8fafc;">${u.name}</div>
-            <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
-            <div style="width:88%;margin-top:6px;">
-              <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:2px;">
-                <span>EXP: ${u.exp} / ${u.expMax}</span>
-                <span>Banked: ${u.bankedLv} Lv</span>
-              </div>
-              <div style="height:6px;border-radius:999px;background:#1e293b;overflow:hidden;">
-                <div style="height:100%;width:${Math.min(100, Math.round((u.exp / Math.max(1, u.expMax)) * 100))}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
+            <div class="as-portrait-meta">
+              <div style="font-size:20px;font-weight:800;color:#f8fafc;">${u.name}</div>
+              <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
+              <div style="width:92%;margin-top:6px;">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;margin-bottom:2px;">
+                  <span>EXP: ${u.exp} / ${u.expMax}</span>
+                  <span>Banked: ${u.bankedLv} Lv</span>
+                </div>
+                <div style="height:6px;border-radius:999px;background:#1e293b;overflow:hidden;">
+                  <div style="height:100%;width:${Math.min(100, Math.round((u.exp / Math.max(1, u.expMax)) * 100))}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -9834,9 +9902,11 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
               <button class="as-mini-icon-btn" title="Skins / Assets" onclick="SanctumMobileUI.selectedIdx=${this.selectedIdx};SanctumMobileUI.openSkinsModal();">👕</button>
             </div>
             ${window.SanctumMobileUI.getUnitPreviewHtml(u)}
-            <div style="font-size:20px;font-weight:800;">${u.name}</div>
-            <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
-            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">EXP: ${u.exp}/${u.expMax} • Banked: ${u.bankedLv} Lv</div>
+            <div class="as-portrait-meta">
+              <div style="font-size:20px;font-weight:800;">${u.name}</div>
+              <div style="font-size:12px;color:#fbbf24;font-weight:700;">L${u.lv} • ${u.role} • Apt ${u.apt}%</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">EXP: ${u.exp}/${u.expMax} • Banked: ${u.bankedLv} Lv</div>
+            </div>
           </div>
         </div>
       `;
@@ -9945,6 +10015,13 @@ body[data-aether-view="overlay"] #aetherSkinnyHomeBelt {
           it.action();
           return;
         }
+        // Close any open overlay first so switching back to native views (Quest, Items, Summon, Forge) works cleanly
+        const sEl = document.getElementById('aetherSanctumOverlay');
+        if (sEl) sEl.style.display = 'none';
+        const uEl = document.getElementById('aetherUnitsOverlay');
+        if (uEl) uEl.style.display = 'none';
+        document.body.dataset.aetherView = 'sub';
+
         const orig = _origDockButtons[it.view];
         if (orig && typeof orig.click === 'function') {
           orig.click();

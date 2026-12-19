@@ -1686,9 +1686,9 @@ const App = {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       const def = createDefaultState();
-      this.state = raw ? { ...def, ...JSON.parse(raw) } : def;
+      this.state = raw ? { ...def, ...JSON.parse(raw) } : def; window.__getCoreState = () => this.state;
     } catch (_) {
-      this.state = createDefaultState();
+      this.state = createDefaultState(); window.__getCoreState = () => this.state;
     }
     await SpriteBakery.hydrateIndexedVault();
     SpriteBakery.loadRepoAssets();
@@ -2024,7 +2024,7 @@ const App = {
         { label: 'Reset', danger: true, onClick: () => {
           try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
           BattleEngine.stop();
-          this.state = createDefaultState();
+          this.state = createDefaultState(); window.__getCoreState = () => this.state;
           this.currentView = 'home';
           this.closeModal();
           this.renderView();
@@ -9625,6 +9625,42 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = ["assets/backgrounds/.gitkeep", "assets/backgrounds/abyss_bg.jpg", "assets/backgrounds/lobby_bg.jpeg", "assets/backgrounds/nether_bg.jpg", "assets/backgrounds/stage1_street_tile.jpg", "assets/backgrounds/tower_bg.jpg", "assets/banners/.gitkeep", "assets/banners/sin_ex_bg.jpg", "assets/banners/sin_ex_card.png", "assets/banners/sin_ex_fg.jpg", "assets/banners/sin_ex_full.png", "assets/portraits/.gitkeep", "assets/portraits/barbarian_mc.jpg", "assets/portraits/caster.jpeg", "assets/portraits/dragonseraph.jpeg", "assets/portraits/elena.jpg", "assets/portraits/freya.jpg", "assets/portraits/kage.jpg", "assets/portraits/marcus.jpg", "assets/portraits/netherdemon.jpeg", "assets/portraits/sin_pale_female.jpg", "assets/portraits/sin_pale_male.jpg", "assets/portraits/sin_tan_female.jpg", "assets/portraits/sin_tan_female_cutin.jpg", "assets/portraits/sin_tan_male.jpg", "assets/portraits/vex.jpeg", "assets/props/.gitkeep", "assets/props/fantasy_props_sheet.png", "assets/props/prop_apc.png", "assets/props/prop_ballista.png", "assets/props/prop_cargovan.png", "assets/props/prop_chest.png", "assets/props/prop_hydrant.png", "assets/props/prop_mimic_boss.png", "assets/props/prop_payphone.png", "assets/props/prop_sedan.png", "assets/props/prop_watermain.png", "assets/sprites/.gitkeep", "assets/sprites/barbarian_idle.jpeg", "assets/sprites/dragonseraph_idle.png", "assets/sprites/elena_idle.png", "assets/sprites/freya_idle.png", "assets/sprites/kage_idle.png", "assets/sprites/marcus_idle.png", "assets/sprites/netherdemon_idle.png", "assets/sprites/sin_pale_female_idle.png", "assets/sprites/sin_pale_male_idle.png", "assets/sprites/sin_tan_female_idle.png", "assets/sprites/sin_tan_male_idle.png", "assets/sprites/vex_idle.png", "assets/sprites/vex_idle_old.jpeg"];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -11179,10 +11215,37 @@ console.log('[AetherUI] Script loaded v5.2.2');
       // v6.1.1: Also hide leftover "Open in Forge" buttons inside Items
       document.querySelectorAll('button').forEach((btn) => {
         const label = (btn.textContent || '').trim().toLowerCase();
-        if (label === 'open in forge') {
+        if (label.includes('open in forge')) {
           btn.style.display = 'none';
         }
       });
+      // v6.1.4: Make top-left breadcrumb "Home" clickable on every overlay screen
+      document.querySelectorAll('span, a, div').forEach((el) => {
+        if (el.children.length === 0 && (el.textContent || '').trim() === 'Home') {
+          const parent = el.parentElement;
+          if (parent && /Back|>/.test(parent.textContent || '')) {
+            el.style.cursor = 'pointer';
+            if (!el.dataset.aetherHomeBound) {
+              el.dataset.aetherHomeBound = '1';
+              el.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const closeBtn = Array.from(document.querySelectorAll('button')).find(
+                  (b) => /^(back|close|×|x)$/i.test((b.textContent || '').trim())
+                );
+                if (closeBtn) closeBtn.click();
+              });
+            }
+          }
+        }
+      });
+      // v6.1.4: Collapse the gap between the top-left avatar frame and the name/level card
+      const hudCard = Array.from(document.querySelectorAll('div')).find(
+        (d) => d.children.length >= 2 && /Lv\.\s*\d+/i.test(d.textContent || '') && d.getBoundingClientRect().top < 120 && d.getBoundingClientRect().left < 160
+      );
+      if (hudCard) {
+        hudCard.style.gap = '0px';
+        hudCard.style.columnGap = '0px';
+      }
     } catch (_e) {}
   }
   setInterval(syncBattleBeltVisibility, 500);

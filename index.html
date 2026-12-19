@@ -9577,6 +9577,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = [];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -9899,7 +9905,70 @@ console.log('[AetherUI] Script loaded v6.0.0');
   window.__hasCoreState = function () {
     return typeof window.__getCoreState === 'function' && Boolean(window.__getCoreState());
   };
-      });
+
+  /* ==================== HELPERS & STORAGE ==================== */
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_e) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_e) {}
+  }
+
+  function ensureOverlay(id) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      el.className = 'as-overlay';
+      el.style.display = 'none';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function hideAllOverlays() {
+    document.body.classList.remove('as-overlay-open');
+    ['itemsMobileOverlay', 'unitsMobileOverlay', 'sanctumMobileOverlay', 'questMobileOverlay', 'forgeMobileOverlay', 'summonMobileOverlay'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+  window.hideAllOverlays = hideAllOverlays;
+
+  function setBeltActive(tab) {
+    document.querySelectorAll('#aetherBelt button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+  }
+
+  function getRoster() {
+    return DEFAULT_ROSTER;
+  }
+
+  function getUnitAssetKeys(unit, custom) {
+    const keys = [];
+    if (custom) keys.push(custom);
+    if (unit && unit.id) keys.push(unit.id);
+    return keys;
+  }
+
+  /* ==================== ITEMS MOBILE UI ==================== */
+  window.ItemsMobileUI = {
+    isOpen: false,
+    filterType: 'All',
+    selectedId: 'windstep_ring',
+    items: (function () {
+      const saved = loadJson('aether_ui_items_v1', null);
+      if (!Array.isArray(saved) || !saved.length) return DEFAULT_ITEMS.map((x) => ({ ...x }));
+      return saved;
     })(),
 
     getItems() {

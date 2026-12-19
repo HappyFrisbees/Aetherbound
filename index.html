@@ -9506,6 +9506,55 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = [];</script>
+
 <style id="aether-ui-sanctum-styles">
   .as-overlay {
     position: fixed;
@@ -9669,6 +9718,11 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     50% { transform: scale(1.045); }
     100% { transform: scale(1); }
   }
+  @keyframes asFgSway {
+    0% { transform: translateX(0px) translateY(0px) scale(1); }
+    50% { transform: translateX(-8px) translateY(-4px) scale(1.02); }
+    100% { transform: translateX(0px) translateY(0px) scale(1); }
+  }
   @keyframes asEmberFloat {
     0% { transform: translateY(0) translateX(0); opacity: 0; }
     15% { opacity: 0.85; }
@@ -9687,9 +9741,21 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.36;
+    opacity: 0.78;
     filter: contrast(1.06) saturate(1.1);
     animation: asBannerDrift 14s ease-in-out infinite;
+  }
+  .as-banner-fg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    z-index: 4;
+    filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.75));
+    animation: asFgSway 10s ease-in-out infinite;
+    pointer-events: none;
   }
   .as-lightning-flash {
     position: absolute;
@@ -9742,6 +9808,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 <script>
 /* === AETHERBOUND_UI_SANCTUM_V1 === */
+console.log('[AetherUI] Script loaded v5.2.2');
 (function () {
   const DEFAULT_ROSTER = [
     { id: 'sin',    name: 'Sin',    lv: 20, job: 'Sin Sovereign', apt: 100, hp: 1420, atk: 248, def: 210, spd: 118, crit: 24, throw: 6, mov: 5, di: 'Aggressive Burst', uniqueNoWeapon: true },
@@ -9794,6 +9861,26 @@ window.addEventListener('DOMContentLoaded', () => App.init());
   const JOB_CLASSES = Object.keys(JOB_SKILLS);
   const DI_PRESETS = ['Aggressive Burst', 'Protect Allies', 'AOE Focus', 'Flank Backstab', 'Balanced'];
   const RARITIES = ['Green', 'Blue', 'Purple', 'Gold'];
+
+  /* ==================== ASSET MANIFEST RESOLVER ==================== */
+  const ASSET_SET = new Set(Array.isArray(window.AETHER_ASSET_MANIFEST) ? window.AETHER_ASSET_MANIFEST : []);
+
+  function resolveAssetCandidates(candidates) {
+    if (!ASSET_SET.size) return candidates;
+    return candidates.filter((p) => ASSET_SET.has(String(p || '').replace(/\\/g, '/').toLowerCase()));
+  }
+  window.__resolveAssetCandidates = resolveAssetCandidates;
+
+  function getUnitAssetKeys(unit, customKey) {
+    const keys = [];
+    if (customKey) keys.push(customKey);
+    if (unit && unit.id === 'sin') {
+      keys.push('sin_tan_female', 'sin_pale_female', 'sin_tan_male', 'sin_pale_male', 'sin');
+    } else if (unit && unit.id) {
+      keys.push(unit.id);
+    }
+    return [...new Set(keys)];
+  }
 
   function loadJson(key, fallback) {
     try {
@@ -10048,14 +10135,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     getImageCandidates(unit) {
       const custom = this.costumeMap[unit.id];
       const base = this.viewMode === 'sprite' ? 'assets/sprites/' : 'assets/portraits/';
-      const keys = [];
-      if (custom) keys.push(custom);
-      keys.push(unit.id);
+      const keys = getUnitAssetKeys(unit, custom);
       const out = [];
       keys.forEach((k) => {
         ['png', 'jpg', 'webp'].forEach((ext) => out.push(`${base}${k}.${ext}`));
       });
-      return out;
+      return resolveAssetCandidates(out);
     },
 
     equipItem(slot, itemId) {
@@ -10161,13 +10246,14 @@ window.addEventListener('DOMContentLoaded', () => App.init());
             </div>
           </div>
           <div class="as-panel" style="flex:1;position:relative;overflow:hidden;justify-content:space-between;background:radial-gradient(circle at 50% 42%, #1e1b4b 0%, #020617 75%);">
+            ${imgCandidates.length ? `
             <img
               src="${imgCandidates[0]}"
               data-candidates='${JSON.stringify(imgCandidates.slice(1))}'
               onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';const fb=this.nextElementSibling;if(fb)fb.style.display='flex';}}catch(_e){this.style.display='none';}"
               style="position:absolute;inset:0;width:100%;height:100%;object-fit:${this.viewMode === 'sprite' ? 'contain' : 'cover'};image-rendering:${this.viewMode === 'sprite' ? 'pixelated' : 'auto'};pointer-events:none;"
-            />
-            <div style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#94a3b8;font-size:12px;font-weight:700;pointer-events:none;">
+            />` : ''}
+            <div style="position:absolute;inset:0;display:${imgCandidates.length ? 'none' : 'flex'};align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#94a3b8;font-size:12px;font-weight:700;pointer-events:none;">
               <span style="font-size:28px;">🖼</span>
               <span>No ${this.viewMode} found for ${unit.name}</span>
             </div>
@@ -10277,7 +10363,13 @@ window.addEventListener('DOMContentLoaded', () => App.init());
       const roster = getRoster();
       const unit = roster.find((u) => u.id === this.selectedUnitId) || roster[0];
       const s = this.getUnitSliders(unit.id);
-      const imgCandidates = ['png', 'jpg', 'webp'].map((ext) => `assets/portraits/${unit.id}.${ext}`);
+      const costumeMap = (window.UnitsMobileUI && window.UnitsMobileUI.costumeMap) || loadJson('aether_ui_costumes_v1', {});
+      const keys = getUnitAssetKeys(unit, costumeMap[unit.id]);
+      const rawCandidates = [];
+      keys.forEach((k) => {
+        ['png', 'jpg', 'webp'].forEach((ext) => rawCandidates.push(`assets/portraits/${k}.${ext}`));
+      });
+      const imgCandidates = resolveAssetCandidates(rawCandidates);
 
       const rightContent = this.page === 'units'
         ? `
@@ -10362,13 +10454,14 @@ window.addEventListener('DOMContentLoaded', () => App.init());
             </div>
           ` : ''}
           <div class="as-panel" style="width:280px;min-width:240px;position:relative;overflow:hidden;justify-content:space-between;background:radial-gradient(circle at 50% 42%, #1e1b4b 0%, #020617 75%);">
+            ${imgCandidates.length ? `
             <img
               src="${imgCandidates[0]}"
               data-candidates='${JSON.stringify(imgCandidates.slice(1))}'
               onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';const fb=this.nextElementSibling;if(fb)fb.style.display='flex';}}catch(_e){this.style.display='none';}"
-              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.62;pointer-events:none;"
-            />
-            <div style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#64748b;font-size:11px;font-weight:700;pointer-events:none;">
+              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.78;pointer-events:none;"
+            />` : ''}
+            <div style="position:absolute;inset:0;display:${imgCandidates.length ? 'none' : 'flex'};align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#64748b;font-size:11px;font-weight:700;pointer-events:none;">
               <span style="font-size:24px;">🖼</span>
               <span>Portrait: assets/portraits/${unit.id}.png</span>
             </div>
@@ -10580,16 +10673,18 @@ window.addEventListener('DOMContentLoaded', () => App.init());
         </div>
         <div class="as-body" style="flex-direction:column;">
           <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:0;">
-            ${banners.map((bn) => `
+            ${banners.map((bn) => {
+              const imgOk = !ASSET_SET.size || ASSET_SET.has(bn.img.toLowerCase());
+              return `
               <button type="button" onclick="QuestMobileUI.subView='${bn.id}';QuestMobileUI.render();" style="position:relative;overflow:hidden;border-radius:16px;border:1px solid ${bn.accent};background:radial-gradient(circle at 50% 35%, #1e1b4b 0%, #020617 80%);color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:18px;text-align:center;">
-                <img src="${bn.img}" onerror="this.style.display='none';" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;pointer-events:none;" />
+                ${imgOk ? `<img src="${bn.img}" onerror="this.style.display='none';" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;pointer-events:none;" />` : ''}
                 <div style="position:relative;z-index:2;font-size:20px;font-weight:900;color:${bn.accent};">${bn.title}</div>
                 <div style="position:relative;z-index:2;">
                   <div style="font-size:14px;font-weight:800;">${bn.footer}</div>
                   <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${bn.sub}</div>
                 </div>
-              </button>
-            `).join('')}
+              </button>`;
+            }).join('')}
           </div>
         </div>
       `;
@@ -10736,8 +10831,26 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
   /* ==================== SUMMON MOBILE UI ==================== */
   const SUMMON_BANNERS = [
-    { id: 'sin_ex', title: 'Sin [EX] Advent', subtitle: 'Rate-Up • 11-Hit Advent of Destruction', accent: '#fb7185', cardCandidates: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'] },
-    { id: 'valkyrie', title: 'Valkyrie Ascendance', subtitle: 'Featured • Skyward Lance & Aegis Ward', accent: '#fbbf24', cardCandidates: ['assets/banners/valkyrie_card.png', 'assets/banners/valkyrie_card.jpg'] },
+    {
+      id: 'sin_ex',
+      title: 'Sin [EX] Advent',
+      subtitle: 'Rate-Up • 11-Hit Advent of Destruction',
+      accent: '#fb7185',
+      bgCandidates: ['assets/banners/sin_ex_bg.jpg', 'assets/banners/sin_ex_bg.png', 'assets/banners/sin_ex_full.png', 'assets/banners/sin_ex_full.jpg'],
+      fgCandidates: ['assets/banners/sin_ex_fg.png', 'assets/banners/sin_ex_fg.webp'],
+      artCandidates: ['assets/banners/sin_ex_full.png', 'assets/banners/sin_ex_full.jpg', 'assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'],
+      cardCandidates: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'],
+    },
+    {
+      id: 'valkyrie',
+      title: 'Valkyrie Ascendance',
+      subtitle: 'Featured • Skyward Lance & Aegis Ward',
+      accent: '#fbbf24',
+      bgCandidates: ['assets/banners/valkyrie_bg.jpg', 'assets/banners/valkyrie_bg.png'],
+      fgCandidates: ['assets/banners/valkyrie_fg.png', 'assets/banners/valkyrie_fg.webp'],
+      artCandidates: ['assets/banners/valkyrie_full.png', 'assets/banners/valkyrie_full.jpg', 'assets/banners/valkyrie_card.png', 'assets/banners/valkyrie_card.jpg'],
+      cardCandidates: ['assets/banners/valkyrie_card.png', 'assets/banners/valkyrie_card.jpg'],
+    },
   ];
 
   window.SummonMobileUI = {
@@ -10783,6 +10896,9 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     render() {
       const el = ensureOverlay('summonMobileOverlay');
       const b = SUMMON_BANNERS.find((x) => x.id === this.bannerId) || SUMMON_BANNERS[0];
+      const bgList = resolveAssetCandidates(b.bgCandidates || []);
+      const fgList = resolveAssetCandidates(b.fgCandidates || []);
+      const artList = bgList.length ? bgList : resolveAssetCandidates(b.artCandidates);
       const embers = Array.from({ length: 12 }, (_, i) => {
         const left = (i * 8 + 4) % 96;
         const dur = (3.4 + (i % 4) * 0.9).toFixed(1);
@@ -10800,21 +10916,17 @@ window.addEventListener('DOMContentLoaded', () => App.init());
         </div>
         <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:24px 20px 84px 20px;background:#020617;">
           <div class="as-banner-fx">
+            ${artList.length ? `
+              <img class="as-banner-art" src="${artList[0]}" data-candidates='${JSON.stringify(artList.slice(1))}' onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />
+            ` : ''}
             <div class="as-lightning-flash"></div>
             <svg class="as-lightning-bolt" style="left:62%;" viewBox="0 0 120 200" fill="none">
               <path d="M58 0 L34 68 L62 68 L24 185 L84 82 L54 82 Z" fill="#fb7185" opacity="0.7"/>
             </svg>
             <div class="as-scythe-glow"></div>
             ${embers}
-          </div>
-
-          <div style="position:relative;z-index:10;">
-            <div style="font-size:28px;font-weight:900;color:${b.accent};text-shadow:0 2px 16px rgba(0,0,0,0.85);">${b.title}</div>
-            <div style="font-size:13px;color:#e2e8f0;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,0.9);">${b.subtitle}</div>
-            ${this.lastPulls.length ? `
-              <div style="margin-top:12px;max-width:460px;background:rgba(15,23,42,0.88);border:1px solid #fbbf24;border-radius:12px;padding:10px 12px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px;">
-                ${this.lastPulls.map((p) => `<span style="padding:3px 8px;border-radius:6px;background:#1e293b;border:1px solid #334155;font-weight:700;color:${p.includes('GUARANTEED') ? '#fbbf24' : '#f8fafc'};">${p}</span>`).join('')}
-              </div>
+            ${fgList.length ? `
+              <img class="as-banner-fg" src="${fgList[0]}" data-candidates='${JSON.stringify(fgList.slice(1))}' onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />
             ` : ''}
           </div>
 
@@ -10829,18 +10941,15 @@ window.addEventListener('DOMContentLoaded', () => App.init());
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              ${SUMMON_BANNERS.map((bn) => `
+              ${SUMMON_BANNERS.map((bn) => {
+                const cards = resolveAssetCandidates(bn.cardCandidates);
+                return `
                 <button type="button" onclick="SummonMobileUI.bannerId='${bn.id}';SummonMobileUI.lastPulls=[];SummonMobileUI.render();" style="position:relative;overflow:hidden;width:220px;padding:10px 12px;border-radius:10px;text-align:left;cursor:pointer;background:rgba(15,23,42,0.9);border:${bn.id === b.id ? '2px solid #fbbf24' : '1px solid #334155'};color:#f8fafc;">
-                  <img
-                    src="${bn.cardCandidates[0]}"
-                    data-candidates='${JSON.stringify(bn.cardCandidates.slice(1))}'
-                    onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}"
-                    style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.35;pointer-events:none;"
-                  />
+                  ${cards.length ? `<img src="${cards[0]}" data-candidates='${JSON.stringify(cards.slice(1))}' onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;pointer-events:none;" />` : ''}
                   <div style="position:relative;z-index:2;font-size:13px;font-weight:800;">${bn.title}</div>
                   <div style="position:relative;z-index:2;font-size:11px;color:#cbd5e1;">${bn.subtitle}</div>
-                </button>
-              `).join('')}
+                </button>`;
+              }).join('')}
             </div>
           </div>
         </div>
@@ -10868,24 +10977,25 @@ window.addEventListener('DOMContentLoaded', () => App.init());
   };
 
   function mountBelt() {
-    if (document.getElementById('aetherBelt')) return;
-    const belt = document.createElement('div');
-    belt.id = 'aetherBelt';
-    belt.className = 'as-belt';
-    const tabs = [
-      ['quest', 'Quest'],
-      ['orphans', 'Orphans'],
-      ['sanctum', 'Soul Sanctum'],
-      ['items', 'Items'],
-      ['summon', 'Summon'],
-      ['forge', 'Forge'],
-    ];
-    belt.innerHTML = tabs
-      .map(([k, label]) => `<button data-tab="${k}" onclick="window.__aetherBeltClick('${k}');">${label}</button>`)
-      .join('');
-    document.body.appendChild(belt);
+    if (!document.getElementById('aetherBelt')) {
+      const belt = document.createElement('div');
+      belt.id = 'aetherBelt';
+      belt.className = 'as-belt';
+      const tabs = [
+        ['quest', 'Quest'],
+        ['orphans', 'Orphans'],
+        ['sanctum', 'Soul Sanctum'],
+        ['items', 'Items'],
+        ['summon', 'Summon'],
+        ['forge', 'Forge'],
+      ];
+      belt.innerHTML = tabs
+        .map(([k, label]) => `<button data-tab="${k}" onclick="window.__aetherBeltClick('${k}');">${label}</button>`)
+        .join('');
+      document.body.appendChild(belt);
+      console.log('[AetherBelt] Mounted v5.2.2');
+    }
 
-    // Hide any old native bottom bar that contains Quest + Forge buttons
     document.querySelectorAll('div, nav, footer').forEach((el) => {
       if (el.id === 'aetherBelt' || el.closest('#aetherBelt')) return;
       const txt = (el.textContent || '').trim();
@@ -10898,167 +11008,17 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     });
   }
 
-  // Direct inline onclick handlers on item cards handle selection cleanly once per click
-  function bridgeOverlayToCoreGame() {
-    try {
-      // 1. Expose helper so core battle engine or hooks can read overlay stat bonuses
-      window.__getOverlayUnitBonus = function (unitId) {
-        const key = String(unitId || '').toLowerCase();
-        const eq = (window.UnitsMobileUI && window.UnitsMobileUI.equippedMap && window.UnitsMobileUI.equippedMap[key]) || {};
-        const items = (window.ItemsMobileUI && window.ItemsMobileUI.getItems && window.ItemsMobileUI.getItems()) || [];
-        const bonus = { atk: 0, def: 0, spd: 0, mov: 0 };
-        Object.values(eq).forEach((itemId) => {
-          const it = items.find((i) => i.id === itemId);
-          if (!it) return;
-          bonus.atk += Number(it.atk || 0);
-          bonus.def += Number(it.def || 0);
-          bonus.spd += Number(it.spd || 0);
-          bonus.mov += Number(it.mov || 0);
-        });
-        return bonus;
-      };
-
-      // 2. Inject Windstep Stride Ring (+1 MOV) into any live core inventory array if missing
-      const windstep = DEFAULT_ITEMS.find((i) => i.id === 'windstep_ring');
-      const coreInventories = [
-        window.State && window.State.inventory,
-        window.State && window.State.items,
-        window.Game && window.Game.state && window.Game.state.inventory,
-        window.Game && window.Game.inventory,
-      ].filter((arr) => Array.isArray(arr));
-
-      coreInventories.forEach((inv) => {
-        const exists = inv.some((x) => x && (x.id === 'windstep_ring' || x.name === 'Windstep Stride Ring'));
-        if (!exists && windstep) {
-          inv.unshift({
-            id: windstep.id,
-            name: windstep.name,
-            type: 'Accessory',
-            slot: 'Accessory',
-            rarity: 'Gold',
-            lv: 0,
-            level: 0,
-            floor: 1,
-            atk: windstep.atk,
-            def: windstep.def,
-            spd: windstep.spd,
-            mov: windstep.mov,
-            locked: true,
-          });
-          console.log('[Bridge] Registered Windstep Stride Ring (+1 MOV) in core inventory.');
-        }
-      });
-
-      // 3. Apply Sin's equipped +MOV bonus onto live battle/roster unit objects when present
-      const coreRosters = [
-        window.State && window.State.units,
-        window.State && window.State.roster,
-        window.State && window.State.battle && window.State.battle.units,
-        window.Battle && window.Battle.units,
-        window.Battle && window.Battle.allies,
-        window.Battle && window.Battle.party,
-        window.BattleEngine && window.BattleEngine.units,
-        window.Game && window.Game.units,
-        window.Game && window.Game.battle && window.Game.battle.units,
-        window.App && window.App.battle && window.App.battle.units,
-        window.App && window.App.units,
-      ].filter((arr) => Array.isArray(arr));
-
-      const sinBonus = window.__getOverlayUnitBonus('sin');
-      let syncedCount = 0;
-
-      coreRosters.forEach((list) => {
-        list.forEach((u) => {
-          if (!u) return;
-          const uid = String(u.id || u.name || '').toLowerCase();
-          if (!uid.includes('sin')) return;
-          ['mov', 'move', 'moveRange', 'baseMove'].forEach((prop) => {
-            if (typeof u[prop] !== 'number') return;
-            const baseKey = `_aetherBase_${prop}`;
-            if (typeof u[baseKey] !== 'number') {
-              u[baseKey] = u[prop];
-            }
-            const targetVal = u[baseKey] + (sinBonus.mov || 0);
-            if (u[prop] !== targetVal) {
-              u[prop] = targetVal;
-              syncedCount++;
-              console.log(`[Bridge] Updated Sin.${prop}: ${u[baseKey]} -> ${u[prop]}`);
-            }
-          });
-        });
-      });
-
-      if (!window.__bridgeLoggedOnce) {
-        window.__bridgeLoggedOnce = true;
-        console.log(`[Bridge v4.8] Scanned ${coreRosters.length} core unit array(s); Sin +MOV bonus = +${sinBonus.mov || 0}; synced ${syncedCount} field(s).`);
-      }
-
-      // 4. Hook core global stat calculators discovered on window
-      if (typeof window.getUnitEquippedGearTotalStats === 'function' && !window.getUnitEquippedGearTotalStats.__aetherWrapped) {
-        const origGearStats = window.getUnitEquippedGearTotalStats;
-        const wrappedGearStats = function (...args) {
-          const res = origGearStats.apply(this, args);
-          try {
-            const uArg = args[0];
-            const uid = String((uArg && (uArg.id || uArg.name)) || uArg || '').toLowerCase();
-            const bonus = window.__getOverlayUnitBonus(uid);
-            if (res && typeof res === 'object' && bonus) {
-              res.atk = (Number(res.atk) || 0) + (bonus.atk || 0);
-              res.def = (Number(res.def) || 0) + (bonus.def || 0);
-              res.spd = (Number(res.spd) || 0) + (bonus.spd || 0);
-              res.mov = (Number(res.mov) || 0) + (bonus.mov || 0);
-              res.move = (Number(res.move) || 0) + (bonus.mov || 0);
-            }
-          } catch (_e) {}
-          return res;
-        };
-        wrappedGearStats.__aetherWrapped = true;
-        window.getUnitEquippedGearTotalStats = wrappedGearStats;
-        console.log('[Bridge v4.8] Wrapped window.getUnitEquippedGearTotalStats');
-      }
-
-      if (typeof window.calcLinearUnitStats === 'function' && !window.calcLinearUnitStats.__aetherWrapped) {
-        const origCalcStats = window.calcLinearUnitStats;
-        const wrappedCalcStats = function (...args) {
-          const res = origCalcStats.apply(this, args);
-          try {
-            const uArg = args[0];
-            const uid = String((uArg && (uArg.id || uArg.name)) || uArg || '').toLowerCase();
-            const bonus = window.__getOverlayUnitBonus(uid);
-            if (res && typeof res === 'object' && bonus) {
-              if (typeof res.atk === 'number') res.atk += bonus.atk || 0;
-              if (typeof res.def === 'number') res.def += bonus.def || 0;
-              if (typeof res.spd === 'number') res.spd += bonus.spd || 0;
-              if (typeof res.mov === 'number') res.mov += bonus.mov || 0;
-              if (typeof res.move === 'number') res.move += bonus.mov || 0;
-              if (typeof res.moveRange === 'number') res.moveRange += bonus.mov || 0;
-            }
-          } catch (_e) {}
-          return res;
-        };
-        wrappedCalcStats.__aetherWrapped = true;
-        window.calcLinearUnitStats = wrappedCalcStats;
-        console.log('[Bridge v4.8] Wrapped window.calcLinearUnitStats');
-      }
-    } catch (err) {
-      console.warn('[Bridge] Sync skipped:', err);
-    }
+  function startBelt() {
+    mountBelt();
+    setTimeout(mountBelt, 300);
+    setTimeout(mountBelt, 1200);
   }
-
-  window.__bridgeOverlayToCoreGame = bridgeOverlayToCoreGame;
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountBelt();
-      bridgeOverlayToCoreGame();
-    });
+    document.addEventListener('DOMContentLoaded', startBelt);
   } else {
-    mountBelt();
-    bridgeOverlayToCoreGame();
+    startBelt();
   }
-
-  // Re-run bridge lightly when entering Spire/battles so newly spawned units receive +MOV
-  setInterval(bridgeOverlayToCoreGame, 2000);
 })();
 </script>
 

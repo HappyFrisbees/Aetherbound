@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <!--
@@ -9583,6 +9583,30 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = [];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -9834,11 +9858,64 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     visibility: hidden !important;
     pointer-events: none !important;
   }
+
+  /* v6.1.0: Hide bottom belt during active battle */
+  body.aether-in-battle #aetherBelt {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translate(-50%, 140%) !important;
+  }
+  /* v6.1.0: Icon-ready tile grid for Orphans gear picker */
+  .as-gear-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .as-gear-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .as-gear-tile:hover {
+    transform: translateY(-2px);
+    border-color: #f59e0b;
+  }
+  .as-gear-tile-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 41, 59, 0.9);
+    font-size: 18px;
+  }
+  .as-gear-tile-name {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .as-gear-tile-meta {
+    font-size: 10px;
+    opacity: 0.8;
+  }
+
 </style>
 
 <script>
 /* === AETHERBOUND_UI_SANCTUM_V1 === */
-console.log('[AetherUI] Script loaded v6.0.0');
+console.log('[AetherUI] Script loaded v5.2.2');
 (function () {
   const DEFAULT_ROSTER = [
     { id: 'sin',    name: 'Sin',    lv: 20, job: 'Sin Sovereign', apt: 100, hp: 1420, atk: 248, def: 210, spd: 118, crit: 24, throw: 6, mov: 5, di: 'Aggressive Burst', uniqueNoWeapon: true },
@@ -9894,6 +9971,7 @@ console.log('[AetherUI] Script loaded v6.0.0');
 
   /* ==================== ASSET MANIFEST RESOLVER ==================== */
   const ASSET_SET = new Set(Array.isArray(window.AETHER_ASSET_MANIFEST) ? window.AETHER_ASSET_MANIFEST : []);
+  const ASSET_MAP = (window.AETHER_ASSET_MAP && typeof window.AETHER_ASSET_MAP === 'object') ? window.AETHER_ASSET_MAP : {};
 
   function resolveAssetCandidates(candidates) {
     if (!ASSET_SET.size) return candidates;
@@ -9901,16 +9979,23 @@ console.log('[AetherUI] Script loaded v6.0.0');
   }
   window.__resolveAssetCandidates = resolveAssetCandidates;
 
-  // 6.0 helper: read-only probe for core engine state once window.__getCoreState is wired in index.html
-  window.__hasCoreState = function () {
-    return typeof window.__getCoreState === 'function' && Boolean(window.__getCoreState());
-  };
+  function getUnitAssetKeys(unit, customKey) {
+    const keys = [];
+    if (customKey) keys.push(customKey);
+    if (unit && unit.id === 'sin') {
+      keys.push('sin_tan_female', 'sin_pale_female', 'sin_tan_male', 'sin_pale_male', 'sin');
+    } else if (unit && unit.id) {
+      keys.push(unit.id);
+    }
+    return [...new Set(keys)];
+  }
 
-  /* ==================== HELPERS & STORAGE ==================== */
   function loadJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed || fallback;
     } catch (_e) {
       return fallback;
     }
@@ -9920,6 +10005,27 @@ console.log('[AetherUI] Script loaded v6.0.0');
     try {
       localStorage.setItem(key, JSON.stringify(val));
     } catch (_e) {}
+  }
+
+  function getRoster() {
+    return DEFAULT_ROSTER;
+  }
+
+  function hideAllOverlays() {
+    document.body.classList.remove('as-overlay-open');
+    ['questMobileOverlay', 'unitsMobileOverlay', 'sanctumMobileOverlay', 'itemsMobileOverlay', 'forgeMobileOverlay', 'summonMobileOverlay'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+  window.hideAllOverlays = hideAllOverlays;
+
+  function setBeltActive(tab) {
+    const belt = document.getElementById('aetherBelt');
+    if (!belt) return;
+    belt.querySelectorAll('button').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
   }
 
   function ensureOverlay(id) {
@@ -9934,41 +10040,24 @@ console.log('[AetherUI] Script loaded v6.0.0');
     return el;
   }
 
-  function hideAllOverlays() {
-    document.body.classList.remove('as-overlay-open');
-    ['itemsMobileOverlay', 'unitsMobileOverlay', 'sanctumMobileOverlay', 'questMobileOverlay', 'forgeMobileOverlay', 'summonMobileOverlay'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-  }
-  window.hideAllOverlays = hideAllOverlays;
-
-  function setBeltActive(tab) {
-    document.querySelectorAll('#aetherBelt button').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tab === tab);
-    });
-  }
-
-  function getRoster() {
-    return DEFAULT_ROSTER;
-  }
-
-  function getUnitAssetKeys(unit, custom) {
-    const keys = [];
-    if (custom) keys.push(custom);
-    if (unit && unit.id) keys.push(unit.id);
-    return keys;
-  }
-
   /* ==================== ITEMS MOBILE UI ==================== */
   window.ItemsMobileUI = {
     isOpen: false,
-    filterType: 'All',
     selectedId: 'windstep_ring',
+    filterType: 'All',
     items: (function () {
-      const saved = loadJson('aether_ui_items_v1', null);
-      if (!Array.isArray(saved) || !saved.length) return DEFAULT_ITEMS.map((x) => ({ ...x }));
-      return saved;
+      const saved = loadJson('aether_ui_items_v1', DEFAULT_ITEMS);
+      const byId = Object.fromEntries(DEFAULT_ITEMS.map((d) => [d.id, d]));
+      const byName = Object.fromEntries(DEFAULT_ITEMS.map((d) => [d.name, d]));
+      return saved.map((it, idx) => {
+        const base = byId[it.id] || byName[it.name] || {};
+        return {
+          ...base,
+          ...it,
+          id: it.id || base.id || `item_${idx}`,
+          type: it.type || base.type || 'Accessory',
+        };
+      });
     })(),
 
     getItems() {
@@ -10856,7 +10945,7 @@ console.log('[AetherUI] Script loaded v6.0.0');
       subtitle: 'Rate-Up • 11-Hit Advent of Destruction',
       accent: '#fb7185',
       bgCandidates: ['assets/banners/sin_ex_bg.jpg', 'assets/banners/sin_ex_bg.png'],
-      fgCandidates: ['assets/banners/sin_ex_fg.jpg', 'assets/banners/sin_ex_fg.png', 'assets/banners/sin_ex_fg.webp'],
+      fgCandidates: ['assets/banners/sin_ex_fg.png', 'assets/banners/sin_ex_fg.webp', 'assets/banners/sin_ex_fg.jpg'],
       artCandidates: [],
       cardCandidates: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'],
     },
@@ -11017,7 +11106,7 @@ console.log('[AetherUI] Script loaded v6.0.0');
         .map(([k, label]) => `<button data-tab="${k}" onclick="window.__aetherBeltClick('${k}');">${label}</button>`)
         .join('');
       document.body.appendChild(belt);
-      console.log('[AetherBelt] Mounted v6.0.0');
+      console.log('[AetherBelt] Mounted v5.2.2');
     }
 
     document.querySelectorAll('div, nav, footer').forEach((el) => {
@@ -11044,6 +11133,20 @@ console.log('[AetherUI] Script loaded v6.0.0');
     startBelt();
   }
 })();
+
+  /* v6.1.0: Auto-hide #aetherBelt when live battle HUD is visible */
+  function syncBattleBeltVisibility() {
+    try {
+      const txt = document.body ? (document.body.innerText || '') : '';
+      const inBattle =
+        /TURN\s+\d+\s*[•·]\s*PLAYER/i.test(txt) ||
+        (/End Turn/i.test(txt) && /Pause/i.test(txt));
+      document.body.classList.toggle('aether-in-battle', inBattle);
+    } catch (_e) {}
+  }
+  setInterval(syncBattleBeltVisibility, 500);
+  syncBattleBeltVisibility();
+
 </script>
 
 </body>

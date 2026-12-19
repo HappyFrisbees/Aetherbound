@@ -9685,6 +9685,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = ["assets/backgrounds/.gitkeep", "assets/backgrounds/abyss_bg.jpg", "assets/backgrounds/lobby_bg.jpeg", "assets/backgrounds/nether_bg.jpg", "assets/backgrounds/stage1_street_tile.jpg", "assets/backgrounds/tower_bg.jpg", "assets/banners/.gitkeep", "assets/banners/sin_ex_bg.jpg", "assets/banners/sin_ex_card.png", "assets/banners/sin_ex_fg.jpg", "assets/banners/sin_ex_full.png", "assets/portraits/.gitkeep", "assets/portraits/barbarian_mc.jpg", "assets/portraits/caster.jpeg", "assets/portraits/dragonseraph.jpeg", "assets/portraits/elena.jpg", "assets/portraits/freya.jpg", "assets/portraits/kage.jpg", "assets/portraits/marcus.jpg", "assets/portraits/netherdemon.jpeg", "assets/portraits/sin_pale_female.jpg", "assets/portraits/sin_pale_male.jpg", "assets/portraits/sin_tan_female.jpg", "assets/portraits/sin_tan_female_cutin.jpg", "assets/portraits/sin_tan_male.jpg", "assets/portraits/vex.jpeg", "assets/props/.gitkeep", "assets/props/fantasy_props_sheet.png", "assets/props/prop_apc.png", "assets/props/prop_ballista.png", "assets/props/prop_cargovan.png", "assets/props/prop_chest.png", "assets/props/prop_hydrant.png", "assets/props/prop_mimic_boss.png", "assets/props/prop_payphone.png", "assets/props/prop_sedan.png", "assets/props/prop_watermain.png", "assets/sprites/.gitkeep", "assets/sprites/barbarian_idle.jpeg", "assets/sprites/dragonseraph_idle.png", "assets/sprites/elena_idle.png", "assets/sprites/freya_idle.png", "assets/sprites/kage_idle.png", "assets/sprites/marcus_idle.png", "assets/sprites/netherdemon_idle.png", "assets/sprites/sin_pale_female_idle.png", "assets/sprites/sin_pale_male_idle.png", "assets/sprites/sin_tan_female_idle.png", "assets/sprites/sin_tan_male_idle.png", "assets/sprites/vex_idle.png", "assets/sprites/vex_idle_old.jpeg"];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -9995,49 +10001,51 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     font-size: 10px;
     opacity: 0.8;
   }
-  /* v6.1.5: Always-clickable Home house button in top-middle of overlays */
+  /* v6.1.8: Centered, ringless Home house button aligned to breadcrumb midline */
   #aetherHomeBtn {
     position: fixed;
-    top: 12px;
+    top: 6px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 99999;
-    width: 38px;
-    height: 38px;
-    border-radius: 999px;
-    border: 1px solid rgba(245, 158, 11, 0.55);
-    background: rgba(15, 23, 42, 0.92);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
     color: #fbbf24;
-    font-size: 18px;
+    font-size: 22px;
+    line-height: 1;
     display: none;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-    transition: transform 0.12s ease, background 0.12s ease;
+    box-shadow: none;
+    transition: transform 0.12s ease, color 0.12s ease;
   }
   #aetherHomeBtn:hover {
-    transform: translateX(-50%) scale(1.08);
-    background: rgba(30, 41, 59, 0.98);
+    transform: translateX(-50%) scale(1.12);
+    color: #fef08a;
   }
   body.aether-overlay-open #aetherHomeBtn {
     display: flex;
   }
-  /* v6.1.5: Summon History button & modal */
+  /* v6.1.8: Summon History button nudged below top header bar */
   #aetherSummonHistoryBtn {
     position: fixed;
-    top: 14px;
+    top: 56px;
     right: 20px;
     z-index: 99998;
     padding: 7px 14px;
     border-radius: 8px;
     border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.92);
     color: #e2e8f0;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     display: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
   #aetherSummonHistoryBtn:hover {
     border-color: #fbbf24;
@@ -10087,7 +10095,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
   button[data-hide-forge="1"] {
     display: none !important;
   }
-  /* v6.1.5: Dreaming Spire 3-pane vertical layout */
+  /* v6.1.8: Dreaming Spire 3-pane vertical layout with smart stats */
   #aetherSpire3Pane {
     position: fixed;
     inset: 60px 20px 80px 20px;
@@ -10134,7 +10142,31 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     border-color: #f59e0b;
     background: rgba(245, 158, 11, 0.14);
   }
-  /* v6.1.6: Portrait thumbnail tiles for Orphans left-side roster rail */
+  .aether-spire-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .aether-spire-stat-card {
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .aether-spire-stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+  .aether-spire-stat-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-top: 2px;
+  }
+  /* v6.1.8: Portrait thumbnail tiles for Orphans & Soul Sanctum roster rails */
   .aether-orphan-tile {
     position: relative !important;
     overflow: hidden !important;
@@ -10172,7 +10204,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     text-align: center;
     pointer-events: none;
   }
-  /* v6.1.7: Dual-pane top-left HUD container locking avatar + name card together */
+  /* v6.1.8: Dual-pane top-left HUD container locking avatar + name card on Home ONLY */
   .aether-hud-dual {
     display: inline-flex !important;
     align-items: stretch !important;
@@ -10192,6 +10224,82 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     margin: 0 !important;
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
+  }
+  /* v6.1.8: Mobile-RPG Icon Tile Grid for Items screen */
+  .aether-item-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
+    gap: 10px !important;
+    align-content: start !important;
+  }
+  .aether-item-tile {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    min-height: 112px !important;
+    padding: 12px 8px !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.92) !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+  }
+  .aether-item-tile:hover {
+    transform: translateY(-2px);
+  }
+  .aether-item-tile[data-rarity="gold"] {
+    border-color: rgba(245, 158, 11, 0.85) !important;
+    box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.12);
+  }
+  .aether-item-tile[data-rarity="purple"] {
+    border-color: rgba(168, 85, 247, 0.85) !important;
+    box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.12);
+  }
+  .aether-item-tile[data-rarity="blue"] {
+    border-color: rgba(56, 189, 248, 0.85) !important;
+    box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12);
+  }
+  .aether-item-tile[data-rarity="green"] {
+    border-color: rgba(52, 211, 153, 0.8) !important;
+    box-shadow: inset 0 0 18px rgba(52, 211, 153, 0.1);
+  }
+  .aether-item-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .aether-item-plus {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: rgba(2, 6, 23, 0.85);
+    color: #fbbf24;
+  }
+  .aether-item-label {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #f8fafc;
+  }
+  .aether-item-sub {
+    font-size: 9px;
+    opacity: 0.72;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
 </style>
@@ -11417,7 +11525,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
   }
 })();
 
-  /* v6.1.0: Auto-hide #aetherBelt when live battle HUD is visible + hide Forge tab */
+  /* v6.1.8: Auto-hide #aetherBelt in battle, Home nav, Summon History, Spire 3-pane, Portraits, Item Grid */
   function syncBattleBeltVisibility() {
     try {
       const txt = document.body ? (document.body.innerText || '') : '';
@@ -11425,6 +11533,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
         /TURN\s+\d+\s*[•·]\s*PLAYER/i.test(txt) ||
         (/End Turn/i.test(txt) && /Pause/i.test(txt));
       document.body.classList.toggle('aether-in-battle', inBattle);
+
       const belt = document.getElementById('aetherBelt');
       if (belt) {
         belt.querySelectorAll('button').forEach((btn) => {
@@ -11434,7 +11543,8 @@ console.log('[AetherUI] Script loaded v5.2.2');
           }
         });
       }
-      // v6.1.1: Also hide leftover "Open in Forge" buttons inside Items
+
+      // Hide leftover "Open in Forge" buttons inside Items immediately
       document.querySelectorAll('button').forEach((btn) => {
         const label = (btn.textContent || '').trim().toLowerCase();
         if (label.includes('open in forge')) {
@@ -11442,7 +11552,8 @@ console.log('[AetherUI] Script loaded v5.2.2');
           btn.style.display = 'none';
         }
       });
-      // v6.1.5: Ensure always-clickable Home house button exists at top-middle
+
+      // Shared multi-step Home navigation helper
       const goHomeAllTheWay = () => {
         const spire = document.getElementById('aetherSpire3Pane');
         if (spire) spire.classList.remove('open');
@@ -11461,6 +11572,8 @@ console.log('[AetherUI] Script loaded v5.2.2');
         };
         step();
       };
+
+      // Centered, ringless Home house button
       let homeBtn = document.getElementById('aetherHomeBtn');
       if (!homeBtn && document.body) {
         homeBtn = document.createElement('button');
@@ -11473,7 +11586,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
       const hasBackBtn = /\bBack\b/i.test(txt) && !inBattle;
       document.body.classList.toggle('aether-overlay-open', hasBackBtn);
 
-      // v6.1.5: Summon Pull History button & modal
+      // Summon Pull History button & modal
       let histBtn = document.getElementById('aetherSummonHistoryBtn');
       let histModal = document.getElementById('aetherSummonHistoryModal');
       if (!histBtn && document.body) {
@@ -11520,7 +11633,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
       const onSummon = /Home\s*>\s*Summon/i.test(txt) || /Pity:\s*\d+/i.test(txt);
       if (histBtn) histBtn.style.display = onSummon ? 'block' : 'none';
 
-      // v6.1.5: Dreaming Spire 3-pane vertical layout
+      // Dreaming Spire 3-pane vertical layout with smart stats
       let spirePane = document.getElementById('aetherSpire3Pane');
       if (!spirePane && document.body) {
         spirePane = document.createElement('div');
@@ -11532,7 +11645,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
           '</div>' +
           '<div class="aether-spire-pane" id="aetherSpireMid">' +
           '  <strong style="font-size:13px;color:#fbbf24;">2. Item Details</strong>' +
-          '  <div id="aetherSpireItemDetail" style="font-size:12px;opacity:.85;">Pick an item on the left.</div>' +
+          '  <div id="aetherSpireItemDetail" style="font-size:12px;opacity:.9;">Pick an item on the left.</div>' +
           '</div>' +
           '<div class="aether-spire-pane">' +
           '  <strong style="font-size:13px;color:#fbbf24;">3. Floor & Launch</strong>' +
@@ -11560,13 +11673,23 @@ console.log('[AetherUI] Script loaded v5.2.2');
           const renderChoice = (it) => {
             const fl = it.floor || it.spireFloor || 1;
             const avg = Math.max(1, fl * 2);
+            const kills = it.enemiesKilled || (st && st.spireKills) || 0;
+            const skips = it.floorsSkipped || (st && st.spireSkips) || 0;
+            const cleared = Math.max(0, fl - 1);
             detail.innerHTML =
-              '<div style="font-size:16px;font-weight:700;margin-bottom:6px;">' + (it.name || 'Item') + '</div>' +
-              '<div>Rarity: <span style="color:#fbbf24;">' + (it.rarity || 'Common') + '</span></div>' +
-              '<div>Floor: <b>F' + fl + '</b></div>';
+              '<div style="font-size:17px;font-weight:800;margin-bottom:6px;color:#f8fafc;">' + (it.name || 'Item') + '</div>' +
+              '<div style="margin-bottom:10px;">Rarity: <span style="color:#fbbf24;font-weight:700;">' + (it.rarity || 'Common') + '</span></div>' +
+              '<div class="aether-spire-stat-grid">' +
+              '  <div class="aether-spire-stat-card"><div class="aether-spire-stat-label">Item Floor</div><div class="aether-spire-stat-val">F' + fl + '</div></div>' +
+              '  <div class="aether-spire-stat-card"><div class="aether-spire-stat-label">Floors Cleared</div><div class="aether-spire-stat-val">' + cleared + '</div></div>' +
+              '</div>';
             floorInfo.innerHTML =
-              '<div>Current Floor: <b>Floor ' + fl + '</b></div>' +
-              '<div>Avg Enemy Level: <b>Lv.' + avg + '</b></div>';
+              '<div class="aether-spire-stat-grid">' +
+              '  <div class="aether-spire-stat-card"><div class="aether-spire-stat-label">Current Floor</div><div class="aether-spire-stat-val" style="color:#fbbf24;">F' + fl + '</div></div>' +
+              '  <div class="aether-spire-stat-card"><div class="aether-spire-stat-label">Avg Enemy Lv</div><div class="aether-spire-stat-val" style="color:#f43f5e;">Lv.' + avg + '</div></div>' +
+              '  <div class="aether-spire-stat-card"><div class="aether-spire-stat-label">Enemies Killed</div><div class="aether-spire-stat-val" style="color:#34d399;">' + kills + '</div></div>' +
+              '  <div class="aether-spire-stat-card"><div class="aether-spire-stat-label">Floors Skipped</div><div class="aether-spire-stat-val" style="color:#38bdf8;">' + skips + '</div></div>' +
+              '</div>';
           };
           if (inv.length) {
             inv.slice(0, 40).forEach((it, idx) => {
@@ -11589,7 +11712,8 @@ console.log('[AetherUI] Script loaded v5.2.2');
           spirePane.classList.remove('open');
         }
       }
-      // v6.1.4: Make top-left breadcrumb "Home" clickable on every overlay screen
+
+      // Make top-left breadcrumb "Home" clickable on every overlay screen
       document.querySelectorAll('span, a, div').forEach((el) => {
         if (el.children.length === 0 && /^Home\b/i.test((el.textContent || '').trim())) {
           const parent = el.parentElement;
@@ -11605,23 +11729,30 @@ console.log('[AetherUI] Script loaded v5.2.2');
           }
         }
       });
-      // v6.1.4: Collapse the gap between the top-left avatar frame and the name/level card
-      const hudCard = Array.from(document.querySelectorAll('div')).find(
-        (d) => d.children.length >= 2 && /Lv\.\s*\d+/i.test(d.textContent || '') && d.getBoundingClientRect().top < 120 && d.getBoundingClientRect().left < 160
-      );
-      if (hudCard) {
-        hudCard.classList.add('aether-hud-dual');
+
+      // Dual-pane HUD ONLY on Home screen (tight size guard so Commander Profile is NEVER squished)
+      if (!hasBackBtn && !inBattle) {
+        const hudCard = Array.from(document.querySelectorAll('div')).find((d) => {
+          if (d.children.length < 2) return false;
+          if (!/Lv\.\s*\d+/i.test(d.textContent || '')) return false;
+          const r = d.getBoundingClientRect();
+          return r.top < 120 && r.left < 160 && r.width < 320 && r.height < 120;
+        });
+        if (hudCard) {
+          hudCard.classList.add('aether-hud-dual');
+        }
       }
-      // v6.1.6: Upgrade Orphans left-side text roster buttons to portrait thumbnail tiles
-      const onOrphans = /Home\s*>\s*Orphans/i.test(txt) && !inBattle;
-      if (onOrphans) {
+
+      // Upgrade Orphans AND Soul Sanctum left-side text roster buttons to portrait thumbnail tiles
+      const onRosterScreen = /Home\s*>\s*(Orphans|Soul\s*Sanctum)/i.test(txt) && !inBattle;
+      if (onRosterScreen) {
         document.querySelectorAll('button').forEach((btn) => {
           if (btn.dataset.aetherOrphanPortrait) return;
           const rawTxt = (btn.textContent || '').trim();
           const m = rawTxt.match(/^L(\d+)\s+([A-Za-z][A-Za-z0-9' -]{1,20})$/);
           if (!m) return;
           const rect = btn.getBoundingClientRect();
-          if (rect.left > 260 || rect.top > 480) return;
+          if (rect.left > 260 || rect.top > 520) return;
           const lvl = m[1];
           const unitName = m[2].trim();
           const slug = unitName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -11632,7 +11763,12 @@ console.log('[AetherUI] Script loaded v5.2.2');
             `assets/portraits/${slug}.jpeg`,
             `assets/portraits/${slug}_portrait.png`,
             `assets/portraits/${slug}_portrait.jpg`,
+            `assets/portraits/${slug}_sovereign.png`,
+            `assets/portraits/${slug}_sovereign.jpg`,
           ];
+          if (slug === 'sin') {
+            cands.push('assets/portraits/hero.png', 'assets/portraits/hero.jpg', 'assets/portraits/hero.webp');
+          }
           const resolved = typeof window.__resolveAssetCandidates === 'function'
             ? window.__resolveAssetCandidates(cands)
             : cands;
@@ -11646,11 +11782,51 @@ console.log('[AetherUI] Script loaded v5.2.2');
             `<span class="aether-orphan-name">${unitName}</span>`;
         });
       }
+
+      // Convert Items horizontal list rows into a mobile-RPG icon tile grid
+      const onItems = /Home\s*>\s*Items/i.test(txt) && !inBattle;
+      if (onItems) {
+        const rows = Array.from(document.querySelectorAll('div, button')).filter((el) => {
+          if (el.dataset.aetherItemTile) return false;
+          const r = el.getBoundingClientRect();
+          if (r.width < 260 || r.height < 36 || r.height > 92 || r.left > 120) return false;
+          return /(Gold|Purple|Blue|Green|Grey)\s*[•·]\s*(Weapon|Accessory|Armor)/i.test(el.textContent || '');
+        });
+        if (rows.length) {
+          const parent = rows[0].parentElement;
+          if (parent) parent.classList.add('aether-item-grid');
+          rows.forEach((row) => {
+            const t = (row.textContent || '').trim();
+            const mRar = t.match(/(Gold|Purple|Blue|Green|Grey)\s*[•·]\s*(Weapon|Accessory|Armor)/i);
+            const rar = mRar ? mRar[1].toLowerCase() : 'grey';
+            const slot = mRar ? mRar[2] : 'Gear';
+            const mName = t.match(/^([^+•·]+?)(?:\s*(\+\d+))?(?=\s*(?:Gold|Purple|Blue|Green|Grey)\s*[•·]|$)/i);
+            const name = (mName ? mName[1] : t).trim();
+            const plus = (mName && mName[2]) ? mName[2] : '+0';
+            const low = name.toLowerCase();
+            let icon = '⚔️';
+            if (low.includes('ring') || low.includes('band')) icon = '💍';
+            else if (low.includes('boot') || low.includes('greave')) icon = '🥾';
+            else if (low.includes('orb') || low.includes('censer') || low.includes('rod')) icon = '🔮';
+            else if (low.includes('knuckle') || low.includes('claw') || low.includes('wrap')) icon = '🧤';
+            else if (low.includes('helm') || low.includes('plate') || low.includes('shield')) icon = '🛡️';
+            else if (slot.toLowerCase() === 'accessory') icon = '✨';
+            row.dataset.aetherItemTile = '1';
+            row.setAttribute('data-rarity', rar);
+            row.classList.add('aether-item-tile');
+            row.title = t;
+            row.innerHTML =
+              `<span class="aether-item-plus">${plus}</span>` +
+              `<div class="aether-item-icon">${icon}</div>` +
+              `<div class="aether-item-label">${name}</div>` +
+              `<div class="aether-item-sub">${slot}</div>`;
+          });
+        }
+      }
     } catch (_e) {}
   }
   setInterval(syncBattleBeltVisibility, 500);
   syncBattleBeltVisibility();
-  // v6.1.5: Instant MutationObserver so "Open in Forge" never ghosts for 0.5s
   if (window.MutationObserver && document.body) {
     new MutationObserver(syncBattleBeltVisibility).observe(document.body, { childList: true, subtree: true });
   }

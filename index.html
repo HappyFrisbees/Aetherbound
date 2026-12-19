@@ -9559,6 +9559,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = [];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -10902,8 +10908,10 @@ console.log('[AetherUI] Script loaded v5.2.2');
     render() {
       const el = ensureOverlay('summonMobileOverlay');
       const b = SUMMON_BANNERS.find((x) => x.id === this.bannerId) || SUMMON_BANNERS[0];
-      const bgList = resolveAssetCandidates(b.bgCandidates || []);
-      const fgList = resolveAssetCandidates(b.fgCandidates || []);
+      const bgFiltered = resolveAssetCandidates(b.bgCandidates || []);
+      const fgFiltered = resolveAssetCandidates(b.fgCandidates || []);
+      const bgList = bgFiltered.length ? bgFiltered : (b.bgCandidates || []);
+      const fgList = fgFiltered.length ? fgFiltered : (b.fgCandidates || []);
       const artList = bgList.length ? bgList : resolveAssetCandidates(b.artCandidates);
       const embers = Array.from({ length: 12 }, (_, i) => {
         const left = (i * 8 + 4) % 96;
@@ -10920,7 +10928,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
           </div>
           <div style="font-size:12px;color:#94a3b8;font-weight:700;">${b.subtitle}</div>
         </div>
-        <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:24px 20px 84px 20px;background:#020617;">
+        <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px 84px 20px;background:#020617;">
           <div class="as-banner-fx">
             ${artList.length ? `
               <img class="as-banner-art" src="${artList[0]}" data-candidates='${JSON.stringify(artList.slice(1))}' onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />

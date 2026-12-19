@@ -9763,6 +9763,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = ["assets/backgrounds/.gitkeep", "assets/backgrounds/abyss_bg.jpg", "assets/backgrounds/lobby_bg.jpeg", "assets/backgrounds/nether_bg.jpg", "assets/backgrounds/stage1_street_tile.jpg", "assets/backgrounds/tower_bg.jpg", "assets/banners/.gitkeep", "assets/banners/sin_ex_bg.jpg", "assets/banners/sin_ex_card.png", "assets/banners/sin_ex_fg.jpg", "assets/banners/sin_ex_full.png", "assets/portraits/.gitkeep", "assets/portraits/barbarian_mc.jpg", "assets/portraits/caster.jpeg", "assets/portraits/dragonseraph.jpeg", "assets/portraits/elena.jpg", "assets/portraits/freya.jpg", "assets/portraits/kage.jpg", "assets/portraits/marcus.jpg", "assets/portraits/netherdemon.jpeg", "assets/portraits/sin_pale_female.jpg", "assets/portraits/sin_pale_male.jpg", "assets/portraits/sin_tan_female.jpg", "assets/portraits/sin_tan_female_cutin.jpg", "assets/portraits/sin_tan_male.jpg", "assets/portraits/vex.jpeg", "assets/props/.gitkeep", "assets/props/fantasy_props_sheet.png", "assets/props/prop_apc.png", "assets/props/prop_ballista.png", "assets/props/prop_cargovan.png", "assets/props/prop_chest.png", "assets/props/prop_hydrant.png", "assets/props/prop_mimic_boss.png", "assets/props/prop_payphone.png", "assets/props/prop_sedan.png", "assets/props/prop_watermain.png", "assets/sprites/.gitkeep", "assets/sprites/barbarian_idle.jpeg", "assets/sprites/dragonseraph_idle.png", "assets/sprites/elena_idle.png", "assets/sprites/freya_idle.png", "assets/sprites/kage_idle.png", "assets/sprites/marcus_idle.png", "assets/sprites/netherdemon_idle.png", "assets/sprites/sin_pale_female_idle.png", "assets/sprites/sin_pale_male_idle.png", "assets/sprites/sin_tan_female_idle.png", "assets/sprites/sin_tan_male_idle.png", "assets/sprites/vex_idle.png", "assets/sprites/vex_idle_old.jpeg"];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -10280,25 +10286,28 @@ window.addEventListener('DOMContentLoaded', () => App.init());
   .aether-hud-dual {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 8px !important;
-    column-gap: 8px !important;
-    padding: 4px 12px 4px 4px !important;
-    min-width: 290px !important;
+    gap: 10px !important;
+    padding: 6px 14px 6px 6px !important;
+    width: auto !important;
+    max-width: 260px !important;
     overflow: visible !important;
     border-radius: 12px !important;
-    transform: scale(1.22);
-    transform-origin: top left;
   }
   .aether-hud-dual > *:first-child {
     margin: 0 !important;
-    border-top-right-radius: 8px !important;
-    border-bottom-right-radius: 8px !important;
+    border-radius: 8px !important;
     flex-shrink: 0 !important;
   }
   .aether-hud-dual > *:nth-child(2) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 3px !important;
     margin: 0 !important;
-    padding-right: 6px !important;
-    white-space: nowrap !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
   }
   /* v6.1.9: Mobile-RPG Icon Tile Grid for Items screen */
   .aether-item-grid {
@@ -11624,6 +11633,24 @@ console.log('[AetherUI] Script loaded v5.2.2');
           return imgDesc.set.call(this, val);
         },
       });
+    } catch (_e) {}
+  })();
+
+  /* v6.1.9: Auto-close #aetherSpire3Pane when switching tabs via #aetherBelt, Back, or Home */
+  (function installSpireAutoClose() {
+    try {
+      if (window.__aetherSpireAutoClose) return;
+      window.__aetherSpireAutoClose = true;
+      document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest ? e.target.closest('#aetherBelt button, #aetherBelt a, [aria-label*="Home" i], [title*="Home" i]') : null;
+        const pane = document.getElementById('aetherSpire3Pane');
+        if (!pane || pane.style.display === 'none') return;
+        const txt = (e.target && e.target.textContent ? e.target.textContent : '').trim();
+        if (el || /^(◀\s*)?Back$/i.test(txt) || txt === '⌂') {
+          pane.style.display = 'none';
+          pane.classList.remove('active', 'open');
+        }
+      }, true);
     } catch (_e) {}
   })();
 

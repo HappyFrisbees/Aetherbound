@@ -9733,6 +9733,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = ["assets/backgrounds/.gitkeep", "assets/backgrounds/abyss_bg.jpg", "assets/backgrounds/lobby_bg.jpeg", "assets/backgrounds/nether_bg.jpg", "assets/backgrounds/stage1_street_tile.jpg", "assets/backgrounds/tower_bg.jpg", "assets/banners/.gitkeep", "assets/banners/sin_ex_bg.jpg", "assets/banners/sin_ex_card.png", "assets/banners/sin_ex_fg.jpg", "assets/banners/sin_ex_full.png", "assets/portraits/.gitkeep", "assets/portraits/barbarian_mc.jpg", "assets/portraits/caster.jpeg", "assets/portraits/dragonseraph.jpeg", "assets/portraits/elena.jpg", "assets/portraits/freya.jpg", "assets/portraits/kage.jpg", "assets/portraits/marcus.jpg", "assets/portraits/netherdemon.jpeg", "assets/portraits/sin_pale_female.jpg", "assets/portraits/sin_pale_male.jpg", "assets/portraits/sin_tan_female.jpg", "assets/portraits/sin_tan_female_cutin.jpg", "assets/portraits/sin_tan_male.jpg", "assets/portraits/vex.jpeg", "assets/props/.gitkeep", "assets/props/fantasy_props_sheet.png", "assets/props/prop_apc.png", "assets/props/prop_ballista.png", "assets/props/prop_cargovan.png", "assets/props/prop_chest.png", "assets/props/prop_hydrant.png", "assets/props/prop_mimic_boss.png", "assets/props/prop_payphone.png", "assets/props/prop_sedan.png", "assets/props/prop_watermain.png", "assets/sprites/.gitkeep", "assets/sprites/barbarian_idle.jpeg", "assets/sprites/dragonseraph_idle.png", "assets/sprites/elena_idle.png", "assets/sprites/freya_idle.png", "assets/sprites/kage_idle.png", "assets/sprites/marcus_idle.png", "assets/sprites/netherdemon_idle.png", "assets/sprites/sin_pale_female_idle.png", "assets/sprites/sin_pale_male_idle.png", "assets/sprites/sin_tan_female_idle.png", "assets/sprites/sin_tan_male_idle.png", "assets/sprites/vex_idle.png", "assets/sprites/vex_idle_old.jpeg"];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -10043,7 +10049,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     font-size: 10px;
     opacity: 0.8;
   }
-  /* v6.1.8: Centered, ringless Home house button aligned to breadcrumb midline */
+  /* v6.1.9: Centered, ringless Home house button aligned to breadcrumb midline */
   #aetherHomeBtn {
     position: fixed;
     top: 6px;
@@ -10072,7 +10078,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
   body.aether-overlay-open #aetherHomeBtn {
     display: flex;
   }
-  /* v6.1.8: Summon History button nudged below top header bar */
+  /* v6.1.9: Summon History button nudged below top header bar */
   #aetherSummonHistoryBtn {
     position: fixed;
     top: 56px;
@@ -10137,7 +10143,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
   button[data-hide-forge="1"] {
     display: none !important;
   }
-  /* v6.1.8: Dreaming Spire 3-pane vertical layout with smart stats */
+  /* v6.1.9: Dreaming Spire 3-pane vertical layout with smart stats */
   #aetherSpire3Pane {
     position: fixed;
     inset: 60px 20px 80px 20px;
@@ -10208,7 +10214,7 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     color: #f8fafc;
     margin-top: 2px;
   }
-  /* v6.1.8: Portrait thumbnail tiles for Orphans & Soul Sanctum roster rails */
+  /* v6.1.9: Portrait thumbnail tiles for Orphans & Soul Sanctum roster rails */
   .aether-orphan-tile {
     position: relative !important;
     overflow: hidden !important;
@@ -10246,28 +10252,31 @@ window.addEventListener('DOMContentLoaded', () => App.init());
     text-align: center;
     pointer-events: none;
   }
-  /* v6.1.8: Dual-pane top-left HUD container locking avatar + name card on Home ONLY */
+  /* v6.1.9: Dual-pane top-left HUD container locking avatar + name card on Home ONLY */
   .aether-hud-dual {
     display: inline-flex !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-    column-gap: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
+    align-items: center !important;
+    gap: 8px !important;
+    column-gap: 8px !important;
+    padding: 4px 12px 4px 4px !important;
+    min-width: 290px !important;
+    overflow: visible !important;
     border-radius: 12px !important;
+    transform: scale(1.22);
+    transform-origin: top left;
   }
   .aether-hud-dual > *:first-child {
     margin: 0 !important;
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
     flex-shrink: 0 !important;
   }
   .aether-hud-dual > *:nth-child(2) {
     margin: 0 !important;
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
+    padding-right: 6px !important;
+    white-space: nowrap !important;
   }
-  /* v6.1.8: Mobile-RPG Icon Tile Grid for Items screen */
+  /* v6.1.9: Mobile-RPG Icon Tile Grid for Items screen */
   .aether-item-grid {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)) !important;
@@ -11567,7 +11576,33 @@ console.log('[AetherUI] Script loaded v5.2.2');
   }
 })();
 
-  /* v6.1.8: Auto-hide #aetherBelt in battle, Home nav, Summon History, Spire 3-pane, Portraits, Item Grid */
+  /* v6.1.9: Auto-hide #aetherBelt in battle, Home nav, Summon History, Spire 3-pane, Portraits, Item Grid */
+  (function installFastAssetGate() {
+    try {
+      if (window.__aetherFastAssetGate) return;
+      window.__aetherFastAssetGate = true;
+      const manifest = Array.isArray(window.AETHER_ASSET_MANIFEST) ? window.AETHER_ASSET_MANIFEST : [];
+      if (!manifest.length) return;
+      const assetSet = new Set(manifest.map((p) => String(p || '').replace(/\\/g, '/').toLowerCase()));
+      const imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+      if (!imgDesc || !imgDesc.set) return;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', {
+        configurable: true, enumerable: true,
+        get() { return imgDesc.get.call(this); },
+        set(val) {
+          try {
+            const s = String(val || '');
+            if (/assets\//i.test(s)) {
+              const norm = s.replace(/^https?:\/\/[^/]+\/[^/]+\//i, '').replace(/^\.?\//, '').split('?')[0].toLowerCase();
+              if (norm.startsWith('assets/') && !assetSet.has(norm)) return;
+            }
+          } catch (_e) {}
+          return imgDesc.set.call(this, val);
+        },
+      });
+    } catch (_e) {}
+  })();
+
   function syncBattleBeltVisibility() {
     try {
       const txt = document.body ? (document.body.innerText || '') : '';

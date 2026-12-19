@@ -9565,6 +9565,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = [];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -10849,7 +10855,7 @@ console.log('[AetherUI] Script loaded v5.2.2');
       subtitle: 'Rate-Up • 11-Hit Advent of Destruction',
       accent: '#fb7185',
       bgCandidates: ['assets/banners/sin_ex_bg.jpg', 'assets/banners/sin_ex_bg.png'],
-      fgCandidates: ['assets/banners/sin_ex_fg.png', 'assets/banners/sin_ex_fg.webp'],
+      fgCandidates: ['assets/banners/sin_ex_fg.png', 'assets/banners/sin_ex_fg.webp', 'assets/banners/sin_ex_fg.jpg'],
       artCandidates: [],
       cardCandidates: ['assets/banners/sin_ex_card.png', 'assets/banners/sin_ex_card.jpg'],
     },
@@ -10908,17 +10914,18 @@ console.log('[AetherUI] Script loaded v5.2.2');
     render() {
       const el = ensureOverlay('summonMobileOverlay');
       const b = SUMMON_BANNERS.find((x) => x.id === this.bannerId) || SUMMON_BANNERS[0];
-      const bgFiltered = resolveAssetCandidates(b.bgCandidates || []);
-      const fgFiltered = resolveAssetCandidates(b.fgCandidates || []);
-      const bgList = bgFiltered.length ? bgFiltered : (b.bgCandidates || []);
-      const fgList = fgFiltered.length ? fgFiltered : (b.fgCandidates || []);
+      const bgList = resolveAssetCandidates(b.bgCandidates || []);
+      const fgList = resolveAssetCandidates(b.fgCandidates || []);
       const artList = bgList.length ? bgList : resolveAssetCandidates(b.artCandidates);
-      const embers = Array.from({ length: 12 }, (_, i) => {
-        const left = (i * 8 + 4) % 96;
-        const dur = (3.4 + (i % 4) * 0.9).toFixed(1);
-        const delay = ((i % 5) * 0.7).toFixed(1);
-        return `<span class="as-ember" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
-      }).join('');
+      const isSinBanner = b.id === 'sin_ex';
+      const embers = isSinBanner
+        ? Array.from({ length: 12 }, (_, i) => {
+            const left = (i * 8 + 4) % 96;
+            const dur = (3.4 + (i % 4) * 0.9).toFixed(1);
+            const delay = ((i % 5) * 0.7).toFixed(1);
+            return `<span class="as-ember" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+          }).join('')
+        : '';
 
       el.innerHTML = `
         <div class="as-topbar" style="position:relative;z-index:20;">
@@ -10931,16 +10938,18 @@ console.log('[AetherUI] Script loaded v5.2.2');
         <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px 84px 20px;background:#020617;">
           <div class="as-banner-fx">
             ${artList.length ? `
-              <img class="as-banner-art" src="${artList[0]}" data-candidates='${JSON.stringify(artList.slice(1))}' onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />
+              <img class="as-banner-art" src="${artList[0]}" data-candidates='${JSON.stringify(artList.slice(1))}' onerror="try{console.warn('[BannerBG Missing]',this.src);const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />
             ` : ''}
-            <div class="as-lightning-flash"></div>
-            <svg class="as-lightning-bolt" style="left:62%;" viewBox="0 0 120 200" fill="none">
-              <path d="M58 0 L34 68 L62 68 L24 185 L84 82 L54 82 Z" fill="#fb7185" opacity="0.7"/>
-            </svg>
-            <div class="as-scythe-glow"></div>
-            ${embers}
+            ${isSinBanner ? `
+              <div class="as-lightning-flash"></div>
+              <svg class="as-lightning-bolt" style="left:62%;" viewBox="0 0 120 200" fill="none">
+                <path d="M58 0 L34 68 L62 68 L24 185 L84 82 L54 82 Z" fill="#fb7185" opacity="0.7"/>
+              </svg>
+              <div class="as-scythe-glow"></div>
+              ${embers}
+            ` : ''}
             ${fgList.length ? `
-              <img class="as-banner-fg" src="${fgList[0]}" data-candidates='${JSON.stringify(fgList.slice(1))}' onerror="try{const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />
+              <img class="as-banner-fg" src="${fgList[0]}" data-candidates='${JSON.stringify(fgList.slice(1))}' onerror="try{console.warn('[BannerFG Missing]',this.src);const next=JSON.parse(this.dataset.candidates||'[]');if(next.length){this.src=next.shift();this.dataset.candidates=JSON.stringify(next);}else{this.style.display='none';}}catch(_e){this.style.display='none';}" />
             ` : ''}
           </div>
 

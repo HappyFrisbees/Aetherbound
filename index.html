@@ -9781,6 +9781,12 @@ window.addEventListener('DOMContentLoaded', () => App.init());
 
 
 
+
+
+
+
+
+
 <script id="aether-asset-manifest">window.AETHER_ASSET_MANIFEST = ["assets/backgrounds/.gitkeep", "assets/backgrounds/abyss_bg.jpg", "assets/backgrounds/lobby_bg.jpeg", "assets/backgrounds/nether_bg.jpg", "assets/backgrounds/stage1_street_tile.jpg", "assets/backgrounds/tower_bg.jpg", "assets/banners/.gitkeep", "assets/banners/sin_ex_bg.jpg", "assets/banners/sin_ex_card.png", "assets/banners/sin_ex_fg.jpg", "assets/banners/sin_ex_full.png", "assets/portraits/.gitkeep", "assets/portraits/barbarian_mc.jpg", "assets/portraits/caster.jpeg", "assets/portraits/dragonseraph.jpeg", "assets/portraits/elena.jpg", "assets/portraits/freya.jpg", "assets/portraits/kage.jpg", "assets/portraits/marcus.jpg", "assets/portraits/netherdemon.jpeg", "assets/portraits/sin_pale_female.jpg", "assets/portraits/sin_pale_male.jpg", "assets/portraits/sin_tan_female.jpg", "assets/portraits/sin_tan_female_cutin.jpg", "assets/portraits/sin_tan_male.jpg", "assets/portraits/vex.jpeg", "assets/props/.gitkeep", "assets/props/fantasy_props_sheet.png", "assets/props/prop_apc.png", "assets/props/prop_ballista.png", "assets/props/prop_cargovan.png", "assets/props/prop_chest.png", "assets/props/prop_hydrant.png", "assets/props/prop_mimic_boss.png", "assets/props/prop_payphone.png", "assets/props/prop_sedan.png", "assets/props/prop_watermain.png", "assets/sprites/.gitkeep", "assets/sprites/barbarian_idle.jpeg", "assets/sprites/dragonseraph_idle.png", "assets/sprites/elena_idle.png", "assets/sprites/freya_idle.png", "assets/sprites/kage_idle.png", "assets/sprites/marcus_idle.png", "assets/sprites/netherdemon_idle.png", "assets/sprites/sin_pale_female_idle.png", "assets/sprites/sin_pale_male_idle.png", "assets/sprites/sin_tan_female_idle.png", "assets/sprites/sin_tan_male_idle.png", "assets/sprites/vex_idle.png", "assets/sprites/vex_idle_old.jpeg"];</script>
 
 <style id="aether-ui-sanctum-styles">
@@ -11666,23 +11672,23 @@ console.log('[AetherUI] Script loaded v5.2.2');
     } catch (_e) {}
   })();
 
-  /* v6.1.9: Open #aetherSpire3Pane whenever navigating to Dreaming Spire */
+  /* v6.1.9: Route both Quest -> Spire and Items -> Go to Spire to the clean card UX */
   (function installSpireRouteSync() {
     try {
       if (window.__aetherSpireRouteSync) return;
       window.__aetherSpireRouteSync = true;
       document.addEventListener('click', (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
+        const btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
         if (!btn) return;
         const txt = (btn.textContent || '').trim();
-        if (/^(Go to Spire|Dreaming Spire)$/i.test(txt)) {
+        if (/(Go to Spire|Dreaming Spire)/i.test(txt)) {
           setTimeout(() => {
             const pane = document.getElementById('aetherSpire3Pane');
             if (pane) {
-              pane.style.display = 'grid';
-              pane.classList.add('active', 'open');
+              pane.style.display = 'none';
+              pane.classList.remove('active', 'open');
             }
-          }, 80);
+          }, 50);
         }
       }, true);
     } catch (_e) {}
